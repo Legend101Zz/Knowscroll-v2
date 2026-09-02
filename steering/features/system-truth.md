@@ -135,6 +135,7 @@ export function createApp(): Hono;
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
 - 2026-09-03 journey=PASS proof/2026-09-03-system-truth/
+- 2026-09-03 journey=PASS proof/2026-09-03-system-truth/
 
 ## Divergence (the first broken boundary, or "none")
 none

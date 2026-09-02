@@ -5,17 +5,21 @@ authority: plan
 
 # system-runtime-facts — the owner can see which Node and platform the runtime is on
 
-Status: planned
+Status: verified
 Decisions: D-017, D-020
-Gates: product pending (2nd draft under review) · architecture pending (2nd draft under review) · program-design pending (2nd draft under review) · slices pending (2nd draft under review)
+Gates: product APPROVED 2026-09-03 reviewer · architecture APPROVED 2026-09-03 reviewer · program-design APPROVED 2026-09-03 reviewer · slices APPROVED 2026-09-03 reviewer
 
 > **This is the C.6 child-session test.** A small, real change owned by a child session that
 > inherits nothing except its handoff. Its purpose is to prove the loop closes: the child
 > recites the state, makes one verified change, and the stop-gate holds it to the ritual.
 
-**Revision note (child session, 2026-09-03).** The gates below are the second draft. The first
-draft was rejected on all four by the adversarial reviewer subagent (C.2). What changed and why
-is recorded under each gate's `Reviewer verdict` line; the durable finding became D-020.
+**Revision note (child session, 2026-09-03).** These gates are the fourth draft. The adversarial
+reviewer subagent (C.2) rejected all four on the first pass, all four again on the second, and
+Gates 1 and 3 on the third; Gates 2 and 4 were approved at the third pass and carried forward.
+Each gate's `Reviewer verdict` line records what it objected to and what changed. Two findings
+outlived the review: the slug rule became **D-020**, and the proof-mechanism rough edges became
+**Q11-Q12**. One reviewer objection was rejected with evidence rather than accepted (Gate 2's
+test-3 collision), and the reviewer withdrew it.
 
 ## Gate 1 — Product (no technical language)
 
@@ -67,15 +71,17 @@ nearer to the owner's actual failure — a prebuilt native binary is selected by
 `{platform}-{arch}-{runtime}-{abi}`, and the ABI number is what decides whether a compiled addon
 loads at all. I looked for a principled boundary that would admit `platform` and exclude those
 two, and there is not one: any argument from the prebuild key admits all three. The real reason
-is conservatism and standing. The owner asked one question and is away; adding fields to a shared
-contract on my own judgement is the drift the gates exist to catch, and adding a field later is
-cheap while removing one is a break. The adversarial reviewer declined to order them in for the
-same reason — its approval is not the owner's consent, and a contract carrying a field no human
-ever asked for, blessed by two machines agreeing with each other, is worse than a contract that
-is one field short.
+is conservatism and standing, and it rests on three things that need no second opinion: no
+principled line admits `platform` and excludes `arch`; the owner's question bounds the change;
+and adding a field later is cheap while removing one is a break.
 
 So: an honest arbitrary line, recorded as arbitrary. A principled-sounding line that collapses
 under one question gets quoted back as precedent by a session that has not thought about it.
+
+What the adversarial review contributed here is recorded under `Reviewer verdict` below, and it
+is the *absence of a found principle*, not a second vote. It could not be a vote: a contract
+carrying a field no human ever asked for, blessed by two machines agreeing with each other, is
+worse than a contract that is one field short.
 
 **Queued under D-017, with both artifacts it requires.** D-017 says anything that must wait goes
 in a feature file **and** QUESTIONS.md with the reason and the phase. Two things wait here:
@@ -89,6 +95,15 @@ Both stubs carry the `darwin-arm64` vs `darwin-x64` counterexample so the next s
 the finding instead of rediscovering it, and both are blocked on their question so neither
 appears in STATE as Ready work nobody asked for. Queued, not cut.
 
+**Creating a queue stub is not owning a second feature.** CLAUDE.md says "one feature per session
+context — you own one file in `steering/features/`," and this session created three. That is not
+a violation, and the next session to queue something will hit the same question, so the answer is
+recorded here rather than left in a review transcript: D-017 *mandates* a feature file for
+anything that waits, so the two rules would be mutually unsatisfiable if filing a stub counted as
+owning a feature. The line is inertness. These stubs have no gates, no journey and no code, and
+they say "do not implement from this stub" on their face. Implementing from one would be owning
+it; filing one is not.
+
 **Not in this slice, deliberately.** The owner's pain is that the version changed *under* the
 app; reporting it is passive detection. The active version — comparing the running Node against
 the repo's declared `engines.node` (`>= 22.0.0`, `package.json:6`; there is no `.nvmrc`) and
@@ -96,11 +111,17 @@ failing `pnpm truth` on a mismatch — is a real feature and `scripts/truth.mjs`
 today. It needs its own gates — `truth-node-engine`, Q13, in the table above.
 This slice ships the fact; that one ships the comparison.
 
-**Reviewer verdict.** First draft: CHANGES REQUIRED — "the visible outcome promises `pnpm truth`
-and a future `/ops` page that no slice delivers, and 'no new personal/secret data' is asserted
-without checking what gets committed or how the endpoint is exposed." Both fixed above: the
-outcome now claims only what this slice delivers, `/ops` is struck and bounded, and the
-committed-artifact and loopback checks are stated with evidence.
+**Reviewer verdict — APPROVED (4th draft, 2026-09-03).** Rejected three times first.
+*1st:* "the visible outcome promises `pnpm truth` and a future `/ops` page that no slice
+delivers, and 'no new personal/secret data' is asserted without checking what gets committed or
+how the endpoint is exposed." *2nd:* the `/ops` disclaimer still made a positive design claim
+about an unconfirmed surface, and "Gate 1 asked for two fields" was circular reasoning from this
+same document. *3rd:* the replacement distinction ("what is serving" vs "will this addon load")
+collapsed on its own prebuild-key argument — `{platform}-{arch}-{runtime}-{abi}` admits all three
+fields or none — and "queued, not cut (D-017)" was "a slogan standing where D-017 requires two
+artifacts, a reason and a phase." *Approved on:* "the justification is now honest and its honesty
+is the point... recording why you looked for a principled boundary and did not find one is worth
+more than the boundary would have been." 
 
 ## Gate 2 — Architecture
 
@@ -194,11 +215,18 @@ inferred from code existence"), and they are owned by the `system-truth` feature
 `verified`. This feature extends that contract. D-017 governs only sequencing: this is
 validation-gate work, which D-017 orders first. D-020 is added by this feature (Gate 4).
 
-**Reviewer verdict.** First draft: CHANGES REQUIRED — "no consumer of `SystemReport` is
-enumerated (notably `scripts/truth.mjs`, which existing test 4 depends on) and the
-`process.version` collision with test 3's ≥8-char env-value heuristic is unnamed." Both are now
-enumerated and resolved against the source; the collision is a false alarm and the table shows
-why.
+**Reviewer verdict — APPROVED (3rd draft, 2026-09-03).** *1st:* "no consumer of `SystemReport`
+is enumerated (notably `scripts/truth.mjs`, which existing test 4 depends on) and the
+`process.version` collision with test 3's >=8-char env-value heuristic is unnamed." The collision
+objection was **rejected with evidence** — test 3 iterates four named keys, not the environment —
+and the reviewer withdrew it: "there is no live collision. Withdrawn without reservation,"
+adding that its own objection came from a paraphrased assertion in the evidence pack and that
+"evidence packs should quote test bodies verbatim, never summarise them." *2nd:* the runtime-path
+diagram claimed a request-time validation that the handler does not perform, and the stale
+`dist/` was excluded from the grep without being ruled out. Both fixed above. *Approved on:*
+"the `dist/` answer is thorough... the runtime-parse resolution went the right way and the
+reasoning you added for why it matters is better than what I asked for," with one correction
+applied in passing (`tsc` enforces presence and type, not the zod refinement).
 
 ## Gate 3 — Program design
 
@@ -278,7 +306,10 @@ pnpm journey system-runtime-facts
    - `expect(body.platform).toBe(process.platform)`
    - declares the boundary `response` on failure
 3. `'the contract constraint on the runtime facts is live, not decorative'`
-   - **Positive control first**, so a failure is attributable:
+   - **Positive control first**, so a failure is attributable. It carries a comment in the spec
+     saying it cannot be removed: it looks like a duplicate of `system-truth` test 1 and will one
+     day be deleted as one by a session tidying up, but it is the attribution premise for the two
+     negatives below — delete it and they pass whenever *anything* in the body is invalid.
      ```ts
      expect(SystemReport.safeParse(body).success).toBe(true);
      ```
@@ -354,14 +385,21 @@ does not end up living inside another feature's proof.
    Q14 and `system-runtime-abi.md` carry it, so a one-line answer from the owner is all it takes.
    This is the least confident item here and it is a judgement about standing, not about code.
 
-**Reviewer verdict.** First draft: CHANGES REQUIRED — "no test names, no call stack, no
-least-confident list; and the `/^v\d+\./` regex substitutes for Gate 1's declared measure while
-passing against a hardcoded value, when `reuseExistingServer: false` makes the identity
-assertion available and therefore mandatory." All four fixed above.
+**Reviewer verdict — APPROVED (4th draft, 2026-09-03).** *1st:* "no test names, no call stack,
+no least-confident list; and the regex substitutes for Gate 1's declared measure while passing
+against a hardcoded value, when `reuseExistingServer: false` makes the identity assertion
+available and therefore mandatory." *2nd:* test 3 "claims to prove the shape guard cannot be
+vacuous but only proves the guard accepts real values, which a bare `z.string()` would also do."
+*3rd:* the negative assertions had no positive control, so a `success: false` could not be
+attributed to the constraint under test. All fixed above. *Approved on:* "the control plus
+issue-path assertion makes the negative attributable." The reviewer independently checked the
+red-first behaviour: against the pre-change contract zod strips the unknown `nodeVersion` key, so
+`safeParse` returns `success: true` where the test demands `false` — it fails legibly on an
+assertion, with its own control passing.
 
 ## Gate 4 — Slices
 
-- [ ] Slice 1 — add both fields to `SystemReport` with their shape constraints; populate them in
+- [x] Slice 1 — add both fields to `SystemReport` with their shape constraints; populate them in
       `buildSystemReport`; write `journeys/system-runtime-facts.spec.ts` with the three named
       tests; **two proofs, both required**:
       - `pnpm journey system-runtime-facts` — this feature's proof; the source of its Status and
@@ -427,18 +465,25 @@ Changing any of the three is its own change with its own gates. A separate findi
 key would be silently uncovered — is filed as Q12, since it is about that feature, not this
 mechanism.
 
-**Reviewer verdict.** First draft: CHANGES REQUIRED — "the named proof command writes to another
-feature's slug, so it can never satisfy stop-gate for this feature; adopt option (d) and record
-the slug rule as a DECISIONS entry." Adopted above; the rule is D-020.
+**Reviewer verdict — APPROVED (3rd draft, 2026-09-03).** *1st:* "the named proof command writes
+to another feature's slug, so it can never satisfy stop-gate for this feature... Gate 4 fails on
+its own terms." The reviewer rejected both the do-nothing option ("a null result for the one
+slice whose entire purpose is proving the loop closes") and the duplicate-the-assertions option,
+and required the finding be recorded "as a system rule, not a diary entry" — which became D-020.
+*2nd:* the red was "argued, not evidenced," and the machinery makes evidencing it awkward.
+*Approved on:* "red-first evidencing, the machinery conflict behind it, the de-hardcoded port and
+the Q11/Q12 filings are all correct." 
 
 ## Outcome
 
-- [ ] `/__system` reports `nodeVersion` identical to the serving process's `process.version`
-- [ ] `/__system` reports `platform` identical to the serving process's `process.platform`
-- [ ] The existing four `system-truth` assertions still pass, unweakened, with that spec unedited
-- [ ] Nothing committed to this public repo carries the response body
+- [x] `/__system` reports `nodeVersion` identical to the serving process's `process.version`
+- [x] `/__system` reports `platform` identical to the serving process's `process.platform`
+- [x] The existing four `system-truth` assertions still pass, unweakened, with that spec unedited
+- [x] Nothing committed to this public repo carries the response body
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
+- 2026-09-03 journey=PASS proof/2026-09-03-system-runtime-facts/
+- 2026-09-03 journey=RED (expected, pre-change) proof/2026-09-03-system-runtime-facts/red-output.log
 
 ## Divergence (the first broken boundary, or "none")
 none

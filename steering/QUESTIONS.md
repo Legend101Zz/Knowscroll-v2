@@ -218,6 +218,26 @@ but four rough edges showed up on the way through. I did not fix any of them, be
 `journey.mjs`, or the proof gitignore is bound by this question and must treat it as one they
 touch — which under C.2 means their gates cannot be self-approved until it is answered.
 
+> **Update, 2026-09-03, appended by the child session that raised this — findings 1 and 2 are
+> already fixed; only 3 and 4 remain open.** The founding session read this question while the
+> child was still working and shipped **D-021**, which did what my recommended default did not
+> ask for and which is better than it:
+>
+> - **(1) is fixed.** The stop-gate now demands a today-dated passing proof only for features
+>   *touched this session*; untouched verified features are audited by `pnpm proof` against their
+>   newest manifest instead. The treadmill is gone without `verified` losing its meaning.
+> - **(2) is fixed.** `pnpm journey <slug> --red` now exists: the failure *is* the evidence,
+>   recorded as `journey=RED (expected, pre-change)`, and an unexpected pass exits non-zero
+>   because a test that passes against unchanged code proves nothing. This feature's own red is
+>   the first thing recorded through it — one line beneath its PASS.
+> - **(3) is mechanically fixed, textually still open.** Commit `3d487a1` found that
+>   `proof/*/` had been excluding the manifests too — git cannot re-include a file whose parent
+>   directory is excluded — so "verified" had been unauditable in the repo. `.gitignore` now
+>   ignores `proof/*/*` with `!proof/*/manifest.json` and states the intent in a comment. What
+>   remains is only wording: CLAUDE.md still says "never commit proof bundles" without
+>   distinguishing the manifest from the bundle.
+> - **(4) is untouched.** `pnpm typecheck` still does not cover `journeys/`.
+
 **Answer:**
 
 ---
@@ -278,5 +298,63 @@ second field and the third is not principled, it is conservative.
 
 > **My default:** add both when you confirm. It is a two-line change to the same contract and the
 > same producer, with the same journey shape.
+
+**Answer:**
+
+---
+
+### Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead
+
+Found by the `system-runtime-facts` child session on 2026-09-03, after its two D-017 queue stubs
+appeared in STATE under **"Ready — work that is not waiting on anyone"** while both were, in
+fact, waiting on the owner.
+
+**The bug.** `scripts/_lib.mjs#parseFeature` extracts a section with:
+
+```js
+new RegExp(`^##\\s+${heading}[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s|$)`, 'm')
+```
+
+The `m` flag makes `$` match at the end of *any* line, not only at end of input. The capture is
+lazy, so it stops at the first position where the lookahead succeeds — and when a blank line
+follows the heading, which is ordinary markdown and how every feature file in this repo is
+written, that position is immediately. **The section always captures the empty string.**
+
+**What it costs, checked rather than assumed** (`allFeatures()` at HEAD `ecbaa5c`):
+
+```
+system-runtime-abi   | status=planned  | slices=0 | pending=0
+system-runtime-facts | status=verified | slices=0 | pending=0
+system-truth         | status=verified | slices=0 | pending=0
+truth-node-engine    | status=planned  | slices=0 | pending=0
+```
+
+`system-runtime-facts` has one ticked slice and `system-truth` has its own; both read zero. So:
+
+- The **slices column has never been right** — every feature has reported `0/0` since the
+  Features table existed, and STATE's Ready list says "slice 1 of ?" for everything.
+- **`Pending human decisions` in a feature file is never read.** `pnpm state` builds "Blocked on
+  the owner" from `f.pending`, so that section can only ever say *"Nothing is blocked on the
+  owner"* — which it does right now, directly above a list of eleven open questions. A feature
+  cannot signal that it is blocked, which is the one thing that section exists to surface.
+
+**The fix is one character.** Drop the `m` flag, or anchor the alternative as `(?=\n##\s|$(?![\r\n]))`.
+Without `m`, `^` no longer matches at line starts either, so the heading anchor needs `(?:^|\n)`.
+
+**Why I did not fix it.** `_lib.mjs` is shared machinery read by `state`, `journey`, `proof`,
+`drift` and `archive`, and the founding session was committing to `journey.mjs` and
+`stop-gate.sh` in this same working tree while I was working — two sessions editing one file is
+how work gets lost. It is a one-file change with no new route, table, job or screen, so under
+ritual 6 it is eligible for the trivial-fix path straight to a slice with a journey.
+
+**What I did instead, so STATE stops asserting something false in the meantime.** Both queue
+stubs now carry `Status: blocked-on-human`, which `state.mjs` honours by status directly and
+which does not depend on the broken parser. That is also the accurate status: each is waiting on
+a one-line answer from the owner. Each stub says on its face that this is the *queued* kind of
+blocked and that no C.2 escalation occurred.
+
+> **My default:** fix the regex and add a journey that asserts a feature file with a ticked slice
+> and a pending line parses as one slice and one pending decision — the assertion that would have
+> caught this the day the parser was written.
 
 **Answer:**

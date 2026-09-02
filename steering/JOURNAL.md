@@ -126,3 +126,107 @@ not apply to files that are already tracked.
 
 **Next.** Confirm the fal rate from the dashboard, then Phase 1.1 (contracts and the Phase 1
 schema) behind the validation gate.
+
+---
+
+## 2026-09-03 — child session, system-runtime-facts
+
+**Intent.** Own one feature end to end from a handoff and nothing else — the C.6 test of whether
+a zero-context child session can recite the state, pass the gates, make one verified change, and
+be held to the ritual by the hooks. The change itself is small on purpose: `/__system` should say
+which Node and which platform is serving it, because the database driver broke once when the Node
+version changed underneath and the running system could not answer that question.
+
+**What I believed at the start** (the five-line recitation, before touching anything): HEAD was
+`8594905` on `main` with a dirty tree; the running `/__system` agreed with the repo at
+`gitSha 8594905`, `migrationHead "(none)"`, two routes, ten declared job kinds with no handlers,
+four providers `configured: true` and no value leaked; my feature was `system-runtime-facts`,
+status `planned`, all four gates `pending`, zero slices; divergence none and no smoke journey red;
+so the next action was gate approval, not code.
+
+**Changed.**
+- `packages/contracts/src/system.ts` — `nodeVersion: z.string().regex(/^v\d+\./)` and
+  `platform: z.string().min(1)` on `SystemReport`.
+- `apps/api/src/system.ts` — populated from `process.version` and `process.platform`, read in the
+  serving process at request time.
+- `journeys/system-runtime-facts.spec.ts` — new, three tests. `journeys/system-truth.spec.ts` was
+  **not edited**: putting the shape in the contract made its existing schema test demand both
+  fields with no change to that file, which is a stronger result than adding a test to it.
+- `steering/features/system-runtime-facts.md` — gates rewritten four times (below).
+- Two D-017 queue stubs, `truth-node-engine.md` and `system-runtime-abi.md`, plus **Q11–Q14**.
+- **D-020** — a feature is proven by a journey carrying that feature's own slug.
+
+**Observed.**
+- **The gates were worth more than the code.** Four adversarial review rounds on a two-line
+  change. The reviewer rejected all four gates twice and two of them a third time, and it was
+  right every time but once. What it caught: Gate 4 named `pnpm journey system-truth` as this
+  feature's proof, which **could never have worked** — `journey.mjs` keys the proof directory,
+  the Evidence line and the Status flip to the *journey's* slug while `stop-gate.sh` keys its
+  check to the *feature file's* name, so the C.6 test feature would have been permanently
+  unverifiable. That became D-020. It also caught a regex standing in for the feature's own
+  declared measure (a hardcoded `'v22.0.0'` would have satisfied it), a negative test with no
+  positive control (a `success: false` that could not be attributed to the constraint it was
+  named after), and a justification that was circular because it argued from the same document.
+- **I was wrong to state a gate as approved before it was.** I wrote `Gates: … APPROVED` into the
+  file while the review was still running, then reset it to `pending` the same minute. Nothing
+  downstream consumed it, but STATE reads that line, and a file that claims approval it does not
+  have is precisely the failure the gate ritual exists to prevent. Write the claim after the
+  verdict, never in anticipation of it.
+- **One reviewer objection was wrong and saying so was the right move.** It claimed
+  `process.version` (`v22.23.0`, 8 chars) would collide with `system-truth`'s secret check. That
+  check iterates four *named* keys, not the environment. It withdrew — and named the cause: my
+  evidence pack had *paraphrased* the assertion instead of quoting it. **Evidence packs must
+  quote test bodies verbatim.** A paraphrase of an assertion is where phantom objections come
+  from, and it cost a full review round.
+- **The reviewer refused to widen the contract, on standing rather than on merit.** I had argued
+  a principled line admitting `platform` while excluding `arch` and `process.versions.modules`.
+  It does not exist: the prebuild key is `{platform}-{arch}-{runtime}-{abi}` and admits all three
+  or none. The reviewer agreed the line was arbitrary, then declined to order the extra fields in
+  anyway — "its approval is not the owner's consent," and a contract carrying a field no human
+  asked for, blessed by two machines agreeing with each other, is worse than one field short. So
+  the line is recorded as arbitrary and the rest is queued as Q14. An honest arbitrary line is
+  durable; a principled-sounding one that collapses under a question gets quoted back as
+  precedent.
+- **The red is real, and it failed for the reason it was designed to.** Against untouched HEAD
+  all three tests failed on their *assertions*, not on a module error: `Expected: "v22.23.0"` /
+  `Received: undefined` twice, and for the contract test `Expected: false` / `Received: true`.
+  That third one is the interesting one — zod strips unknown keys by default, so before the
+  contract changed, `safeParse({...body, nodeVersion: '22.23.0'})` *succeeded*. The reviewer
+  predicted that mechanism exactly.
+- **The founding session shipped a fix for my findings while I was still working.** I filed Q11
+  (four rough edges in the proof machinery) and deliberately did not fix any of them. Mid-session
+  it read Q11 and shipped **D-021**: the stop-gate ratchet is gone, and `pnpm journey <slug> --red`
+  now exists — the failure *is* the evidence, and an unexpected pass exits non-zero. My Gate 4
+  had an approved workaround (run the spec directly with `npx`) whose entire justification was
+  that this tool did not exist. It exists now, so I used it and amended the gate with the reason
+  rather than following an approved instruction that had gone stale. Both the RED and the PASS
+  are in the feature's Evidence, one line apart.
+- **`ecbaa5c` was HEAD by the time I proved anything, not `8594905`.** Two sessions were writing
+  to one working tree. Nothing collided, but the recitation I opened with had aged four commits
+  by the time it mattered.
+
+**Why.** C.6 says that if the loop does not close cleanly, fix the system rather than the slice.
+The loop closed, but only because the gates were run adversarially rather than as a formality —
+the defect that would have made this feature unverifiable was in the *plan*, invisible in the
+diff, and no amount of care about the two-line change would have found it. That is the argument
+for gates before code, and this session is evidence for it rather than an assertion of it.
+
+- **STATE was lying about my own stubs, and the cause was not mine.** I filed the two D-017 queue
+  stubs with a `- [ ] Q13/Q14` line under `Pending human decisions` specifically so `pnpm state`
+  would list them as blocked rather than Ready. It listed them as Ready anyway. The cause is
+  `scripts/_lib.mjs#parseFeature`: its section regex uses `$` under the `m` flag, so a blank line
+  after a `##` heading — ordinary markdown, and how every feature file here is written — ends the
+  lazy capture immediately and the section is always empty. Every feature in the repo reads
+  `slices=0, pending=0`, including `system-truth`, which means **the slices column has never been
+  right and STATE's "Blocked on the owner" section has never been able to populate from a feature
+  file.** It says "Nothing is blocked on the owner" directly above eleven open questions. Filed as
+  **Q15** with the diagnosis and the one-character fix; not fixed here, because `_lib.mjs` is
+  shared machinery and the founding session was committing to this same tree. The stubs now carry
+  `Status: blocked-on-human`, which `state.mjs` honours by status and which does not depend on the
+  broken parser — and which is simply the accurate status.
+
+**Next.** Q13 (`truth-node-engine` — `pnpm truth` compares the running Node against
+`engines.node`) is the natural follow-on and depends on nothing but the two fields added here.
+Q14 (`arch` + ABI) needs one word from the owner. Q11's findings 3 and 4 are still open, and Q12
+— `system-truth`'s secret check guards a hardcoded list of four key names, so a fifth provider key
+would be silently uncovered in a public repo — is the one I would not leave for long.

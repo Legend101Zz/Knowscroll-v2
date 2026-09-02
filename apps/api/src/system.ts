@@ -39,6 +39,11 @@ export function buildSystemReport(routes: string[]): SystemReport {
     // will report the kinds it can genuinely handle; until then this is honest about
     // being a declaration rather than a capability.
     jobKinds: [...JOB_KINDS],
+    // Read from this process, not computed elsewhere and handed in: the point of the field is
+    // that it describes whatever is actually serving. No fallback — `gitOr` exists because git
+    // can fail, `process` cannot.
+    nodeVersion: process.version,
+    platform: process.platform,
     policyVersion: 'phase0-2026-09-03',
     promptVersions: {},
     providers: [

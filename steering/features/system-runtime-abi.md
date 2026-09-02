@@ -5,7 +5,7 @@ authority: plan
 
 # system-runtime-abi — `/__system` reports the two facts that actually decide whether a native addon loads
 
-Status: planned
+Status: blocked-on-human
 Decisions: D-017
 Gates: product pending · architecture pending · program-design pending · slices pending
 
@@ -57,6 +57,21 @@ _Not written._
 none
 
 ## Pending human decisions
+
+> **This is `blocked` in the queued sense, not the escalation sense.** `pnpm state` shows a
+> feature with an unticked pending line under "Blocked on the owner", and that word will cover
+> two different situations once features accumulate: *queued behind an owner answer* (this file),
+> and *a gate hit a C.2 escalation trigger and cannot be self-approved* (the real
+> `blocked-on-human` state). **No escalation occurred here.** Nothing about this stub contradicts
+> a founding decision, spends beyond `BUDGET.md`, or touches a question that was already open. It
+> is waiting because a child session queued it and the owner has not yet said whether they want
+> it. The `Status:` line reads `blocked-on-human` because `pnpm state` cannot currently read this
+> section at all — see Q15 — and status is the only signal that reaches STATE.
+>
+> **This is not a prerequisite for closing the validation gate.** D-017's confirm mechanism is
+> that a phase starts once the *prior phase's deliverable* has a proof manifest — not once every
+> feature filed under a phase is done. Filing this here must not hold Phase 0 open, and Phase 1
+> does not wait on an answer to Q14.
 
 - [ ] Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
       widen a shared contract past the owner's question while the owner was away; the

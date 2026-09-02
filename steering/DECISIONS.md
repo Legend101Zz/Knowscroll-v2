@@ -597,3 +597,35 @@ mechanism that need their own gates.
 untouched feature is no longer demanded; `--red` was verified in both directions — a genuinely
 failing spec records RED and exits 0, a passing one reports UNEXPECTED PASS and exits 1 without
 writing evidence.
+
+---
+
+## D-020 | 2026-09-03 | A feature is proven by a journey carrying that feature's own slug
+
+**Chose.** A feature's proof is a journey whose slug equals the feature file's name. No feature is
+ever proven by another feature's journey. A feature that has no journey of its own does not reach
+`verified` — it stays at its prior status and the feature file says why.
+
+**Why.** `scripts/journey.mjs` keys the proof directory, the Evidence line and the Status flip to
+the *journey's* slug; `.claude/hooks/stop-gate.sh` keys its check to the *feature file's* name.
+The two only meet when the slugs are identical. A gate that names a different feature's journey as
+its proof produces a bundle filed under the wrong feature and a feature that can never legitimately
+read `verified`. Found by the C.6 child-session test, whose own Gate 4 had exactly this defect: it
+said "prove this with `pnpm journey system-truth`", which would have written
+`proof/<date>-system-truth/` and flipped a different feature's status while leaving
+`system-runtime-facts` permanently unverifiable.
+
+**Rejected.** Extending an existing feature's journey with the new feature's assertions — it parks
+one feature's measure inside another's proof and couples them permanently, so changing feature A
+means editing feature B's evidence. Leaving a feature at a non-verified status when its journey
+lives elsewhere — a null result, and for a C.6 test a failure of the thing being tested. Renaming a
+feature file, or folding a feature into an existing feature's file, so that the slugs match — it
+produces a green stop-gate by destroying one-feature-per-file, which is the rule this decision
+exists to protect rather than to trade away.
+
+**Consequence that is not optional.** A queue stub filed under D-017 has no journey and therefore
+cannot reach `verified`. That is correct and intended: `steering/features/truth-node-engine.md` and
+`steering/features/system-runtime-abi.md` are the first two features to live in that state.
+
+**Confirmed-by.** Every feature file with `Status: verified` has a proof bundle whose slug equals
+the feature file's name.

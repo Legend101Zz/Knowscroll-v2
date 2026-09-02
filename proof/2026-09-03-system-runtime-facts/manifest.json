@@ -1,0 +1,10 @@
+{
+  "slug": "system-runtime-facts",
+  "date": "2026-09-03",
+  "result": "PASS",
+  "spec": "journeys/system-runtime-facts.spec.ts",
+  "gitSha": "ecbaa5c",
+  "divergence": "none",
+  "bundle": "proof/2026-09-03-system-runtime-facts/",
+  "recordedAt": "2026-09-02T22:10:03.698Z"
+}

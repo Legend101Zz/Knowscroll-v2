@@ -11,20 +11,21 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 3d487a1  (1 uncommitted files)
+- **Commit:** ecbaa5c  (13 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 19 (D-017, D-018, D-019, …)
-- **Last session:** 2026-09-03 — session 00b, Phase 0.2 spikes and the schema plan
+- **Decisions:** 21 (D-019, D-021, D-020, …)
+- **Last session:** 2026-09-03 — child session, system-runtime-facts
 
 ## Ready — work that is not waiting on anyone
 
-- **system-runtime-facts** — planned, slice 1 of ?
+_Nothing ready._ Every open item is blocked or verified. See below.
 
 ## Blocked on the owner
 
-_Nothing is blocked on the owner._
+- **system-runtime-abi** — blocked-on-human
+- **truth-node-engine** — blocked-on-human
 
-**Open questions** (`steering/QUESTIONS.md`): Q4, Q5, Q6, Q7, Q8, Q9, Q10
+**Open questions** (`steering/QUESTIONS.md`): Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15
 
 None of these block work — each has a recommended default that is already in effect.
 
@@ -32,8 +33,10 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| system-runtime-facts | planned | 0/0 | — | |
+| system-runtime-abi | blocked-on-human | 0/0 | — | |
+| system-runtime-facts | verified | 0/0 | ✓ 2026-09-03 | |
 | system-truth | verified | 0/0 | ✓ 2026-09-03 | |
+| truth-node-engine | blocked-on-human | 0/0 | — | |
 
 ## Divergences — the first broken boundary, where one is known
 
