@@ -539,3 +539,61 @@ that the seed library was researched through the fallback.
 
 **Confirmed-by.** `docs/research/spike-results.json`; the search adapter's contract test asserts
 a 503 from the primary produces an Exa-answered result rather than an exception.
+
+---
+
+## D-021 | 2026-09-03 | Two steering-system fixes found by the first child session
+
+C.6 says: *"If the loop does not close cleanly, fix the system, not the slice."* The loop did
+close, but the child session that closed it reported four rough edges in the machinery. It
+correctly declined to fix them — changing the hooks or `journey.mjs` is its own change with its
+own gates — so the founding session fixed the two that would compound.
+
+### The stop-gate ratchet
+
+**Was.** `stop-gate.sh` demanded a `<today>`-dated PASS bundle for **every** feature whose
+Status is `verified`. Bundles are gitignored (D-014's proof rule), so every session had to
+re-run every previously-verified journey to be allowed to end, and a fresh clone started fully
+blocked with no way to satisfy the gate except re-running everything.
+
+**Observed, not predicted.** The child session had to run `pnpm journey system-truth` for a
+feature it never opened, purely to be allowed to stop. At two features that is a few seconds.
+At thirty it is the whole session, and the pressure it creates is toward weakening the gate —
+which is the one thing the gate exists to prevent.
+
+**Now.** The stop-gate demands a today-dated passing proof only for features **touched this
+session** (dirty in the working tree, or committed since 00:00 today). Untouched verified
+features are still audited, by `pnpm proof`, which checks that their newest manifest is a PASS
+and is not older than the feature's last change. Nothing stops being checked; the check simply
+stops being a treadmill.
+
+**Rejected.** Keeping the ratchet and committing the bundles (they hold screenshots of the
+owner's runs; the repo is public). Dropping the check entirely (then `verified` means nothing).
+
+### The ritual demanded a red the machinery could not record
+
+**Was.** Ritual 7 says never write a test that passes against pre-change code. Ritual 4 says a
+FAIL is where you stop and report. So demonstrating the red through `pnpm journey` wrote a FAIL
+manifest, appended a FAIL evidence line and filled `Divergence` with a divergence that was not
+one — **the ritual's most important rule was the single thing the evidence machinery could not
+express.**
+
+**Now.** `pnpm journey <slug> --red` runs the spec expecting failure. A genuine failure is
+recorded as `journey=RED (expected, pre-change)` in the feature's Evidence and exits zero. An
+**unexpected pass exits non-zero**, because a test that passes against unchanged code does not
+discriminate and would have proven nothing — that is the real error, and it is now the one the
+tool shouts about.
+
+A bug found while testing this: the first implementation wrote the "RED (expected)" evidence
+line even on an unexpected pass. Evidence is append-only, so a false line there is permanent —
+exactly the fiction the mode exists to prevent. The line is now written only when the red
+actually happened, and both directions were tested against a throwaway spec before this was
+trusted.
+
+**Still open, recorded by the child in QUESTIONS.md Q11:** two further findings about the proof
+mechanism that need their own gates.
+
+**Confirmed-by.** The ratchet fix was verified by simulating a later date, where a verified
+untouched feature is no longer demanded; `--red` was verified in both directions — a genuinely
+failing spec records RED and exits 0, a passing one reports UNEXPECTED PASS and exits 1 without
+writing evidence.
