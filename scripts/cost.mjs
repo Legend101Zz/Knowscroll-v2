@@ -41,6 +41,16 @@ console.log(`  seed library   ${fmt(total)} of ${fmt(CAPS.seed)}   ${bar(total, 
 console.log(`  today          ${fmt(day)} of ${fmt(CAPS.day)}   ${bar(day, CAPS.day)}`);
 console.log(`  receipts       ${rows.length}${rows.length ? '' : c.dim('  (no generation receipts yet)')}`);
 
+// Until the schema exists there is nowhere to write a receipt, so a $0.00 total here does NOT
+// mean nothing was spent — the Phase 0.2 spikes made real paid calls. Saying "$0.00" without
+// this line would be the same class of lie the steering system exists to prevent.
+if (!existsSync(DB)) {
+  console.log(
+    c.yellow('\n  No database yet, so this total is not a spend figure.') +
+      c.dim('\n  Paid calls made before the schema exists are recorded in steering/BUDGET.md by hand.\n  From migration 0003 (db/PLAN.md) every paid call writes a generation_receipt and this becomes real.')
+  );
+}
+
 function bar(v, cap) {
   const n = Math.min(20, Math.round((v / cap) * 20));
   const s = '█'.repeat(n) + '·'.repeat(20 - n);
