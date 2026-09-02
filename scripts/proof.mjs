@@ -37,6 +37,32 @@ for (const f of features) {
   if (f.pending.length && f.status === 'verified') {
     problems.push(`${f.slug}: Status is verified but ${f.pending.length} human decision(s) are still pending`);
   }
+
+  // A manifest that never reaches the repo is evidence nobody else can see. Bundles are
+  // gitignored on purpose (they hold screenshots of the owner's runs); the manifest must be
+  // tracked, or "verified" becomes unauditable the moment someone clones.
+  //
+  // Check trackedness, not `git check-ignore`: ignore rules do not apply to already-tracked
+  // files, so check-ignore stays silent for exactly the manifests that are already safe and
+  // says nothing useful about the ones that are not.
+  if (newest) {
+    const relPath = newest.path.replace(`${ROOT}/`, '');
+    const tracked = sh('git', ['ls-files', '--error-unmatch', relPath], { allowFail: true });
+    if (!tracked) {
+      // Plain `check-ignore` exits 0 only when the path is genuinely ignored. The `-v` form
+      // exits 0 whenever ANY rule matched — including a negation like `!proof/*/manifest.json`,
+      // which means the opposite — so it is used only to name the rule, never to decide.
+      const isIgnored = sh('git', ['check-ignore', relPath], { allowFail: true }) !== null;
+      const ignoredBy = isIgnored ? sh('git', ['check-ignore', '-v', relPath], { allowFail: true }) : null;
+      problems.push(
+        ignoredBy
+          ? `${f.slug}: ${relPath} is gitignored (${ignoredBy.split('\t')[0]}), so its evidence never reaches the repo. ` +
+            `Ignore bundle CONTENTS (proof/*/*), not bundle DIRECTORIES (proof/*/) — git cannot re-include ` +
+            `a file whose parent directory is excluded.`
+          : `${f.slug}: ${relPath} is untracked — commit it, or the proof exists only on this machine.`
+      );
+    }
+  }
   rows.push([f.slug, f.status ?? '?', newest ? `${newest.result} ${newest.date}` : '—']);
 }
 

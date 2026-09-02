@@ -1,0 +1,10 @@
+{
+  "slug": "system-truth",
+  "date": "2026-09-03",
+  "result": "PASS",
+  "spec": "journeys/system-truth.spec.ts",
+  "gitSha": "1bb0987",
+  "divergence": "none",
+  "bundle": "proof/2026-09-03-system-truth/",
+  "recordedAt": "2026-09-02T21:34:49.150Z"
+}

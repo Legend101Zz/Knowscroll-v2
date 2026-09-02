@@ -22,16 +22,12 @@ media/
 *.mp3
 *.m4a
 
-# Proof bundles are evidence about the owner's runs: manifests are committed, bundles are not
-proof/*/
-!proof/.gitkeep
-proof/**/*.png
-proof/**/*.jpg
-proof/**/*.jpeg
-proof/**/*.webm
-proof/**/*.zip
-proof/**/owner.md
-!proof/**/manifest.json
+# Proof bundles are evidence about the owner's runs: manifests are committed, bundles are not.
+# NOTE: git cannot re-include a file whose PARENT DIRECTORY is excluded, so this ignores the
+# bundle CONTENTS (proof/*/*) rather than the bundle directories (proof/*/). Excluding the
+# directory silently drops the manifest too, which makes "verified" unauditable in the repo.
+proof/*/*
+!proof/*/manifest.json
 
 # Observation / personalization exports
 exports/
