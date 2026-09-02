@@ -11,14 +11,14 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** e365a3f  (1 uncommitted files)
+- **Commit:** 4c82b72  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 22 (D-021, D-020, D-022, …)
 - **Last session:** 2026-09-03 — session 00c, the C.6 loop closed with a child session
 
 ## Ready — work that is not waiting on anyone
 
-_Nothing ready._ Every open item is blocked or verified. See below.
+- **validation-gate** — planned, slice 1 of 7
 
 ## Blocked on the owner
 
@@ -37,6 +37,7 @@ None of these block work — each has a recommended default that is already in e
 | system-runtime-facts | verified | 1/1 | ✓ 2026-09-03 | |
 | system-truth | verified | 4/4 | ✓ 2026-09-03 | |
 | truth-node-engine | blocked-on-human | 0/0 | — | |
+| validation-gate | planned | 0/7 | — | |
 
 ## Divergences — the first broken boundary, where one is known
 
