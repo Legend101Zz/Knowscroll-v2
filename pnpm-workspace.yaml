@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Native builds this project genuinely needs:
+#   better-sqlite3 — the database (D-001)
+#   esbuild        — tsx and vite
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild

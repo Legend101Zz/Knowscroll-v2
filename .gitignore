@@ -1,0 +1,69 @@
+# --- KnowScroll: this repository is PUBLIC. Nothing personal, no media, no keys. ---
+
+# Secrets
+.env
+.env.*
+!.env.example
+scripts/*.local.sh
+
+# Local data: the SQLite file and everything derived from it
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Media artifacts live on the SSD outside the repo, but never allow a stray copy
+media/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.m4a
+
+# Proof bundles are evidence about the owner's runs: manifests are committed, bundles are not
+proof/*/
+!proof/.gitkeep
+proof/**/*.png
+proof/**/*.jpg
+proof/**/*.jpeg
+proof/**/*.webm
+proof/**/*.zip
+proof/**/owner.md
+!proof/**/manifest.json
+
+# Observation / personalization exports
+exports/
+*.export.json
+
+# Provider fixtures may contain retrieved third-party page bodies; record hashes, not bodies
+packages/providers/fixtures/**/*.body.*
+
+# Node
+node_modules/
+.pnpm-store/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+.turbo/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# OS / editor
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+.idea/
+*.swp
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,424 @@
+
+### SECTION
+the full set · two registers
+Survey sheet for space, poster for everything else
+Twenty-four surfaces. Anywhere you are looking at
+where things are
+— your universe, a zoom, a world, a friend's world, a counterfactual — the screen is a survey sheet: grid, hatch, numbered references, scale. Anywhere you are looking at
+a thing itself
+— a reel, a scroll, a room, a relic — it is flat poster Kiosk. Built on
+the survey sheet
+and
+the Kiosk set
+.
+register one · the sheet
+Where am I, and what is near me
+Cream ground with a printed grid, coloured hatch per region, 3px outlines, numbered references with a key, a scale bar and a sheet number in the corner. Seven surfaces.
+register two · the poster
+What is this, and what do I do with it
+Flat colour fields, one huge headline, thumb-sized targets, truth state carried by card shape. No grid, no hatch, no scale. Seventeen surfaces.
+the seam
+The grid is the tell. When it appears you are navigating; when it goes you are consuming. You never have to be told which mode you are in.
+
+### SECTION
+register one
+The seven survey surfaces
+
+### SECTION
+
+[FRAME 300x620 bg=#FFFBF0]
+1
+2
+4
+5
+6
+Air Defence
+Codes
+your sheet · 12/sw
+1:250 000
+key 1–6
+Nine surveyed · four blank
+Atlas
+Watch
+Ask
+Keep
+01 · personal universe home
+1:1 000 000
+20th century
+sheets 11–14
+universe
+1:250 000
+Air Defence
+Codes
+2 worlds · 1 bridge
+system · one sheet
+1:50 000
+region · detection
+region · reporting
+landmarks appear
+world
+1:10 000
+printed individually
+More tanks lost
+The Filter Room
+Doctrine, not radios
+Below four minutes?
+Each keeps its marker and its place on the sheet
+region
+02 · semantic zoom · four scales, one drawing
+
+### SECTION
+
+[FRAME 300x620 bg=#FFFBF0]
+1
+2
+3
+4
+5
+The Filter Room
+air defence · 12/sw
+1:50 000
+continues on sheet 13 → codes
+key 1–5
+Three regions · nine encounters
+Atlas
+Watch
+Ask
+Keep
+03 · world view
+
+[FRAME 300x620 bg=#FFFBF0]
+landmarks · 12/sw
+Library
+14 sources · 1 argued, shelved apart
+Theatre
+3 reels · 1 new
+Workshop
+1 model, still running
+School
+3 sides · you lean to the second
+A landmark is a building on the sheet. Its inside is a poster, not a map.
+04 · library & theatre as landmarks
+
+[FRAME 300x620 bg=#EFEADE]
+rift · overlay sheet
+not the record
+If the delay were halved in June 1940
+what redraws
+Caught in time
+52 → 71%
+Squadrons needed
+12 → 9
+what it can't say
+Whether the other side would have changed tactics.
+Lift the overlay
+Keep it
+05 · rift · tracing paper over the sheet
+
+[FRAME 300x620 bg=#FFFBF0]
+Cryptanalysis
+Logic
+your shared border
+rina's sheet · 21/ne
+read only
+Her regions and borders. Not her reels, guesses or kept things.
+Walk her border
+Blend an hour
+06 · friend universe visit
+
+[FRAME 300x620 bg=#FFFBF0]
+yours
+hers
+both sheets cover this
+blend · two sheets aligned
+51 min
+on the table
+Her model, your prediction, one open question. Both can run all three.
+Nothing lands on either sheet. When it closes, only what you keep is printed.
+Close
+Keep the model
+07 · blend · shared hour
+
+### SECTION
+register two
+The seventeen poster surfaces
+No grid anywhere from here on. The moment you are holding a thing rather than locating it, the paper stops being a map.
+
+### SECTION
+
+[FRAME 300x620 bg=#111]
+Cable
+live
+Rationing arithmetic
+next · checked out
+The convoy that turned back
+put together
+Why price controls held
+a view
+It was about morale
+↑ something else · → more of this
+never repeats what you swiped past
+Atlas
+Watch
+Ask
+Keep
+08 · interdimensional cable
+
+[FRAME 300x620 bg=#FFFBF0]
+Endless scroll
+↑ keeps going
+checked out
+The clerk who found the error
+One slip in a ration table fed 40,000 people wrongly for a month.
+a model · drag it
+If the table were checked twice
+made up
+A week on the ledger desk
+every card shows how it was made
+→ opens it
+Atlas
+Watch
+Ask
+Keep
+09 · interdimensional scroll
+
+[FRAME 300x620 bg=#2C46E8]
+checked out
+3 sources
+clip goes here
+placeholder
+The side with more tanks lost
+May 1940. Britain and France had more tanks. It lasted six weeks.
+keep going →
+Why did that happen?
+→
+Not so fast
+Keep this
+Atlas
+Watch
+Ask
+Keep
+10 · reel player
+
+[FRAME 300x620 bg=#FFFBF0]
+paused · what's next
+…more tanks lost
+you carry all of this with you
+Your question · 3 sources · your guess · 1 kept thing
+checked out
+ready
+Radio in every tank
+still argued
+Doctrine, not radios
+didn't happen
+making it
+If France held the Meuse
+nothing is picked for you
+we don't count what you never saw
+Atlas
+Watch
+Ask
+Keep
+11 · reel branch horizon
+
+[FRAME 300x620 bg=#FFFBF0]
+checked out
+The Filter Room
+Britain did not win the air battle of 1940 by seeing further. It won by deciding faster than the information decayed.
+Two stations watching the same raid produced two different raids on paper.
+1
+a view
+Filtering was an editing job, not a technical one.
+The room's job was to release one agreed track downward, whether or not everyone agreed.
+↑ is reading until the end · → branches now
+12 · scroll reader
+
+[FRAME 300x620 bg=#FFFBF0]
+this block owns your thumb
+a model
+drag
+Reporting delay
+8 min
+Caught in time
+52%
+code · change it
+tracks = merge(plots, tol=2)
+launch(tracks, delay=8)
+→ 52% caught
+put together · 4,100 people
+Most people guessed radar.
+radar 62%
+reporting 38% · you
+13 · interactive scroll blocks
+
+[FRAME 300x620 bg=#FFFBF0]
+who gets the credit
+Three sides of 1940
+the gear people
+Radar and better fighters decided it. Organisation followed the hardware.
+4 sources · you read 2
+the systems people · argued
+The filter room was the invention. Radar without it was noise.
+6 sources · you lean here
+the doubters
+Germany lost interest before Britain won anything.
+You moved once: gear people → systems people, after the filter room.
+14 · school of thought
+
+[FRAME 300x620 bg=#14C79B]
+idea room · 3 here
+Speed or coverage?
+rina brought a kept thing
+Her model at 4 minutes. Catches 71%.
+open her model
+you
+Does that hold at 8 squadrons instead of 12?
+nobody has answered
+Nobody has tried below 4 minutes.
+Bring something
+Answer
+15 · idea room
+
+### SECTION
+
+[FRAME 300x620 bg=#FFFBF0]
+Kept
+7 · all still run
+a model you can run
+Delay set to 4 minutes
+run
+compare
+carry →
+your call · standing
+Faster reporting beats more radar. Two sources agree since, one doesn't.
+still open
+Does it hold below 4 minutes?
+a frame
+Plotting table, 03:40
+not bookmarks
+they open where you left them
+16 · relics · keep, carry, run
+
+[FRAME 300x620 bg=#FFFBF0]
+What changed
+no streaks · no scores
+today
+Air Defence and Codes joined up
+You read both sides of information decay within an hour.
+2 days ago
+You changed your mind about radar
+Your old answer is kept, not deleted.
+4 days ago
+Something you believed fell over
+It is drawn as ruins on sheet 12/SW.
+Four blank places are still blank. That is fine.
+17 · chronicle
+
+[FRAME 300x620 bg=#2C46E8]
+why you got this
+Because you kept a question about decision speed.
+You kept the delay model and opened it twice.
+You finished both sides of the tank argument.
+Your sheet borders Codes and you've never crossed.
+not used
+Clips we made but you never saw. Anything from a friend. How long you stared at one frame.
+Less of this
+Fair enough
+18 · why this appeared?
+
+[FRAME 300x620 bg=#FFFBF0]
+Where this came from
+what the clip shows
+A plotting table with counters being moved. Room, uniforms and table check out for 1940.
+one thing is wrong
+The wall map is from 1943. The claim doesn't rest on it, so it's marked rather than deleted.
+3 sources
+Official history, vol. II
+first-hand
+Filter room notes, 1940
+first-hand
+Plot latency analysis
+argued
+Keep all three sources
+19 · source & truth-state inspection
+
+[FRAME 300x620 bg=#FFFBF0]
+Rina
+3 exchanges
+Messages carry things, not chatter. Each one is a model, a question or an invitation.
+she sent a model
+Delay at 4 minutes
+run it
+vs mine
+Does it hold at 8 squadrons?
+became an idea room
+invitation
+Walk my Cryptanalysis border for an hour?
+send a model or a question
++
+20 · restrained messages
+
+[FRAME 300x620 bg=#111]
+ask
+Why did halving the delay beat adding stations?
+A station adds more plots, and plots were already arriving faster than the room could sort them. The jam was after detection, not at it.
+from your 3 sources · 1 argued
+this turns into a place, not a chat log
+Make it a scroll
+with the model
+Open the workshop
+test it
+Keep the question
+unanswered
+ask about what you're looking at
+21 · ask
+
+[FRAME 300x620 bg=#14C79B]
+That's a good place to stop.
+You changed your mind once today and left one question open. Both will still be here.
+nothing refills on its own
+nothing is waiting for you
+Close it
+One more
+22 · rest state
+getting ready
+Two follow-ups being drawn
+Quiet on purpose. Getting ready isn't choosing.
+loading
+shapes land before words
+we fixed this 12 aug
+It lasted four weeks
+Six weeks. Checked again.
+Your guess was made against the old number and still counts.
+we didn't show it
+This clip failed its check
+It showed equipment that didn't exist in 1940, so you never saw it.
+Read it instead
+no signal
+Your sheet works offline
+Seven kept things, four scrolls and the whole atlas are on the phone. New clips aren't.
+models still run
+nothing here yet
+Beyond the limit of survey
+?????
+Blank is honest. Not an error, not locked.
+23 · getting ready, loading, fixed, failed, offline, blank
+
+[FRAME 300x620 bg=#FFFBF0]
+Everything here is yours to stop
+Pause everything
+Nothing new is worked out
+Friends see my sheet
+Regions only, never relics
+Unsurvey a region
+Erases it and everything drawn from it
+pick
+Take the sheet with you
+Regions, relics, changes, sources
+export
+Blank sheet
+Cannot be undone
+reset
+never worked out about you
+Mood, politics, money, health. Only subjects and changes of mind.
+24 · privacy, pause, reset, export, delete
