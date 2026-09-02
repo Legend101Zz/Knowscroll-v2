@@ -230,3 +230,61 @@ for gates before code, and this session is evidence for it rather than an assert
 Q14 (`arch` + ABI) needs one word from the owner. Q11's findings 3 and 4 are still open, and Q12
 — `system-truth`'s secret check guards a hardcoded list of four key names, so a fifth provider key
 would be silently uncovered in a public repo — is the one I would not leave for long.
+
+---
+
+## 2026-09-03 — session 00c, the C.6 loop closed with a child session
+
+**Intent.** Close the C.6 loop for real: hand a deterministic context pack to a child session
+that inherits nothing else, and see whether it recites the state and makes one verified change.
+
+**Changed.** `pnpm handoff` produced a 9.4 KB pack carrying PROMPT_SESSION_00 §A.4 and §C.4
+verbatim plus the cited decisions in full. A child ran `claude -p` against it, in this checkout,
+and shipped `1af4222`. I fixed three flaws it found in the machinery.
+
+**Observed.**
+- **The loop closes.** The child recited, ran the four gates, was rejected by its adversarial
+  reviewer on all four in the first round, revised, implemented, proved red-then-green, wrote
+  its journal entry and committed. `/__system` now reports `nodeVersion` and `platform`. Seven
+  journeys pass against the real stack; `system-truth.spec.ts` was never edited.
+- **The child found three real bugs in the steering system I built, and I had found none of
+  them.** That is the actual result of this test, and it is worth more than the two fields.
+  1. **The stop-gate was a ratchet.** It demanded a today-dated bundle for *every* verified
+     feature, and bundles are gitignored — so every session had to re-run every journey it did
+     not touch, and a fresh clone started fully blocked. The child hit it: it re-ran
+     `system-truth` for a feature it never opened, purely to be allowed to stop. Fixed in D-021.
+  2. **The ritual demanded a red the machinery could not record.** Ritual 7 wants a test that
+     fails against pre-change code; ritual 4 makes any FAIL a halt with a filed divergence. So
+     the most important rule was the one thing the evidence system could not express. Fixed with
+     `pnpm journey <slug> --red` (D-021). While testing that, I found my own first version
+     wrote a "RED (expected)" line even on an unexpected pass — a permanent false record in an
+     append-only section, which is exactly the fiction the mode exists to prevent.
+  3. **`parseFeature` never worked.** `section()` compiled with the `m` flag, so `$` matched at
+     every line end and the lazy capture stopped at the first newline. Every feature read
+     `slices=0, pending=0`. **STATE's "Blocked on the owner" had never once been able to
+     populate from a feature file** — it printed "nothing is blocked" above twelve open
+     questions, all session, to me. The child found it because its own blocked stubs appeared
+     under "Ready". Fixed; STATE now shows real slice counts and two genuinely blocked features.
+- **It also caught something no diff could show.** Its Gate 4 named `pnpm journey system-truth`
+  as *this* feature's proof — but `journey.mjs` keys the bundle, evidence line and status flip
+  to the **journey's** slug while `stop-gate.sh` keys its check to the **feature file's** name,
+  so the C.6 test feature would have been permanently unverifiable. That is D-020, and it was
+  found by review before any code existed, which is the entire argument for gates-before-code.
+- It refused to add `arch` and `process.versions.modules` on the grounds that no principled
+  line admits `platform` and excludes them, and recorded that the line is conservative rather
+  than principled instead of dressing it up. That is the standard I want.
+
+**Why.** C.6's instruction is "if the loop does not close cleanly, fix the system, not the
+slice." The loop closed, but a session that only ran the happy path would have concluded the
+system was fine while three defects sat in it — one of which had been feeding me a false STATE
+all day. The check that matters is not whether a child can do the work; it is whether a fresh
+context, holding only files, can see what the author has stopped being able to see.
+
+**One coordination fault, mine.** I committed to this working tree while the child worked in it,
+against A.2's own rule of one checkout per session. Nothing collided, and the child adapted —
+it noticed D-021 land mid-run and used the new `--red` tool rather than the workaround its
+approved gate specified. That was the right call and it recorded why. Next child session gets a
+`git worktree`.
+
+**Next.** The owner's fal dashboard reading (Q9) unblocks the seed library. Then the validation
+gate: the app shell in both registers, on a real phone.

@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** ecbaa5c  (13 uncommitted files)
+- **Commit:** 1af4222  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 21 (D-019, D-021, D-020, …)
-- **Last session:** 2026-09-03 — child session, system-runtime-facts
+- **Last session:** 2026-09-03 — session 00c, the C.6 loop closed with a child session
 
 ## Ready — work that is not waiting on anyone
 
@@ -22,8 +22,8 @@ _Nothing ready._ Every open item is blocked or verified. See below.
 
 ## Blocked on the owner
 
-- **system-runtime-abi** — blocked-on-human
-- **truth-node-engine** — blocked-on-human
+- **system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
+- **truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 
 **Open questions** (`steering/QUESTIONS.md`): Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15
 
@@ -34,8 +34,8 @@ None of these block work — each has a recommended default that is already in e
 | feature | status | slices | last proof |
 |---|---|---|---|
 | system-runtime-abi | blocked-on-human | 0/0 | — | |
-| system-runtime-facts | verified | 0/0 | ✓ 2026-09-03 | |
-| system-truth | verified | 0/0 | ✓ 2026-09-03 | |
+| system-runtime-facts | verified | 1/1 | ✓ 2026-09-03 | |
+| system-truth | verified | 4/4 | ✓ 2026-09-03 | |
 | truth-node-engine | blocked-on-human | 0/0 | — | |
 
 ## Divergences — the first broken boundary, where one is known

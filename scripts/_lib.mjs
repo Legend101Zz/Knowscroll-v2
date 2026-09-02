@@ -66,8 +66,14 @@ export function parseFeature(path) {
   if (!text) return null;
   const slug = path.split('/').pop().replace(/\.md$/, '');
   const grab = (label) => text.match(new RegExp(`^${label}:\\s*(.+)$`, 'm'))?.[1]?.trim() ?? null;
+  // NOTE the absent `m` flag. With it, `$` matches at every line end, so the lazy
+  // `[\s\S]*?` satisfied the `(?=\n##\s|$)` lookahead at the FIRST newline and every section
+  // came back empty — every feature read `slices=0, pending=0`, and STATE's "Blocked on the
+  // owner" could never populate from a feature file. It said "nothing is blocked" above a
+  // dozen open questions. Without `m`, `$` means end-of-string, which is what the lookahead
+  // always meant; `(?:^|\n)` does the line-start job the flag was there for.
   const section = (heading) => {
-    const re = new RegExp(`^##\\s+${heading}[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s|$)`, 'm');
+    const re = new RegExp(`(?:^|\\n)##\\s+${heading}[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s|$)`);
     return text.match(re)?.[1] ?? '';
   };
   const slices = [...section('Gate 4').matchAll(/^-\s*\[([ x])\]\s*(.+)$/gm)];
