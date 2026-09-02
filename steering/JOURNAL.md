@@ -74,3 +74,55 @@ re-deriving a different answer — Failure B is the expensive one.
 
 **Next.** Close the C.6 loop with a child session, then Phase 0.2's provider spikes against the
 keys that are actually present, then the day-one schema plan.
+
+---
+
+## 2026-09-03 — session 00b, Phase 0.2 spikes and the schema plan
+
+**Intent.** Replace every assumed provider fact with an observed one, before any pipeline code
+is written against a doc that might be wrong.
+
+**Changed.** Five spikes under `scripts/spikes/`, results in `docs/research/spike-results.json`
+and D-019. `db/PLAN.md`: every ARCHITECTURE §7 table with the migration and phase that applies
+it, which is what D-003 promised and what stops Phase 3 reshaping Phase 1's schema. Fixed a
+`.gitignore` bug and added a guard for it.
+
+**Observed.**
+- **The fal schemas match D-018 on all six points.** `image-to-video` really has no
+  `aspect_ratio` field; `text-to-video` and `image-to-video` really return no seed;
+  `minimax/h3-max-turbo/reference-to-video` really is a 404. The owner's chosen alias
+  `fal-ai/minimax-h3-turbo/*` has all three endpoints and works.
+- **The first paid job succeeded**: 5 s, 768×1344 (vertical, as asked), h264 + aac, 4.47 MB,
+  **7 s wall and 2.5 s inference** — far faster than the pipeline design assumed. The clip came
+  back with a 1297-character `expanded_prompt` from our 785-character prompt, and **no seed**.
+  **The charge is still unread** — fal has no public billing endpoint (both candidates 404), so
+  the owner must read the dashboard before the seed library runs.
+- **T2A is covered by the token plan and returns a `subtitle_file`.** Q3 is answered by
+  measurement rather than by the owner, and the kokoro + whisper fallback stays unbuilt.
+- **All three MiniMax models emit `<think>` blocks.** A 16-token cap was consumed entirely
+  inside the reasoning, so the answer never appeared. Every structured-output call has to budget
+  for reasoning and strip the prefix; a schema call that "returns nothing" will be this, not a
+  schema failure. That is a pipeline-shaping fact, found for the price of one 47-token call.
+- **SERPdive was down all day** — 502, then 503 `server_busy` on three retries. The key is fine
+  (a deliberately bad key gives 401). Exa answered the same query with the actual *Nature*
+  letter as its top result, for $0.007. So on day one the primary index was unavailable and the
+  second one carried the work: D-010's two-index design is load-bearing, not redundancy.
+- **The proof manifests were being silently gitignored.** The rule excluded the bundle
+  *directory* and tried to re-include the manifest by negation, which git cannot do. Every
+  manifest was dropped, so "verified" was unauditable to anyone cloning the repo. Caught only
+  because the first commit's file list had no manifest in it.
+
+**Why.** The founding brief says "evidence, not assertions", and the gap between a provider's
+documentation and its live schema is exactly where a pipeline rots quietly. Three of these
+findings — the missing `aspect_ratio`, the missing seed, and the `<think>` prefix — would each
+have produced a plausible-looking pipeline that was wrong in a way no unit test would catch.
+Failure D, precisely.
+
+The gitignore bug is the same failure aimed at the steering system itself: the machinery that
+proves work was done was quietly failing to preserve the proof. `pnpm proof` now checks that a
+manifest is *tracked*, and that check was written against a deliberately broken rule before it
+was trusted — testing it the lazy way passed for the wrong reason, because git's ignore rules do
+not apply to files that are already tracked.
+
+**Next.** Confirm the fal rate from the dashboard, then Phase 1.1 (contracts and the Phase 1
+schema) behind the validation gate.

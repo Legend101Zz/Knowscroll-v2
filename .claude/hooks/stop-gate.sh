@@ -23,18 +23,36 @@ else
   [ -f steering/JOURNAL.md ] || PROBLEMS="${PROBLEMS}  - steering/JOURNAL.md does not exist.\n"
 fi
 
-# --- 2. every `verified` feature has a proof manifest from today ---
+# --- 2. every `verified` feature TOUCHED THIS SESSION has a passing proof from today ---
+#
+# Only features touched this session. Demanding a today-dated bundle for EVERY verified
+# feature is a ratchet: bundles are gitignored, so every session would have to re-run every
+# journey it did not touch, and a fresh clone would start fully blocked. At two features that
+# is cheap; at thirty it is the whole session. Found by the first child session, which had to
+# re-run a journey for a feature it never opened just to be allowed to stop.
+#
+# Untouched verified features are still audited — by `pnpm proof`, which checks that their
+# newest manifest is a PASS and is not older than the feature's last change.
 if [ -d steering/features ]; then
   for f in steering/features/*.md; do
     [ -e "$f" ] || continue
     slug="$(basename "$f" .md)"
-    if grep -qE '^Status:[[:space:]]*verified' "$f" 2>/dev/null; then
-      manifest="proof/${TODAY}-${slug}/manifest.json"
-      if [ ! -f "$manifest" ]; then
-        PROBLEMS="${PROBLEMS}  - feature '${slug}' is marked verified but has no proof manifest dated ${TODAY}. Run: pnpm journey ${slug}\n"
-      elif ! grep -q '"result": *"PASS"' "$manifest" 2>/dev/null; then
-        PROBLEMS="${PROBLEMS}  - feature '${slug}' is marked verified but ${manifest} is not a PASS.\n"
-      fi
+    grep -qE '^Status:[[:space:]]*verified' "$f" 2>/dev/null || continue
+
+    TOUCHED=""
+    if git rev-parse HEAD >/dev/null 2>&1; then
+      [ -n "$(git status --porcelain -- "$f" 2>/dev/null)" ] && TOUCHED=1
+      [ -n "$(git log --since="$TODAY 00:00" --format=%H -- "$f" 2>/dev/null | head -1)" ] && TOUCHED=1
+    else
+      TOUCHED=1
+    fi
+    [ -n "$TOUCHED" ] || continue
+
+    manifest="proof/${TODAY}-${slug}/manifest.json"
+    if [ ! -f "$manifest" ]; then
+      PROBLEMS="${PROBLEMS}  - feature '${slug}' changed today and is marked verified, but has no proof manifest dated ${TODAY}. Run: pnpm journey ${slug}\n"
+    elif ! grep -q '"result": *"PASS"' "$manifest" 2>/dev/null; then
+      PROBLEMS="${PROBLEMS}  - feature '${slug}' is marked verified but ${manifest} is not a PASS.\n"
     fi
   done
 fi

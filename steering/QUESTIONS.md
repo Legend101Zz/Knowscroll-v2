@@ -175,3 +175,108 @@ None is blocking; they are queued behind the surfaces that *are* drawn.
 - [ ] "A path changed while you were away" as a Chronicle entry with source-backed lineage
 - [ ] shadow-mode and risk-tier review surfaces inside `/ops`
 - [ ] account deletion confirmation and the deletion receipt
+
+---
+
+## Raised by the C.6 child-session test (2026-09-03, feature `system-runtime-facts`)
+
+The first child session ran the whole ritual on one small change. Q11 and Q12 are what it found
+about the machinery; Q13 and Q14 are the two follow-on features it queued rather than building.
+None of the four blocks anything today.
+
+### Q11 — four findings about the proof mechanism, all in the same family
+
+C.6 says: "if the loop does not close cleanly, fix the system, not the slice." The loop did close,
+but four rough edges showed up on the way through. I did not fix any of them, because changing
+`stop-gate.sh`, `journey.mjs` or the proof gitignore is its own change with its own gates.
+
+1. **The stop-gate ratchet.** `stop-gate.sh` demands a `<today>`-dated PASS bundle for *every*
+   feature whose Status is `verified`, and bundles are gitignored. So every session must re-run
+   every previously-verified journey or be blocked from ending, and a fresh clone starts fully
+   blocked. **This is observed, not predicted:** this session had to run `pnpm journey system-truth`
+   for a feature it did not touch, purely to satisfy the ratchet. That is cheap now, with two
+   features. At thirty it is the whole session.
+2. **A red cannot be evidenced through `journey.mjs`.** Ritual 9 wants a test that fails against
+   pre-change code. Ritual 4 makes any FAIL a Divergence-and-halt. So deliberately demonstrating
+   the red through `pnpm journey` would file a divergence that is not one — the ritual's most
+   important rule is the one thing the evidence machinery cannot record. This session ran the red
+   with `npx playwright test` directly and pasted it into the JOURNAL instead.
+3. **`manifest.json` is committed while CLAUDE.md says "never commit proof bundles."**
+   `.gitignore` ignores `proof/*/` then re-includes `**/manifest.json`. Either a manifest is not a
+   bundle — defensible; it is metadata and carries no response body, so nothing leaks — or the
+   exception contradicts the law. Worth one sentence either way so nobody has to re-derive it.
+4. **`pnpm typecheck` does not cover `journeys/`.** No tsconfig project includes it; Playwright
+   transforms the specs itself. A spec can assert against a contract field that does not exist and
+   only find out at run time. Harmless for assertions that fail closed, which is what this feature's
+   three are, but a real hole for one that does not.
+
+> **My default:** leave all four as they are and revisit when the feature count makes (1) hurt.
+> The likely fix for (1) is a freshness window (a bundle from the last N days, or from the commit
+> that last touched the feature) rather than same-day.
+
+**Ordering rule, binding on whoever answers this.** Anyone proposing to change `stop-gate.sh`,
+`journey.mjs`, or the proof gitignore is bound by this question and must treat it as one they
+touch — which under C.2 means their gates cannot be self-approved until it is answered.
+
+**Answer:**
+
+---
+
+### Q12 — `system-truth`'s secret check guards a hardcoded list of four key names
+
+`journeys/system-truth.spec.ts` asserts no secret leaks into `/__system` by iterating
+`['MINIMAX_API_KEY', 'FAL_KEY', 'SERPDIVE_API_KEY', 'EXA_API_KEY']`. A fifth provider key —
+`minimax_paygo_api_key` (Q3) or `firecrawl_api_key`, both already anticipated in SYSTEM.md — would
+be silently uncovered, and nothing would fail to say so. The repo is public, so the failure mode is
+the expensive one.
+
+> **My default:** derive the list from wherever the providers table is derived from, so a new
+> provider is covered the moment it is declared. That is a change to a `verified` feature's journey
+> and needs its own gates; it is not urgent while the four listed keys are the only four.
+
+**Answer:**
+
+---
+
+### Q13 — should `pnpm truth` compare the running Node against `engines.node`?
+
+**Reason it is queued, not cut.** The owner's problem behind `system-runtime-facts` was that the
+Node version changed *under* the app and broke a native driver. Reporting the version is passive —
+the owner still has to look. The active version compares the runtime's `nodeVersion` against the
+repo's declared `engines.node` (`>= 22.0.0`, `package.json:6`; there is no `.nvmrc`) and adds a
+disagreement line to `pnpm truth`, which is the command whose entire job is repo-versus-runtime.
+`scripts/truth.mjs` does not do this today. Feature file: `steering/features/truth-node-engine.md`.
+
+**Phase it is queued for:** the validation gate (Phase 0), immediately after `system-runtime-facts`.
+It is small and it depends on nothing but the two fields that feature adds.
+
+> **My default:** build it next, unless you would rather it waited behind Phase 0.2's provider
+> spikes. It is one comparison and one journey.
+
+**Answer:**
+
+---
+
+### Q14 — should `/__system` also report `arch` and the Node ABI version?
+
+**Reason it is queued, not cut.** `system-runtime-facts` reports `nodeVersion` and `platform`.
+Neither is the fact that actually predicts the owner's failure. A prebuilt native binary is selected
+by `{platform}-{arch}-{runtime}-{abi}`: `process.arch` and `process.versions.modules` are the other
+two components, and `process.versions.modules` is what decides whether a compiled addon loads at
+all. The concrete case the next session should not have to rediscover: `v22.23.0` + `darwin` does
+not name a build, because `darwin-arm64` and `darwin-x64` are different binaries and an x64 prebuild
+loading into an arm64 process is the canonical native-module failure — on this owner's M4
+specifically. Feature file: `steering/features/system-runtime-abi.md`.
+
+**Phase it is queued for:** the validation gate (Phase 0), alongside or after Q13.
+
+**Why I did not simply add them.** You asked for the Node version. Adding two more fields to a
+shared contract on my own judgement, while you are away, is the drift the gates exist to catch —
+and the adversarial reviewer declined to order it in for the same reason: its approval is not your
+consent. Adding a contract field later is cheap; removing one is a break. So the line between the
+second field and the third is not principled, it is conservative.
+
+> **My default:** add both when you confirm. It is a two-line change to the same contract and the
+> same producer, with the same journey shape.
+
+**Answer:**

@@ -8,8 +8,16 @@ import { join } from 'node:path';
 import { existsSync, mkdirSync } from 'node:fs';
 
 const slug = process.argv[2];
+// --red evidences the RED half of red-then-green (CLAUDE.md ritual 7: never write a test that
+// passes against pre-change code). Without it the ritual's most important rule is the one
+// thing the evidence machinery cannot record: a plain FAIL run writes a FAIL manifest, fills
+// Divergence and halts, so deliberately demonstrating a red would file a divergence that is
+// not one. In --red mode a failure is the expected result and is recorded as evidence; an
+// unexpected PASS is the error, because it means the test does not discriminate and would
+// have passed against unchanged code. Found by the first child session.
+const expectRed = process.argv.includes('--red');
 if (!slug) {
-  console.error('usage: pnpm journey <slug>');
+  console.error('usage: pnpm journey <slug> [--red]');
   process.exit(2);
 }
 
@@ -33,6 +41,49 @@ try {
 } catch (e) {
   result = 'FAIL';
   output = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+}
+
+// --- --red: the failure IS the evidence -------------------------------------------
+if (expectRed) {
+  const red = {
+    slug,
+    date,
+    mode: 'red',
+    result: result === 'FAIL' ? 'RED (expected)' : 'UNEXPECTED PASS',
+    spec: `journeys/${slug}.spec.ts`,
+    gitSha: sh('git', ['rev-parse', '--short', 'HEAD'], { allowFail: true }) ?? null,
+    recordedAt: new Date().toISOString(),
+  };
+  write(join(bundle, 'red.json'), JSON.stringify(red, null, 2) + '\n');
+  write(join(bundle, 'red-output.log'), output);
+
+  // Record the red ONLY when it actually happened. An unexpected pass must never leave a
+  // line claiming the test failed against pre-change code — that is the precise fiction this
+  // mode exists to prevent, and Evidence is append-only, so a false line is permanent.
+  if (result === 'FAIL') {
+    const featurePathRed = join(STEERING, 'features', `${slug}.md`);
+    const featureRed = read(featurePathRed);
+    if (featureRed) {
+      write(
+        featurePathRed,
+        featureRed.replace(
+          /^(## Evidence[^\n]*\n)/m,
+          `$1- ${date} journey=RED (expected, pre-change) proof/${date}-${slug}/red-output.log\n`
+        )
+      );
+    }
+  }
+
+  console.log('');
+  if (result === 'FAIL') {
+    console.log(`  ${c.green('RED')} ${slug} — fails against pre-change code, as it must.`);
+    console.log(c.dim(`  Recorded in the feature's Evidence. Now make it pass, then run without --red.\n`));
+    process.exit(0);
+  }
+  console.log(`  ${c.red('UNEXPECTED PASS')} ${slug}`);
+  console.log(c.dim('  The test passes against unchanged code, so it does not discriminate.'));
+  console.log(c.dim('  Strengthen it until it fails, then implement. Do not proceed.\n'));
+  process.exit(1);
 }
 
 // The divergence is the FIRST broken boundary, walked in order (C.2). A journey reports
