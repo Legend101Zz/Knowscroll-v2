@@ -11,7 +11,7 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 4c82b72  (1 uncommitted files)
+- **Commit:** 7cb8896
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 22 (D-021, D-020, D-022, …)
 - **Last session:** 2026-09-03 — session 00c, the C.6 loop closed with a child session
