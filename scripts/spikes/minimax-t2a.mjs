@@ -54,8 +54,21 @@ for (const url of urls) {
     const audioHex = r.json.data.audio;
     const subtitle = r.json.data.subtitle_file ?? r.json.data.subtitle ?? null;
     ok(`T2A covered — ${Math.round(audioHex.length / 2 / 1024)} KB of audio returned`);
-    info(`subtitle_file: ${subtitle ? String(subtitle).slice(0, 120) : 'NOT RETURNED'}`);
-    result = { covered: true, hasSubtitle: Boolean(subtitle), subtitleRef: subtitle ?? null, urlUsed: url.replace(/GroupId=[^&]*/, 'GroupId=***') };
+
+    // NEVER store the subtitle URL. MiniMax returns a PRESIGNED Alibaba OSS link whose query
+    // string carries `OSSAccessKeyId` and `Signature` — a third-party credential. This file is
+    // committed to a public repo, and GitHub push protection caught it here when a sweep for
+    // the owner's own keys did not: a provider's *response* can carry someone else's secret.
+    // Record only the shape, never the query string.
+    const host = subtitle ? new URL(String(subtitle)).host : null;
+    info(`subtitle returned: ${Boolean(subtitle)}${host ? ` (from ${host}, URL withheld — it is presigned)` : ''}`);
+    result = {
+      covered: true,
+      hasSubtitle: Boolean(subtitle),
+      subtitleHost: host,
+      subtitleUrlWithheld: Boolean(subtitle),
+      urlUsed: url.replace(/GroupId=[^&]*/, 'GroupId=***'),
+    };
     break;
   }
   bad(`HTTP ${r.status}${code !== undefined ? ` status_code=${code}` : ''}${msg ? ` "${msg}"` : ''}`);

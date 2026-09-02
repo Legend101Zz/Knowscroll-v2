@@ -11,10 +11,56 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const RESULTS = join(ROOT, 'docs', 'research', 'spike-results.json');
 
+/**
+ * Strip credentials out of anything a spike tries to record.
+ *
+ * A provider's RESPONSE can carry a third party's secret. MiniMax's T2A returns a presigned
+ * Alibaba OSS URL whose query string holds `OSSAccessKeyId` and `Signature`; storing it put a
+ * live credential into a file committed to a public repo. GitHub's push protection caught it
+ * when a sweep for the owner's own four keys did not.
+ *
+ * So redaction lives at the recording boundary rather than in each spike's head: any spike
+ * that records a URL gets its query string dropped, and any obviously key-shaped value is
+ * masked, whether or not its author thought about it.
+ */
+const CREDENTIAL_PARAMS = /^(.*(key|token|secret|signature|sig|credential|password|auth).*)$/i;
+
+const redact = (value) => {
+  if (typeof value === 'string') {
+    if (/^https?:\/\//.test(value)) {
+      try {
+        const u = new URL(value);
+        let stripped = false;
+        for (const p of [...u.searchParams.keys()]) {
+          if (CREDENTIAL_PARAMS.test(p)) { u.searchParams.delete(p); stripped = true; }
+        }
+        // A presigned URL is a credential even after the obvious params go: the remaining
+        // query can still authorise. Keep origin + path only.
+        return stripped ? `${u.origin}${u.pathname} (query withheld: presigned)` : value;
+      } catch { return value; }
+    }
+    if (/^(sk-|sd_live_|eyJ[A-Za-z0-9_-]{20,})/.test(value) && value.length > 24) {
+      return `<redacted ${value.length}-char secret>`;
+    }
+    return value;
+  }
+  if (Array.isArray(value)) return value.map(redact);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) =>
+        CREDENTIAL_PARAMS.test(k) && typeof v === 'string' && v.length > 12
+          ? [k, `<redacted ${v.length}-char value>`]
+          : [k, redact(v)]
+      )
+    );
+  }
+  return value;
+};
+
 export const record = (name, data) => {
   mkdirSync(dirname(RESULTS), { recursive: true });
   const all = existsSync(RESULTS) ? JSON.parse(readFileSync(RESULTS, 'utf8')) : {};
-  all[name] = { ...data, at: new Date().toISOString() };
+  all[name] = { ...redact(data), at: new Date().toISOString() };
   writeFileSync(RESULTS, JSON.stringify(all, null, 2) + '\n');
 };
 

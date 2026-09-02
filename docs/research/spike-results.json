@@ -432,9 +432,11 @@
   "minimax-t2a": {
     "covered": true,
     "hasSubtitle": true,
-    "subtitleRef": "<redacted: presigned OSS URL purged from history>",
     "urlUsed": "https://api.minimax.io/v1/t2a_v2",
-    "at": "2026-09-02T21:38:14.495Z"
+    "at": "2026-09-02T21:38:14.495Z",
+    "subtitleHost": "minimax-algeng-chat-tts-us.oss-us-east-1.aliyuncs.com",
+    "subtitleUrlWithheld": true,
+    "note": "The subtitle_file URL is a PRESIGNED Alibaba OSS link carrying OSSAccessKeyId and Signature. Never store it; this repo is public."
   },
   "search-fetch": {
     "serpdive-krill": {
