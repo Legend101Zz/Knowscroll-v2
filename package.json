@@ -24,6 +24,7 @@
     "db:seed": "node scripts/seed.mjs"
   },
   "devDependencies": {
+    "@knowscroll/contracts": "workspace:*",
     "@playwright/test": "^1.56.0",
     "@types/node": "^22.15.0",
     "dependency-cruiser": "^17.0.0",

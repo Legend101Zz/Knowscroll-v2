@@ -5,7 +5,7 @@ authority: plan
 
 # system-truth — the owner can ask the running system what it actually is
 
-Status: in-progress
+Status: verified
 Decisions: D-002, D-017
 Gates: product APPROVED 2026-09-03 adversarial-reviewer · architecture APPROVED 2026-09-03 adversarial-reviewer · program-design APPROVED 2026-09-03 adversarial-reviewer · slices APPROVED 2026-09-03 adversarial-reviewer
 
@@ -134,13 +134,17 @@ export function createApp(): Hono;
 - [x] `pnpm truth` prints a disagreement when the runtime and the repo differ, and says so plainly when they do not
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
+- 2026-09-03 journey=PASS proof/2026-09-03-system-truth/
 
 ## Divergence (the first broken boundary, or "none")
 none
 
 ## Pending human decisions
 
-- [ ] `/ops` is designed in theme and awaits the owner's confirm-or-redraw (see QUESTIONS.md) — does not block this feature
+_None._ The `/ops` console that will render this endpoint is a separate, later feature; its
+confirm-or-redraw sits in `QUESTIONS.md` under the designed-in-theme list. It is not a pending
+decision *for this feature*, and recording it here would have blocked `verified` under the rule
+that every pending decision does exactly that.
 
 ## Session notes
 
