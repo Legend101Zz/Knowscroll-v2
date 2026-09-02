@@ -629,3 +629,46 @@ cannot reach `verified`. That is correct and intended: `steering/features/truth-
 
 **Confirmed-by.** Every feature file with `Status: verified` has a proof bundle whose slug equals
 the feature file's name.
+
+---
+
+## D-022 | 2026-09-03 | A provider's response can carry a third party's secret — redact at the boundary
+
+**What happened.** The T2A spike stored MiniMax's `subtitle_file` verbatim. That field is a
+**presigned Alibaba OSS URL** whose query string carries `OSSAccessKeyId` and `Signature` — a
+live credential belonging to MiniMax, written into a file committed to a **public** repo.
+GitHub's push protection rejected the push and named the file and line.
+
+**Why my own check missed it.** Before pushing I swept every tracked file for the owner's four
+Keychain key values and for `sk-`/`sd_live_`-shaped strings, and it came back clean — correctly.
+The credential was not the owner's and did not look like the owner's. **Scanning for your own
+keys proves nothing about what a provider handed you.** Any response field that is a URL,
+a download link, a callback, or an upload target is a candidate.
+
+**Now.** Redaction lives at the recording boundary in `scripts/spikes/_spike.mjs`, not in each
+spike author's judgement:
+
+- a recorded URL loses any query parameter whose name matches
+  key/token/secret/signature/sig/credential/password/auth, and **if any matched, the entire
+  query string is dropped** — a presigned URL can still authorise on what remains, so removing
+  the obvious parameters is not enough;
+- key-shaped values (`sk-…`, `sd_live_…`, JWT-shaped) are masked;
+- object keys with credential-shaped names are masked whatever their value looks like.
+
+The T2A spike additionally stores only the host and a boolean, never the reference.
+
+**History was rewritten** — `git filter-branch` over all nine commits, `refs/original` deleted,
+reflog expired, `gc --prune=now`. Verified by sweeping **every blob in the object store**, not
+just reachable commits: zero hits. Nothing had been pushed, so no credential ever reached
+GitHub. MiniMax's key was exposed only in a local file and in this session's transcript; the URL
+carried an `Expires` parameter, so it is short-lived, and no rotation is owed by the owner.
+
+**The general rule for this repo.** The pre-push sweep checks three things and all three are
+necessary: the owner's own key values, credential-shaped strings, and **anything a provider
+returned that we chose to persist**. The third is the one that bites, because it does not look
+like ours.
+
+**Confirmed-by.** The guard was tested against the exact shape that leaked — a presigned OSS
+URL, an `sk-` value, a nested JWT, and a harmless API URL — and redacted the first three while
+leaving the fourth intact. GitHub push protection remains the backstop, and it is the only
+check in this list that caught the real thing.
