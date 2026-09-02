@@ -470,3 +470,72 @@ output URL lifetime is settable per request with the
 dashboard charge, `expanded_prompt`, and whether `timings` and `seed` came back; a contract test
 asserts every submitted `image-to-video` job carries a 9:16 `image_url` or is routed to
 `text-to-video`; every `generation_receipt` carries a caller-generated seed.
+
+---
+
+## D-019 | 2026-09-03 | Phase 0.2 spike results — what is now verified rather than assumed
+
+Every claim below was made by a real call on 2026-09-03, recorded in
+`docs/research/spike-results.json`. Nothing here is from a doc.
+
+### The fal H3 schemas are exactly as D-018 predicted — all six points confirmed
+
+Read live from `fal.ai/api/openapi/queue/openapi.json` for each slug:
+
+- **`fal-ai/minimax-h3-turbo/*` — all three endpoints exist**, including
+  `reference-to-video`. The owner's chosen alias is complete; D-007 stands.
+- **`minimax/h3-max-turbo/reference-to-video` → HTTP 404**, confirmed. The non-alias Turbo
+  family genuinely has no reference endpoint.
+- **`image-to-video` has no `aspect_ratio` field** on either
+  `fal-ai/minimax-h3-turbo/image-to-video` or `minimax/h3-max-turbo/image-to-video`. Confirmed
+  live. **This is the trap that would have shipped a 16:9 clip into a 9:16 product.**
+- **`text-to-video` and `image-to-video` return `video, timings, expanded_prompt` — no `seed`.**
+  `reference-to-video` returns `video, seed, timings, expanded_prompt`. Seeds must therefore be
+  caller-generated and persisted to be reproducible.
+- **`prompt_expansion_mode` is required** alongside `prompt` on every endpoint.
+- `resolution` is `480P|768P` default `768P`; `duration` is 5–15 default 5; `prompt` maxLength
+  is 50,000 (we keep MiniMax's 7,000 as the working ceiling).
+
+**Still unverified: the price.** The alias renders no pricing block. One 5-second job plus a
+dashboard read is the only way to settle it (Q9), and the seed library does not run until it is.
+
+### T2A speech IS covered by the owner's token plan — Q3 answered, no fallback needed
+
+`POST https://api.minimax.io/v1/t2a_v2` with `model: speech-2.8-hd` and `subtitle_enable: true`
+returned **110 KB of audio and a `subtitle_file` URL**. Word-level timestamps are given to us.
+
+**Consequence.** D-008's primary path is live: narration is real T2A with real word timings, and
+the `kokoro-js` + `whisper-cli` fallback stays unbuilt until something breaks. No pay-as-you-go
+key is needed. `minimax_paygo_api_key` can stay absent.
+
+### All three MiniMax text models work on the OpenAI-compatible `/v1` wire
+
+`MiniMax-M2.7-highspeed`, `MiniMax-M2.7` and `MiniMax-M3` all returned 200 with usage reported
+(M3 additionally reports `reasoning_tokens` and `cached_tokens`). The token-plan key covers all
+three. D-006's routing table is reachable.
+
+**One finding that changes the pipeline: all three models emit `<think>…</think>` blocks.**
+A 16-token cap was consumed entirely inside the reasoning block, so no answer survived. Every
+structured-output call must therefore either disable thinking or strip the reasoning prefix
+before parsing, and every `max_tokens` must budget for reasoning on top of the answer. A schema
+call that "returns nothing" will be this, not a schema failure.
+
+### SERPdive is at capacity; Exa and Jina work — which is why D-010 has two indexes
+
+- **SERPdive: HTTP 502 then 503 `server_busy`** on `krill` and `mako`, three retries apart,
+  with "failed requests are never billed". **The key is valid** — an intentionally bad key
+  returns 401 `invalid_api_key`, ours returns 503 — so this is provider capacity, not our
+  account. `POST /v1/search` is its only endpoint; there is no credits endpoint to check.
+- **Exa: 200.** Three results for the Turchin query, the first two being the actual *Nature*
+  letter and the author's PDF of it — primary sources, which is what it is there for.
+  Cost reported inline: `$0.007` for a neural search.
+- **Jina Reader: 200**, 45 KB of clean markdown for a Wikipedia article, no key required.
+
+**Consequence for `SearchPort`.** The two-index design is load-bearing, not redundancy theatre:
+on day one the primary index was down and the second one answered. The port must treat 502/503
+as retryable with backoff and **fall through to Exa rather than failing the research step**, and
+every `research_run` receipt records which index actually answered so a later session can see
+that the seed library was researched through the fallback.
+
+**Confirmed-by.** `docs/research/spike-results.json`; the search adapter's contract test asserts
+a 503 from the primary produces an Exa-answered result rather than an exception.

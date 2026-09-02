@@ -33,7 +33,7 @@ becomes an $80 one.
 
 | Item | Budgeting rate | Status |
 |---|---|---|
-| H3 Turbo 768P video | **$0.04 / second** | UNVERIFIED — alias renders no price (D-018, Q9) |
+| H3 Turbo 768P video | **$0.04 / second** | endpoint VERIFIED working 2026-09-03; **rate still unread** (Q9) |
 | H3 Max 768P video (fallback) | $0.08 / second | verified from fal page |
 | `reference-to-video` (h3-max only) | **$0.08 / second + token-billed refs** | verified; 2× the workhorse |
 | nano-banana-pro keyframe | $0.15 / image | UNVERIFIED — not corroborated by the H3 research doc |
@@ -41,6 +41,18 @@ becomes an $80 one.
 | MiniMax T2A speech | plan-covered or fallback | UNVERIFIED — Q3 |
 | SERPdive | 1,000 free credits/month; `krill` free | `moby` = 1.5 credits, `mako` = 1 |
 | Exa | search $7/1k, contents $1/1k pages | free tier first |
+
+### The first real job (2026-09-03)
+
+One 5-second 768P 9:16 clip on `fal-ai/minimax-h3-turbo/text-to-video`, request
+`01a06410-dd21-76e1-a920-9f87dc6de8fd`. Completed in **7 s wall, 2.5 s inference**. Returned
+768×1344 h264 + aac, 5.184 s, 4.47 MB, with a 1297-character `expanded_prompt` and **no seed**
+(as D-019 predicted for this endpoint).
+
+**The charge is still unread.** fal exposes no public billing endpoint —
+`/billing/user_spending` and `/billing/balance` both 404. At the budgeted $0.04/s this clip
+cost **$0.20**; during the promo it would be $0.05. **Owner: read the fal dashboard and put the
+real number here** (Q9). Until then the seed library does not run — D-014.
 
 **The launch promo is ignored on purpose.** fal's own pages render two contradictory promo end
 dates (September 1 and September 7) for the same discount. Budget on regular rates; if the promo

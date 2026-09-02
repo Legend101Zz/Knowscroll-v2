@@ -29,7 +29,7 @@ Phase 0.2 will generate the first real clip with it.
 
 ## Open — answer when convenient, none of these are blocking
 
-### Q3 — T2A speech coverage on your MiniMax token plan
+### Q3 — T2A speech coverage ✅ RESOLVED 2026-09-03 — it is covered
 Your MiniMax key is a token-plan (ex-"coding plan") key. Its docs say the plan covers M3, M2.7,
 image and **speech** via custom base URL, and excludes H3 video. So T2A with word timestamps is
 *probably* covered — but nothing is proven until Phase 0.2 makes one call.
@@ -45,7 +45,10 @@ image and **speech** via custom base URL, and excludes H3 video. So T2A with wor
 > One caveat found in research: `kokoro-js` exposes phonemes, **not** word timestamps, so
 > whisper is genuinely required in the fallback path — it is not optional polish.
 
-**Answer:**
+**Answer:** Verified by spike, not by you — no action needed. `speech-2.8-hd` with
+`subtitle_enable: true` returned 110 KB of audio **and** a `subtitle_file` URL, so word-level
+timestamps are given to us. The kokoro-js + whisper-cli fallback stays unbuilt, and
+`minimax_paygo_api_key` is not needed. Recorded in D-019.
 
 ---
 

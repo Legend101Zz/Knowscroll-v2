@@ -11,20 +11,20 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 1bb0987  (3 uncommitted files)
+- **Commit:** 8594905  (9 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 18 (D-016, D-017, D-018, …)
+- **Decisions:** 19 (D-017, D-018, D-019, …)
 - **Last session:** 2026-09-03 — session 00, founding
 
 ## Ready — work that is not waiting on anyone
 
-_Nothing ready._ Every open item is blocked or verified. See below.
+- **system-runtime-facts** — planned, slice 1 of ?
 
 ## Blocked on the owner
 
 _Nothing is blocked on the owner._
 
-**Open questions** (`steering/QUESTIONS.md`): Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10
+**Open questions** (`steering/QUESTIONS.md`): Q4, Q5, Q6, Q7, Q8, Q9, Q10
 
 None of these block work — each has a recommended default that is already in effect.
 
@@ -32,6 +32,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
+| system-runtime-facts | planned | 0/0 | — | |
 | system-truth | verified | 0/0 | ✓ 2026-09-03 | |
 
 ## Divergences — the first broken boundary, where one is known
