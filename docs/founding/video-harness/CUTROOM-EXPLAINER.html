@@ -1,0 +1,919 @@
+<title>Cutroom Explained</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #E9ECE6;
+    --panel: #F7F8F5;
+    --panel-2: #EEF1EB;
+    --ink: #1A1D1A;
+    --ink-2: #5B615C;
+    --line: #C9CEC6;
+    --accent: #C98A12;
+    --accent-ink: #7A5306;
+    --accent-soft: #F3E4BE;
+    --ok: #2E8B57;
+    --ok-soft: #D8EEDF;
+    --bad: #C4442B;
+    --bad-soft: #F5DAD3;
+    --code-bg: #1F2421;
+    --code-ink: #E6E8E3;
+    --display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #15181A;
+      --panel: #1D2124;
+      --panel-2: #23282B;
+      --ink: #E6E8E3;
+      --ink-2: #9AA09B;
+      --line: #384042;
+      --accent: #E0A82A;
+      --accent-ink: #F0C55E;
+      --accent-soft: #3A2F12;
+      --ok: #4CB07A;
+      --ok-soft: #1E3A2A;
+      --bad: #E0614A;
+      --bad-soft: #43221C;
+      --code-bg: #0F1213;
+      --code-ink: #DDE1DB;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #15181A;
+    --panel: #1D2124;
+    --panel-2: #23282B;
+    --ink: #E6E8E3;
+    --ink-2: #9AA09B;
+    --line: #384042;
+    --accent: #E0A82A;
+    --accent-ink: #F0C55E;
+    --accent-soft: #3A2F12;
+    --ok: #4CB07A;
+    --ok-soft: #1E3A2A;
+    --bad: #E0614A;
+    --bad-soft: #43221C;
+    --code-bg: #0F1213;
+    --code-ink: #DDE1DB;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .page { display: grid; grid-template-columns: 1fr; gap: 0; max-width: 1240px; margin: 0 auto; padding: 0 20px 80px; }
+  @media (min-width: 1040px) {
+    .page { grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+    .rail { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; padding-top: 40px; }
+  }
+  .rail { font-family: var(--display); font-size: 13.5px; }
+  .rail .eyebrow { margin-bottom: 10px; }
+  .rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rail li a { display: block; padding: 5px 8px; border-left: 2px solid var(--line); color: var(--ink-2); text-decoration: none; }
+  .rail li a:hover { color: var(--ink); border-left-color: var(--accent); }
+  .rail li a span { color: var(--ink-2); font-family: var(--mono); font-size: 11px; margin-right: 6px; }
+  @media (max-width: 1039px) { .rail { display: none; } }
+
+  main { max-width: 900px; min-width: 0; }
+
+  .eyebrow { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+  header.top { padding: 44px 0 28px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  header.top h1 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 5vw, 56px); line-height: 1.02; letter-spacing: -0.02em; margin: 10px 0 14px; text-wrap: balance; }
+  header.top .lede { font-size: 20px; line-height: 1.45; max-width: 62ch; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--display); font-size: 13px; color: var(--ink-2); }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  section { padding: 12px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.1; letter-spacing: -0.015em; margin: 14px 0 10px; text-wrap: balance; }
+  h2 .num { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--ink-2); display: block; margin-bottom: 6px; letter-spacing: 0; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 26px 0 8px; letter-spacing: -0.005em; }
+  p { max-width: 68ch; margin: 0 0 14px; }
+  ul, ol { max-width: 68ch; padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 600; }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); padding: 1px 5px; border-radius: 3px; }
+
+  .plain { background: var(--panel); border-left: 3px solid var(--accent); padding: 14px 18px; margin: 0 0 20px; max-width: 72ch; }
+  .plain .eyebrow { margin-bottom: 6px; }
+  .plain p { margin: 0; font-size: 18px; }
+  .plain p + p { margin-top: 8px; }
+
+  .depth { border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 8px; }
+  .depth .eyebrow { margin-bottom: 8px; }
+  .depth p, .depth li { font-size: 16px; }
+
+  figure { margin: 22px 0 26px; }
+  figure svg { max-width: 100%; height: auto; display: block; color: var(--ink); }
+  figure .frame { background: var(--panel); border: 1px solid var(--line); padding: 14px; overflow-x: auto; }
+  figcaption { font-family: var(--display); font-size: 13.5px; color: var(--ink-2); margin-top: 10px; max-width: 78ch; line-height: 1.45; }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  svg text { font-family: var(--display); font-size: 12px; fill: currentColor; }
+  svg text.mono { font-family: var(--mono); font-size: 11px; }
+  svg text.small { font-size: 10.5px; }
+  svg text.bold { font-weight: 600; }
+  svg .box { fill: var(--panel-2); stroke: currentColor; stroke-width: 1; }
+  svg .box-plain { fill: var(--panel); stroke: currentColor; stroke-width: 1; }
+  svg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  svg .acc-line { stroke: var(--accent); }
+  svg .acc-text { fill: var(--accent-ink); font-weight: 600; }
+  svg .ok { fill: var(--ok-soft); stroke: var(--ok); }
+  svg .ok-text { fill: var(--ok); font-weight: 600; }
+  svg .bad { fill: var(--bad-soft); stroke: var(--bad); }
+  svg .bad-text { fill: var(--bad); font-weight: 600; }
+  svg .muted { fill: var(--ink-2); }
+  svg .line { stroke: currentColor; stroke-width: 1; fill: none; }
+  svg .dash { stroke-dasharray: 4 3; }
+  svg .thin { stroke: var(--line); stroke-width: 1; fill: none; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0 18px; }
+  .tablewrap { overflow-x: auto; margin: 8px 0 20px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--display); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); font-weight: 600; }
+  td code { white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-family: var(--display); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .pill.t1 { color: var(--ok); }
+  .pill.t2 { color: var(--accent-ink); }
+  .pill.t3 { color: var(--bad); }
+
+  pre.view { background: var(--code-bg); color: var(--code-ink); font-family: var(--mono); font-size: 12.5px; line-height: 1.5; padding: 16px 18px; overflow-x: auto; margin: 0; border-radius: 4px; }
+  pre.view .hl { color: var(--accent); }
+  pre.view .ok { color: #7CD39A; }
+  pre.view .warn { color: #F0A860; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 10px 0 20px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; }
+  .tile h4 { font-family: var(--display); font-size: 15px; margin: 0 0 6px; font-weight: 600; }
+  .tile p { font-size: 15px; margin: 0; }
+  .tile .big { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+
+  .phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border: 1px solid var(--line); margin: 12px 0 20px; }
+  .phase { padding: 14px 16px; border-right: 1px solid var(--line); background: var(--panel); }
+  .phase:last-child { border-right: 0; }
+  .phase h4 { font-family: var(--display); font-size: 14px; margin: 0 0 8px; font-weight: 700; }
+  .phase h4 span { display: block; font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; }
+  .phase ul { padding-left: 16px; margin: 0 0 8px; }
+  .phase li { font-size: 14px; margin-bottom: 4px; }
+  .phase .exit { font-family: var(--display); font-size: 12.5px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 8px; }
+
+  ol.questions { counter-reset: q; list-style: none; padding: 0; max-width: 78ch; }
+  ol.questions li { counter-increment: q; padding: 10px 0 10px 44px; position: relative; border-bottom: 1px solid var(--line); margin: 0; font-size: 16px; }
+  ol.questions li::before { content: counter(q); position: absolute; left: 0; top: 10px; font-family: var(--mono); font-size: 13px; color: var(--accent-ink); width: 30px; }
+  ol.questions li b { font-weight: 600; }
+
+  .foot { font-family: var(--display); font-size: 13px; color: var(--ink-2); padding-top: 20px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+  <nav class="rail" aria-label="Contents">
+    <div class="eyebrow">Contents</div>
+    <ol>
+      <li><a href="#s1"><span>01</span>In one picture</a></li>
+      <li><a href="#s2"><span>02</span>Why a harness</a></li>
+      <li><a href="#s3"><span>03</span>The Cut</a></li>
+      <li><a href="#s4"><span>04</span>How a change flows</a></li>
+      <li><a href="#s5"><span>05</span>What runs</a></li>
+      <li><a href="#s6"><span>06</span>The agent's turn</a></li>
+      <li><a href="#s7"><span>07</span>Gates</a></li>
+      <li><a href="#s8"><span>08</span>Speed</a></li>
+      <li><a href="#s9"><span>09</span>Providers and engine</a></li>
+      <li><a href="#s10"><span>10</span>KnowScroll and the SDK</a></li>
+      <li><a href="#s11"><span>11</span>What the research changed</a></li>
+      <li><a href="#s12"><span>12</span>Build order</a></li>
+      <li><a href="#s13"><span>13</span>Questions for you</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div class="eyebrow">Design package · 9 September 2026 · working name</div>
+      <h1>Cutroom, an agentic harness for video</h1>
+      <p class="lede">Claude Code lets a model inspect, edit, run and test a codebase. Cutroom does the same for a video: a document it can read and change precisely, slow expensive tools behind jobs, checks in place of a compiler, and a history. KnowScroll is the first consumer; anyone can use it without KnowScroll.</p>
+      <div class="meta">
+        <div><b>Status</b> proposal for discussion</div>
+        <div><b>Source docs</b> docs/founding/video-harness/</div>
+        <div><b>Read this page as</b> plain words first, depth second, in every section</div>
+      </div>
+    </header>
+
+    <!-- 01 -->
+    <section id="s1">
+      <h2><span class="num">01</span>The whole thing in one picture</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Three kinds of caller sit on the left: the KnowScroll worker, you at a terminal, and another coding agent. They all talk to one runtime in the middle through one of three doors. The runtime holds the video project as a document, runs slow jobs on a schedule, checks results, and keeps history. Below it are the things that actually make pixels and sound: video models, image and speech models, a vision model that judges, and ffmpeg.</p>
+        <p>Nothing on the left knows which video model is underneath. Nothing underneath knows who asked.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 330" role="img" aria-label="Three callers reach one Cutroom runtime through the SDK, CLI or MCP; the runtime holds the Cut, jobs, gates and history, and drives video, image, speech and vision models plus the ffmpeg engine through ports.">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+            <marker id="ar-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+          </defs>
+          <text x="20" y="22" class="eyebrow-svg small muted">CALLERS</text>
+          <rect x="20" y="40" width="180" height="46" class="box-plain"/><text x="110" y="60" text-anchor="middle" class="bold">KnowScroll worker</text><text x="110" y="76" text-anchor="middle" class="small muted">headless, budgeted, many viewers</text>
+          <rect x="20" y="130" width="180" height="46" class="box-plain"/><text x="110" y="150" text-anchor="middle" class="bold">You, at a terminal</text><text x="110" y="166" text-anchor="middle" class="small muted">"replace shot 3 with a closer take"</text>
+          <rect x="20" y="220" width="180" height="46" class="box-plain"/><text x="110" y="240" text-anchor="middle" class="bold">Claude Code / Codex</text><text x="110" y="256" text-anchor="middle" class="small muted">another agent using it as a tool</text>
+
+          <text x="250" y="22" class="small muted">ONE API, THREE DOORS</text>
+          <rect x="250" y="40" width="120" height="46" class="box"/><text x="310" y="67" text-anchor="middle">SDK</text>
+          <rect x="250" y="130" width="120" height="46" class="box"/><text x="310" y="157" text-anchor="middle">CLI</text>
+          <rect x="250" y="220" width="120" height="46" class="box"/><text x="310" y="247" text-anchor="middle">MCP</text>
+          <line x1="200" y1="63" x2="248" y2="63" class="line" marker-end="url(#ar)"/>
+          <line x1="200" y1="153" x2="248" y2="153" class="line" marker-end="url(#ar)"/>
+          <line x1="200" y1="243" x2="248" y2="243" class="line" marker-end="url(#ar)"/>
+
+          <rect x="420" y="30" width="270" height="260" rx="4" class="acc"/>
+          <text x="555" y="54" text-anchor="middle" class="acc-text">Cutroom runtime</text>
+          <rect x="440" y="70" width="230" height="36" class="box-plain"/><text x="555" y="88" text-anchor="middle">The Cut</text><text x="555" y="100" text-anchor="middle" class="small muted">the video as a versioned document</text>
+          <rect x="440" y="114" width="230" height="36" class="box-plain"/><text x="555" y="132" text-anchor="middle">Jobs + scheduler</text><text x="555" y="144" text-anchor="middle" class="small muted">priorities, deadlines, budgets, cancel</text>
+          <rect x="440" y="158" width="230" height="36" class="box-plain"/><text x="555" y="176" text-anchor="middle">Gates</text><text x="555" y="188" text-anchor="middle" class="small muted">checks with evidence, not vibes</text>
+          <rect x="440" y="202" width="230" height="36" class="box-plain"/><text x="555" y="220" text-anchor="middle">History + receipts</text><text x="555" y="232" text-anchor="middle" class="small muted">every version, every cost</text>
+          <rect x="440" y="246" width="230" height="36" class="box-plain"/><text x="555" y="264" text-anchor="middle">Agent loop · workflows</text><text x="555" y="276" text-anchor="middle" class="small muted">two front doors, one runtime</text>
+          <line x1="370" y1="63" x2="418" y2="90" class="line" marker-end="url(#ar)"/>
+          <line x1="370" y1="153" x2="418" y2="153" class="line" marker-end="url(#ar)"/>
+          <line x1="370" y1="243" x2="418" y2="220" class="line" marker-end="url(#ar)"/>
+
+          <text x="740" y="22" class="small muted">PORTS: WHAT MAKES PIXELS</text>
+          <rect x="740" y="40" width="200" height="44" class="box-plain"/><text x="840" y="58" text-anchor="middle">Video models</text><text x="840" y="73" text-anchor="middle" class="small muted">fal H3 Max, Veo, Kling, local</text>
+          <rect x="740" y="100" width="200" height="44" class="box-plain"/><text x="840" y="118" text-anchor="middle">Image · speech · vision</text><text x="840" y="133" text-anchor="middle" class="small muted">keyframes, narration, the witness</text>
+          <rect x="740" y="160" width="200" height="44" class="box-plain"/><text x="840" y="178" text-anchor="middle">Language model</text><text x="840" y="193" text-anchor="middle" class="small muted">your choice: M3, Claude, GPT, local</text>
+          <rect x="740" y="220" width="200" height="44" class="box-plain"/><text x="840" y="238" text-anchor="middle">ffmpeg render engine</text><text x="840" y="253" text-anchor="middle" class="small muted">segments, captions, mix, concat</text>
+          <rect x="740" y="280" width="200" height="34" class="box-plain"/><text x="840" y="301" text-anchor="middle">Object store</text>
+          <line x1="690" y1="132" x2="738" y2="62" class="line" marker-end="url(#ar)"/>
+          <line x1="690" y1="132" x2="738" y2="122" class="line" marker-end="url(#ar)"/>
+          <line x1="690" y1="264" x2="738" y2="182" class="line" marker-end="url(#ar)"/>
+          <line x1="690" y1="176" x2="738" y2="242" class="line" marker-end="url(#ar)"/>
+          <line x1="690" y1="220" x2="738" y2="297" class="line" marker-end="url(#ar)"/>
+          <text x="712" y="98" class="small muted">jobs</text>
+          <text x="700" y="262" class="small muted">render</text>
+        </svg>
+        </div>
+        <figcaption><b>The shape of the system.</b> Callers on the left never touch a provider; providers on the right never see a caller. The runtime in the middle is the product. Which loop drives it is a configuration.</figcaption>
+      </figure>
+      <div class="depth">
+        <div class="eyebrow">In depth</div>
+        <p>The single most important decision in the design is that the harness is a <strong>runtime</strong>, not an agent. The LLM loop is one client of it. A deterministic workflow, a job graph with a few structured model calls at fixed points, is a second client. A person typing at a terminal is a third. All three use the same document, the same jobs, the same gates and the same history. This is what lets KnowScroll keep the schema-shaped pipeline it already chose for its seed reels and still get an open-ended editor for "fix shot three" later, without two systems.</p>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="s2">
+      <h2><span class="num">02</span>Why "harness" and what breaks in the analogy</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>A model call is stateless: prompt in, tokens out. Everything that makes Claude Code feel like a colleague is machinery wrapped around those calls: a world to act on, a way to see it, a way to change it, slow things behind a boundary, some ground truth, memory, persistence, permissions, and an API for other programs. Cutroom needs every one of those, but three of them cannot be copied.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>In a coding harness</th><th>In Cutroom</th></tr></thead>
+          <tbody>
+            <tr><td>A world to act on</td><td>the file system and git</td><td><strong>the Cut</strong>: a versioned JSON document, plus a content-addressed asset store</td></tr>
+            <tr><td>A way to see it</td><td><code>ls</code>, <code>cat</code>, diagnostics</td><td>a compact text view of the Cut, frames on request, probe data, transcripts, a blind description of what is on screen</td></tr>
+            <tr><td>A way to change it precisely</td><td><code>edit</code>, <code>write</code></td><td>typed <strong>ops</strong> (insert, replace, trim, split, retime, caption, mix) that make a new version; never "regenerate everything"</td></tr>
+            <tr><td>Slow, expensive effects</td><td>subprocesses with timeouts</td><td><strong>jobs</strong> with budgets, priorities, deadlines, cancellation and receipts; a turn can sleep on them and survive a restart</td></tr>
+            <tr><td>Ground truth</td><td>the compiler and the tests</td><td>none exists. <strong>Gates</strong> stand in: deterministic media checks, a blind witness, brief compliance, continuity. Weaker than a compiler, and honest about it</td></tr>
+            <tr><td>Permissions</td><td>"may I run this command?"</td><td>"may I spend this?" Every generate call carries an estimate first</td></tr>
+            <tr><td>An SDK boundary</td><td>app-server, <code>codex exec</code>, Agent SDK</td><td>in-process TypeScript SDK, a server with an event stream, a CLI, an MCP surface</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="depth">
+        <div class="eyebrow">In depth: the three assumptions that break</div>
+        <ul>
+          <li><strong>Tools are fast.</strong> A code tool returns in milliseconds. A video tool returns in 7 seconds on a good day and 6 minutes on a bad one. Cutroom's tools submit jobs, and a model turn can durably wait on them.</li>
+          <li><strong>Tools are free.</strong> A take costs $0.20 to $1.20. Cost becomes the permission surface: estimate before spend, approvals above a threshold, budgets per project, per session and per speculation pool.</li>
+          <li><strong>There is a compiler.</strong> Nothing tells you the picture is wrong. The brief carries acceptance fields written before generation, and a ladder of gates executes them after, with coverage recorded so nobody mistakes "passed" for "true".</li>
+        </ul>
+        <p>The research on Codex, OpenCode, pi and prime-agent found that all four share one skeleton: an append-only event log, one active operation per session, context assembled as diffs, tools that return errors as results, a permission state machine with a decision cache, budgets as termination reasons, and a stop hook that can refuse completion. Cutroom adopts every one as written. The same pass names what none of them has and video needs first: sleeping on a slow job and waking on callback, a dry-run cost estimate on tools, cost as the approval object, and cheap sensors ahead of the judge.</p>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="s3">
+      <h2><span class="num">03</span>The Cut: the document the agent edits</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>A coding agent edits files. Cutroom's agent edits a Cut: a small JSON document that describes the whole video project at one moment. Media never lives inside it; it points at media by hash. Because the Cut is small text, it is cheap to diff, version and read. Every change makes a new immutable version, like a git commit.</p>
+        <p>Two ideas make the Cut different from a normal timeline: a <strong>shot</strong> is a first-class thing with a brief and several candidate <strong>takes</strong>, and continuity between shots is an explicit <strong>anchor</strong>, not the model's memory.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 400" role="img" aria-label="A Cut: three shots with their takes and anchors above a four-track timeline, and the render segments with their cache state below. The third shot is still generating and its segment is the only dirty one.">
+          <text x="20" y="20" class="small muted">SHOTS (units of generation)</text>
+          <rect x="60" y="30" width="205" height="54" class="box-plain"/><text x="68" y="48" class="mono">sh_intro</text><text x="68" y="64" class="small muted">brief · refs · anchorOut</text>
+          <rect x="68" y="69" width="40" height="12" class="bad"/><text x="88" y="79" text-anchor="middle" class="small bad-text">tk_1</text>
+          <rect x="112" y="69" width="40" height="12" class="ok"/><text x="132" y="79" text-anchor="middle" class="small ok-text">tk_2</text>
+          <text x="160" y="79" class="small muted">selected</text>
+          <rect x="245" y="30" width="263" height="54" class="box-plain"/><text x="253" y="48" class="mono">sh_mech</text><text x="253" y="64" class="small muted">anchorIn: an_intro_out</text>
+          <rect x="253" y="69" width="40" height="12" class="ok"/><text x="273" y="79" text-anchor="middle" class="small ok-text">tk_1</text>
+          <rect x="508" y="30" width="205" height="54" class="acc"/><text x="516" y="48" class="mono acc-text">sh_contrast</text><text x="516" y="64" class="small">anchorIn: an_mech_out</text>
+          <text x="516" y="79" class="small acc-text">no take yet · generating</text>
+          <rect x="713" y="30" width="227" height="54" class="box-plain"/><text x="721" y="48" class="mono">as_stock7</text><text x="721" y="64" class="small muted">imported footage, no shot</text><text x="721" y="79" class="small muted">16:9 on a 9:16 canvas</text>
+          <path d="M255 84 L255 100 L380 100 L380 88" class="line dash" marker-end="url(#ar)"/>
+          <text x="262" y="112" class="small muted">anchor an_intro_out: chosen frame, refs, camera state</text>
+          <path d="M600 84 L600 100 L610 100 L610 88" class="line dash" marker-end="url(#ar)"/>
+          <text x="618" y="112" class="small muted">anchor an_mech_out</text>
+
+          <text x="20" y="130" class="small muted">TRACKS</text>
+          <line x1="60" y1="118" x2="60" y2="300" class="thin"/>
+          <line x1="940" y1="118" x2="940" y2="300" class="thin"/>
+          <text x="20" y="152" class="small">video</text>
+          <rect x="60" y="138" width="205" height="24" class="box"/><text x="70" y="154" class="mono">cl_001 → sh_intro</text>
+          <rect x="245" y="138" width="20" height="24" class="acc"/>
+          <rect x="265" y="138" width="243" height="24" class="box"/><text x="275" y="154" class="mono">cl_002 → sh_mech</text>
+          <rect x="508" y="138" width="205" height="24" class="box-plain dash"/><text x="518" y="154" class="mono muted">cl_003 → sh_contrast</text>
+          <rect x="713" y="138" width="227" height="24" class="box"/><text x="723" y="154" class="mono">cl_004 → as_stock7</text>
+          <text x="255" y="176" text-anchor="middle" class="small acc-text">xfade 0.5 s</text>
+
+          <text x="20" y="200" class="small">narration</text>
+          <rect x="60" y="188" width="855" height="20" class="box-plain"/><text x="70" y="202" class="mono muted">as_tts · 61 words · word timestamps</text>
+          <text x="20" y="236" class="small">ambience</text>
+          <rect x="60" y="224" width="448" height="20" class="box-plain"/><text x="70" y="238" class="mono muted">take audio · ducked −12 dB</text>
+          <rect x="713" y="224" width="227" height="20" class="box-plain"/><text x="723" y="238" class="mono muted">take audio</text>
+          <text x="20" y="272" class="small">captions</text>
+          <g class="thin">
+            <rect x="60" y="260" width="80" height="18"/><rect x="150" y="260" width="95" height="18"/><rect x="255" y="260" width="90" height="18"/><rect x="355" y="260" width="70" height="18"/><rect x="435" y="260" width="70" height="18"/><rect x="515" y="260" width="95" height="18"/><rect x="620" y="260" width="90" height="18"/><rect x="720" y="260" width="95" height="18"/><rect x="825" y="260" width="90" height="18"/>
+          </g>
+          <text x="70" y="273" class="small muted">9 caption clips, each with its words</text>
+
+          <text x="60" y="318" class="mono small">0 s</text><text x="265" y="318" class="mono small" text-anchor="middle">5.0</text><text x="508" y="318" class="mono small" text-anchor="middle">10.9</text><text x="713" y="318" class="mono small" text-anchor="middle">15.9</text><text x="940" y="318" class="mono small" text-anchor="end">21.4 s</text>
+
+          <text x="20" y="352" class="small muted">SEGMENTS</text>
+          <rect x="60" y="336" width="185" height="26" class="ok"/><text x="152" y="353" text-anchor="middle" class="mono small">S1 · cached</text>
+          <rect x="245" y="336" width="20" height="26" class="ok"/>
+          <text x="255" y="378" text-anchor="middle" class="mono small muted">J1</text>
+          <rect x="265" y="336" width="243" height="26" class="ok"/><text x="386" y="353" text-anchor="middle" class="mono small">S2 · cached</text>
+          <rect x="508" y="336" width="205" height="26" class="acc"/><text x="610" y="353" text-anchor="middle" class="mono small acc-text">S3 · dirty (no take)</text>
+          <rect x="713" y="336" width="227" height="26" class="ok"/><text x="826" y="353" text-anchor="middle" class="mono small">S4 · cached</text>
+          <text x="600" y="378" class="small muted">each segment has a render key = hash of everything that touches its pixels</text>
+        </svg>
+        </div>
+        <figcaption><b>One Cut, three layers.</b> Shots and takes at the top are what generation produces; tracks in the middle are what plays; segments at the bottom are what renders. A clip points at a shot, so choosing a different take changes nothing on the timeline except the resolved asset, and only that segment goes dirty.</figcaption>
+      </figure>
+      <div class="depth">
+        <div class="eyebrow">In depth</div>
+        <ul>
+          <li><strong>Time is rational.</strong> Stored as <code>{ value: 120, rate: 24 }</code> like OpenTimelineIO, shown to the model as seconds. No float drift at 29.97; the validator snaps to frames and reports the snap.</li>
+          <li><strong>Ops are the only way in.</strong> A batch carries <code>baseVersion</code>, idempotent op ids and an optional <code>dryRun</code>. If validation fails, the whole batch fails. The same op vocabulary drives the agent's tool, the SDK, the CLI and any future UI. Two independent 2026 projects converged on exactly this envelope, so it is treated as settled.</li>
+          <li><strong>Diff is structured.</strong> Comparing two versions returns what changed, which segments must re-render, which shots need generation, which downstream shots are now suspect, and an estimate in seconds and dollars. The agent reads that before committing.</li>
+          <li><strong>Takes are kept.</strong> Rejected takes stay with their verdicts. The best accepted take wins, not the newest. A material brief change marks takes stale.</li>
+          <li><strong>Anchors are scored.</strong> The last frame is often the worst handover: closed eyes, motion blur, a frozen tail. Candidate frames in the final window are scored for sharpness, motion residual and identity similarity, and the chosen one is extracted as an image the next generation can condition on.</li>
+          <li><strong>A cast bank</strong> holds characters and places with multi-view reference images and provider-side identity handles. The research is blunt: identity across non-adjacent shots holds only through references; text loses faces; last-frame handover holds only the join.</li>
+          <li><strong>Lineage is git-shaped.</strong> Versions point at parents; refs like <code>main</code> and <code>alt-ending</code> are pointers; fork is a ref; revert is a checkout; rollback is a marker, never a deletion.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="s4">
+      <h2><span class="num">04</span>How a change flows: "replace shot three"</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Every instruction becomes ops on the Cut plus jobs. The runtime works out from the diff what must be regenerated, what must be re-rendered, and what it will cost, before spending anything. Then it regenerates one shot, re-renders the two segments that shot touches, and stitches the rest back on without re-encoding. Every surveyed open system re-renders the whole video every time. This is the gap Cutroom closes.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 330" role="img" aria-label="A change flows from instruction to ops batch to diff and estimate to commit, jobs, accepted take, and a re-render of two segments only; below, a comparison strip shows every surveyed system re-rendering all five segments while Cutroom re-renders two.">
+          <rect x="20" y="30" width="150" height="58" class="box-plain"/><text x="95" y="52" text-anchor="middle" class="bold">Instruction</text><text x="95" y="68" text-anchor="middle" class="small muted">"replace shot 3 with</text><text x="95" y="80" text-anchor="middle" class="small muted">a closer take"</text>
+          <line x1="170" y1="59" x2="198" y2="59" class="line" marker-end="url(#ar)"/>
+          <rect x="200" y="30" width="150" height="58" class="box-plain"/><text x="275" y="52" text-anchor="middle" class="bold">Ops batch</text><text x="275" y="68" text-anchor="middle" class="small mono">shot.update sh_contrast</text><text x="275" y="80" text-anchor="middle" class="small mono">baseVersion v6 · dryRun</text>
+          <line x1="350" y1="59" x2="378" y2="59" class="line" marker-end="url(#ar)"/>
+          <rect x="380" y="30" width="180" height="58" class="acc"/><text x="470" y="50" text-anchor="middle" class="acc-text">Diff + estimate</text><text x="470" y="65" text-anchor="middle" class="small">1 shot needs generation</text><text x="470" y="78" text-anchor="middle" class="small">S3 + J2 dirty · ~$0.40 · ~30 s</text>
+          <line x1="560" y1="59" x2="588" y2="59" class="line" marker-end="url(#ar)"/>
+          <rect x="590" y="30" width="150" height="58" class="box-plain"/><text x="665" y="52" text-anchor="middle" class="bold">Commit → v7</text><text x="665" y="68" text-anchor="middle" class="small muted">approval if above threshold</text><text x="665" y="80" text-anchor="middle" class="small muted">budget reserved</text>
+          <line x1="740" y1="59" x2="768" y2="59" class="line" marker-end="url(#ar)"/>
+          <rect x="770" y="30" width="170" height="58" class="box-plain"/><text x="855" y="52" text-anchor="middle" class="bold">Jobs</text><text x="855" y="68" text-anchor="middle" class="small muted">keyframe → clip → gates</text><text x="855" y="80" text-anchor="middle" class="small muted">in the scheduler, with a deadline</text>
+
+          <path d="M855 88 L855 110 L95 110 L95 130" class="line" marker-end="url(#ar)"/>
+          <rect x="20" y="132" width="170" height="58" class="box-plain"/><text x="105" y="154" text-anchor="middle" class="bold">Take accepted</text><text x="105" y="170" text-anchor="middle" class="small mono">shot.addTake → v8</text><text x="105" y="182" text-anchor="middle" class="small mono">shot.selectTake → v9</text>
+          <line x1="190" y1="161" x2="218" y2="161" class="line" marker-end="url(#ar)"/>
+          <rect x="220" y="132" width="170" height="58" class="box-plain"/><text x="305" y="154" text-anchor="middle" class="bold">New anchor</text><text x="305" y="170" text-anchor="middle" class="small muted">scored handover frame</text><text x="305" y="182" text-anchor="middle" class="small muted">downstream shots re-checked</text>
+          <line x1="390" y1="161" x2="418" y2="161" class="line" marker-end="url(#ar)"/>
+          <rect x="420" y="132" width="180" height="58" class="acc"/><text x="510" y="154" text-anchor="middle" class="acc-text">Re-render S3 and J2 only</text><text x="510" y="170" text-anchor="middle" class="small">same encoder params as before</text><text x="510" y="182" text-anchor="middle" class="small">segments start on a keyframe</text>
+          <line x1="600" y1="161" x2="628" y2="161" class="line" marker-end="url(#ar)"/>
+          <rect x="630" y="132" width="160" height="58" class="box-plain"/><text x="710" y="154" text-anchor="middle" class="bold">Concat</text><text x="710" y="170" text-anchor="middle" class="small muted">stream copy, no re-encode</text><text x="710" y="182" text-anchor="middle" class="small muted">manifest + final mp4</text>
+          <line x1="790" y1="161" x2="818" y2="161" class="line" marker-end="url(#ar)"/>
+          <rect x="820" y="132" width="120" height="58" class="ok"/><text x="880" y="158" text-anchor="middle" class="ok-text">Playable</text><text x="880" y="176" text-anchor="middle" class="small">receipts written</text>
+
+          <text x="20" y="232" class="small muted">WHAT RE-RENDERS</text>
+          <text x="20" y="258" class="small">every surveyed system</text>
+          <g>
+            <rect x="200" y="246" width="150" height="18" class="acc"/><rect x="352" y="246" width="16" height="18" class="acc"/><rect x="370" y="246" width="180" height="18" class="acc"/><rect x="552" y="246" width="16" height="18" class="acc"/><rect x="570" y="246" width="150" height="18" class="acc"/><rect x="722" y="246" width="16" height="18" class="acc"/><rect x="740" y="246" width="170" height="18" class="acc"/>
+          </g>
+          <text x="920" y="259" class="small acc-text">all of it</text>
+          <text x="20" y="292" class="small">Cutroom</text>
+          <g>
+            <rect x="200" y="280" width="150" height="18" class="ok"/><rect x="352" y="280" width="16" height="18" class="ok"/><rect x="370" y="280" width="180" height="18" class="ok"/><rect x="552" y="280" width="16" height="18" class="acc"/><rect x="570" y="280" width="150" height="18" class="acc"/><rect x="722" y="280" width="16" height="18" class="ok"/><rect x="740" y="280" width="170" height="18" class="ok"/>
+          </g>
+          <text x="920" y="293" class="small ok-text">2 of 7</text>
+          <text x="275" y="316" text-anchor="middle" class="mono small muted">S1</text><text x="360" y="316" text-anchor="middle" class="mono small muted">J1</text><text x="460" y="316" text-anchor="middle" class="mono small muted">S2</text><text x="560" y="316" text-anchor="middle" class="mono small muted">J2</text><text x="645" y="316" text-anchor="middle" class="mono small muted">S3</text><text x="730" y="316" text-anchor="middle" class="mono small muted">J3</text><text x="825" y="316" text-anchor="middle" class="mono small muted">S4</text>
+        </svg>
+        </div>
+        <figcaption><b>Targeted, not total.</b> The diff decides the work before money moves. Amber marks what is re-rendered; green stays untouched. Transitions render as tiny junction segments (J1, J2, J3) so changing a crossfade never re-encodes a clip.</figcaption>
+      </figure>
+      <div class="depth">
+        <div class="eyebrow">In depth: why the cache works</div>
+        <p>Each segment's render key hashes everything that affects its pixels and samples: canvas and profile, every overlapping clip's asset hash, range, speed, transform and effects, overlapping captions with their style, overlapping audio with gains and ducking, and the engine version. Same key, same bytes. Segments are encoded independently with identical codec parameters and a keyframe at the start, which is what makes final assembly a concat without re-encoding. Every dirty segment is re-encoded; stream copy is only for untouched segments at assembly, never for cutting inside a clip, because a stream-copy cut snaps to the source's keyframes.</p>
+        <p>One trade-off is deliberate: captions are burned per segment, so a caption <em>style</em> change invalidates every captioned segment while a caption <em>text</em> fix is local. The streaming manifest also carries captions as a WebVTT sidecar, which a player can restyle for free.</p>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="s5">
+      <h2><span class="num">05</span>What runs, and what calls what</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>In version one everything runs in one Node process inside the KnowScroll worker. There is one entry point, the Project API. Above it sit the two front doors: the agent runtime and the workflows. Below it sit the scheduler, the workers, the gates and the store. The workers are the only things that touch a provider or ffmpeg, always through a port with a declared capability list.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 400" role="img" aria-label="Layered component diagram: clients over the Project API, the agent runtime and workflows beside it, the scheduler and worker pool below, gates beside the workers, the store at the side, and the ports at the bottom.">
+          <rect x="20" y="20" width="920" height="44" class="box-plain"/>
+          <text x="40" y="47" class="bold">Clients</text>
+          <text x="160" y="47" class="mono">cutroom CLI</text><text x="320" y="47" class="mono">@cutroom/sdk (in-process)</text><text x="560" y="47" class="mono">cutroom serve (HTTP + SSE)</text><text x="800" y="47" class="mono">cutroom mcp</text>
+          <line x1="480" y1="64" x2="480" y2="92" class="line" marker-end="url(#ar)"/>
+
+          <rect x="20" y="94" width="600" height="44" class="acc"/>
+          <text x="40" y="121" class="acc-text">Project API</text>
+          <text x="180" y="121" class="small">cuts · ops · shots · assets · jobs · sessions · render · warm · cancel · events</text>
+          <rect x="660" y="94" width="280" height="130" class="box-plain"/>
+          <text x="800" y="116" text-anchor="middle" class="bold">Store</text>
+          <text x="800" y="134" text-anchor="middle" class="small muted">SQLite: versions, refs, jobs,</text>
+          <text x="800" y="148" text-anchor="middle" class="small muted">receipts, sessions, events, ledger,</text>
+          <text x="800" y="162" text-anchor="middle" class="small muted">latency histograms</text>
+          <text x="800" y="184" text-anchor="middle" class="small muted">blobs: content-addressed media,</text>
+          <text x="800" y="198" text-anchor="middle" class="small muted">frames, keyframes, segments</text>
+          <line x1="620" y1="116" x2="658" y2="116" class="line" marker-end="url(#ar)"/>
+
+          <rect x="20" y="164" width="290" height="60" class="box-plain"/>
+          <text x="165" y="186" text-anchor="middle" class="bold">Agent runtime</text>
+          <text x="165" y="202" text-anchor="middle" class="small muted">context assembly · tool loop · limits</text>
+          <text x="165" y="215" text-anchor="middle" class="small muted">hooks · resume · steer · compaction</text>
+          <rect x="330" y="164" width="290" height="60" class="box-plain"/>
+          <text x="475" y="186" text-anchor="middle" class="bold">Workflows</text>
+          <text x="475" y="202" text-anchor="middle" class="small muted">deterministic job graphs, e.g. reel.standard</text>
+          <text x="475" y="215" text-anchor="middle" class="small muted">structured model calls at fixed points</text>
+          <line x1="165" y1="138" x2="165" y2="162" class="line" marker-end="url(#ar)"/>
+          <line x1="475" y1="138" x2="475" y2="162" class="line" marker-end="url(#ar)"/>
+          <text x="180" y="152" class="small muted">calls</text><text x="490" y="152" class="small muted">calls</text>
+
+          <rect x="20" y="250" width="600" height="44" class="box-plain"/>
+          <text x="40" y="277" class="bold">Scheduler</text>
+          <text x="150" y="277" class="small">classes: interactive › deadline › speculative › background · dedupe · cancel · leases · fencing</text>
+          <line x1="320" y1="224" x2="320" y2="248" class="line" marker-end="url(#ar)"/>
+          <text x="330" y="240" class="small muted">jobs</text>
+          <line x1="620" y1="272" x2="658" y2="272" class="line" marker-end="url(#ar)"/>
+          <rect x="660" y="244" width="280" height="56" class="box-plain"/>
+          <text x="800" y="262" text-anchor="middle" class="bold">Gates</text>
+          <text x="800" y="278" text-anchor="middle" class="small muted">technical · text · audio · witness</text>
+          <text x="800" y="292" text-anchor="middle" class="small muted">brief · continuity · cut · custom plugin</text>
+
+          <rect x="20" y="320" width="600" height="30" class="box-plain"/>
+          <text x="40" y="340" class="bold">Worker pool</text><text x="150" y="340" class="small">executes jobs, heartbeats leases, writes receipts</text>
+          <line x1="320" y1="294" x2="320" y2="318" class="line" marker-end="url(#ar)"/>
+          <line x1="620" y1="335" x2="700" y2="302" class="line" marker-end="url(#ar)"/>
+
+          <rect x="20" y="360" width="920" height="30" class="box"/>
+          <text x="40" y="380" class="bold">Ports</text>
+          <text x="110" y="380" class="mono small">VideoModel · ImageModel · Speech · Transcription · Vision · Language · RenderEngine · ObjectStore</text>
+          <line x1="320" y1="350" x2="320" y2="358" class="line" marker-end="url(#ar)"/>
+        </svg>
+        </div>
+        <figcaption><b>One process, clear layers.</b> The job table has leases and fencing tokens from day one, so workers can later move to other processes or machines without changing the model.</figcaption>
+      </figure>
+      <div class="depth">
+        <div class="eyebrow">In depth: the state that exists</div>
+        <ul>
+          <li><strong>Job.</strong> kind, scope, input hash, priority class, deadline, dependencies, a budget with estimate and reservation, a state machine that includes <code>submission_unknown</code> (the provider may have accepted and billed a request we lost the answer to), a lease with a fencing token, provider request ids, attempts, timings, cancellation record. A late result with a stale fence is quarantined: kept, costed, never attached.</li>
+          <li><strong>Receipt.</strong> One per external effect: inputs hash, outputs hash, redacted request and response, caller-generated seed, expanded prompt when reported, cost as estimate, metered and reconciled, timings. Provider URLs are never stored; they expire and can carry someone else's credential.</li>
+          <li><strong>Session.</strong> Instruction, mode, limits and spend, base and head Cut version, an append-only list of steps, a compaction summary, a result. Resume rebuilds from steps; fork points at a step; rollback appends a marker.</li>
+          <li><strong>On disk.</strong> <code>cutroom.json</code> for providers, roles and budgets; <code>CUTROOM.md</code> for instructions and the style bible, the analogue of <code>CLAUDE.md</code>; <code>.cutroom/</code> for the database, blobs, cache and exports.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section id="s6">
+      <h2><span class="num">06</span>The agent's turn: what it sees, what it can do</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Each turn, the runtime rebuilds the model's context from state: a compact text view of the current Cut, the budget and time left, the jobs running, the latest verdicts, the project's rules, and a compacted history. The model calls tools. Fast tools answer at once. Slow tools submit jobs and return a handle. When the model waits on jobs, the turn is saved to disk and the process may even exit; it resumes when the jobs finish. The loop ends when the model says it is finished, unless a stop hook refuses, or when a budget runs out.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 300" role="img" aria-label="The agent loop: assemble context, model call, then either finish or tool calls; fast tools execute in process, job tools submit to the scheduler, waiting suspends the session durably and resumes later; after each step limits are checked and the loop returns to assembling context.">
+          <rect x="20" y="110" width="130" height="50" class="box-plain"/><text x="85" y="132" text-anchor="middle" class="bold">Assemble</text><text x="85" y="147" text-anchor="middle" class="small muted">context from state</text>
+          <line x1="150" y1="135" x2="188" y2="135" class="line" marker-end="url(#ar)"/>
+          <rect x="190" y="110" width="130" height="50" class="box-plain"/><text x="255" y="132" text-anchor="middle" class="bold">Model call</text><text x="255" y="147" text-anchor="middle" class="small muted">with the tool table</text>
+          <line x1="320" y1="135" x2="358" y2="135" class="line" marker-end="url(#ar)"/>
+          <path d="M360 135 L410 105 L460 135 L410 165 Z" class="box-plain"/><text x="410" y="139" text-anchor="middle" class="small">tool calls?</text>
+
+          <path d="M410 105 L410 60 L560 60" class="line" marker-end="url(#ar)"/>
+          <text x="420" y="80" class="small muted">no: finish</text>
+          <rect x="562" y="40" width="150" height="40" class="box-plain"/><text x="637" y="58" text-anchor="middle" class="bold">Stop hook</text><text x="637" y="72" text-anchor="middle" class="small muted">may refuse with a reason</text>
+          <line x1="712" y1="60" x2="800" y2="60" class="line" marker-end="url(#ar)"/>
+          <rect x="802" y="40" width="138" height="40" class="ok"/><text x="871" y="64" text-anchor="middle" class="ok-text">done: head version</text>
+          <path d="M637 80 L637 100 L560 100" class="line dash" marker-end="url(#ar)"/><text x="565" y="96" class="small muted">refused → back to the loop</text>
+
+          <line x1="460" y1="135" x2="498" y2="135" class="line" marker-end="url(#ar)"/>
+          <text x="464" y="128" class="small muted">yes</text>
+          <rect x="500" y="118" width="140" height="34" class="box-plain"/><text x="570" y="139" text-anchor="middle" class="small">fast: view, check, diff, apply</text>
+          <rect x="500" y="160" width="140" height="34" class="box-plain"/><text x="570" y="181" text-anchor="middle" class="small">job: generate, gate, render</text>
+          <rect x="500" y="202" width="140" height="34" class="acc"/><text x="570" y="223" text-anchor="middle" class="small acc-text">jobs.wait: suspend</text>
+          <path d="M460 135 L480 135 L480 177 L498 177" class="line" marker-end="url(#ar)"/>
+          <path d="M480 177 L480 219 L498 219" class="line" marker-end="url(#ar)"/>
+
+          <rect x="660" y="118" width="130" height="34" class="box-plain"/><text x="725" y="139" text-anchor="middle" class="small">result, at once</text>
+          <rect x="660" y="160" width="130" height="34" class="box-plain"/><text x="725" y="181" text-anchor="middle" class="small">job handle + ETA</text>
+          <rect x="660" y="202" width="270" height="70" class="box-plain dash"/>
+          <text x="795" y="222" text-anchor="middle" class="small">session saved as waiting_jobs</text>
+          <text x="795" y="238" text-anchor="middle" class="small muted">the process may exit here</text>
+          <text x="795" y="254" text-anchor="middle" class="small">resumes when the last job ends</text>
+          <line x1="640" y1="135" x2="658" y2="135" class="line" marker-end="url(#ar)"/>
+          <line x1="640" y1="177" x2="658" y2="177" class="line" marker-end="url(#ar)"/>
+          <line x1="640" y1="219" x2="658" y2="219" class="line" marker-end="url(#ar)"/>
+
+          <rect x="820" y="118" width="120" height="76" class="box-plain"/><text x="880" y="140" text-anchor="middle" class="bold">Append step</text><text x="880" y="156" text-anchor="middle" class="small muted">check steps, time,</text><text x="880" y="170" text-anchor="middle" class="small muted">spend, generations</text><text x="880" y="186" text-anchor="middle" class="small muted">doom-loop check</text>
+          <line x1="790" y1="135" x2="818" y2="135" class="line" marker-end="url(#ar)"/>
+          <line x1="790" y1="177" x2="818" y2="177" class="line" marker-end="url(#ar)"/>
+          <path d="M930 272 L930 288 L85 288 L85 162" class="line" marker-end="url(#ar)"/>
+          <text x="500" y="284" class="small muted">next turn: the Cut view is rebuilt from the head version, never remembered</text>
+        </svg>
+        </div>
+        <figcaption><b>A turn that can last minutes and survive a restart.</b> The dashed box is the mechanism no coding harness has and video needs first: a durable wait with wake-on-completion.</figcaption>
+      </figure>
+
+      <h3>What the model actually reads</h3>
+      <p>The Cut view is a deterministic text rendering of the head version. Stable short ids, everything actionable visible, nothing heavy. Frames arrive only when the model asks for them.</p>
+      <pre class="view">CUT v9 (main) "select sh_mech tk_2"   canvas 768x1344 @24   duration 21.4s (target 15–30)
+BUDGET  spent $1.15 · reserved $0.40 · remaining $1.45 of $3.00   |   JOBS  1 running (gen sh_contrast, ~6s left)
+
+VIDEO tr_v1
+ #  clip    source            take     src range   dur   timeline    gate     notes
+ 1  cl_001  shot sh_intro     tk_2 ✓   0.0–5.0     5.0   0.0–5.0     <span class="ok">accept</span>   xfade 0.5s →
+ 2  cl_002  shot sh_mech      tk_2 ✓   0.0–6.4     6.4   4.5–10.9    <span class="ok">accept</span>
+ 3  cl_003  shot sh_contrast  —        —           5.0   10.9–15.9   —        <span class="hl">generating (anchorIn an_mech_out_v2)</span>
+ 4  cl_004  asset as_stock7   —        2.0–7.5     5.5   15.9–21.4   —        imported 16:9, fit cover
+
+NARRATION tr_nar   1 clip 0.0–20.8s · 61 words · aligned to captions
+AMBIENCE  tr_amb   2 clips (take audio) · ducked −12 dB under narration
+CAPTIONS  tr_cap   9 lines 0.0–20.8s · style cap_default
+
+SHOTS
+ sh_intro     accepted   2 takes (tk_1 rejected: readable text; tk_2 accepted)   anchorOut an_intro_out (score .91)
+ sh_mech      accepted   2 takes                                                  anchorOut an_mech_out_v2 (score .84)
+ sh_contrast  generating 0 takes   anchorIn an_mech_out_v2                         brief: "two similar classifications, background changes"
+
+ISSUES
+ <span class="warn">- cl_004 is 16:9 on a 9:16 canvas (fit: cover crops 43% of width)</span>
+ <span class="warn">- captions end at 20.8s; timeline is 21.4s</span>
+
+STYLE  sty_2a "quiet, precise, natural light, no on-screen text"</pre>
+
+      <div class="depth">
+        <div class="eyebrow">In depth: the tools</div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Family</th><th>Tools</th><th>Kind</th></tr></thead>
+            <tbody>
+              <tr><td>Read</td><td><code>cut.view</code> <code>cut.check</code> <code>cut.diff</code> <code>cut.capture</code> <code>clip.inspect</code> <code>shot.inspect</code> <code>take.compare</code> <code>assets.search</code> <code>estimate</code></td><td>fast, free</td></tr>
+              <tr><td>Change</td><td><code>cut.apply</code> with a typed op batch, <code>cut.checkout</code>, <code>cut.fork</code>, <code>plan.set</code></td><td>fast</td></tr>
+              <tr><td>Generate</td><td><code>shot.generate</code> <code>image.generate</code> <code>speech.synthesize</code> <code>asset.import</code></td><td>jobs, paid</td></tr>
+              <tr><td>Check</td><td><code>gate.run</code> <code>anchor.compute</code></td><td>jobs</td></tr>
+              <tr><td>Render</td><td><code>render.preview</code> <code>render.final</code></td><td>jobs</td></tr>
+              <tr><td>Control</td><td><code>jobs.wait</code> <code>jobs.cancel</code> <code>ask_user</code> (interactive only) <code>finish</code></td><td>control</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The system prompt teaches an inspection ladder the surviving agent editors converged on: <code>check</code> (free, structural) first, then a few captured frames (cheap), then gates (model calls), and a preview render only when motion or audio must be judged. "Render to see if it worked" is the last resort. Hooks (<code>SessionStart</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PreSpend</code>, <code>Stop</code>, <code>PreCompact</code>) keep deterministic policy in code rather than in the prompt. Approvals above a spend threshold become asynchronous cases with a decision cache; the decision object is the plan and its cost, never the model's argument.</p>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section id="s7">
+      <h2><span class="num">07</span>Gates: the test suite for pictures</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>There is no compiler for video, so Cutroom builds a staircase of checks, cheapest first. Free deterministic checks catch broken files, wrong durations, black or frozen stretches and on-screen text. Only then does a vision model look, and it looks <em>blind</em>: it describes what is on screen without knowing what was asked for. A separate step compares that description to the brief. A take is accepted by a verdict with evidence, never because a provider returned 200.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 250" role="img" aria-label="A staircase of nine gates rising left to right from free structural checks to model calls to a consumer plugin; each step lists its cost and a failed take drops out at the first failing step.">
+          <rect x="20" y="180" width="95" height="40" class="ok"/><text x="67" y="197" text-anchor="middle" class="small bold">check</text><text x="67" y="211" text-anchor="middle" class="small">free, structural</text>
+          <rect x="120" y="165" width="95" height="55" class="ok"/><text x="167" y="183" text-anchor="middle" class="small bold">technical</text><text x="167" y="197" text-anchor="middle" class="small">ffprobe, black,</text><text x="167" y="210" text-anchor="middle" class="small">freeze, silence</text>
+          <rect x="220" y="150" width="95" height="70" class="ok"/><text x="267" y="168" text-anchor="middle" class="small bold">text</text><text x="267" y="182" text-anchor="middle" class="small">OCR on frames</text><text x="267" y="196" text-anchor="middle" class="small">~1 s</text>
+          <rect x="320" y="135" width="95" height="85" class="ok"/><text x="367" y="153" text-anchor="middle" class="small bold">audio</text><text x="367" y="167" text-anchor="middle" class="small">ASR for unwanted</text><text x="367" y="181" text-anchor="middle" class="small">speech, music</text><text x="367" y="195" text-anchor="middle" class="small">1–5 s</text>
+          <rect x="420" y="105" width="105" height="115" class="acc"/><text x="472" y="123" text-anchor="middle" class="small acc-text">witness</text><text x="472" y="137" text-anchor="middle" class="small">vision model,</text><text x="472" y="151" text-anchor="middle" class="small bold">blind to the brief</text><text x="472" y="165" text-anchor="middle" class="small">entities, actions,</text><text x="472" y="179" text-anchor="middle" class="small">text, ambiguities</text><text x="472" y="193" text-anchor="middle" class="small">2–10 s</text>
+          <rect x="530" y="90" width="95" height="130" class="box-plain"/><text x="577" y="108" text-anchor="middle" class="small bold">brief</text><text x="577" y="122" text-anchor="middle" class="small">observation vs</text><text x="577" y="136" text-anchor="middle" class="small">mustShow,</text><text x="577" y="150" text-anchor="middle" class="small">mustNotShow,</text><text x="577" y="164" text-anchor="middle" class="small">camera, policy</text><text x="577" y="178" text-anchor="middle" class="small">1–3 s</text>
+          <rect x="630" y="75" width="95" height="145" class="box-plain"/><text x="677" y="93" text-anchor="middle" class="small bold">continuity</text><text x="677" y="107" text-anchor="middle" class="small">identity, space,</text><text x="677" y="121" text-anchor="middle" class="small">motion across</text><text x="677" y="135" text-anchor="middle" class="small">a join</text><text x="677" y="149" text-anchor="middle" class="small">1–5 s</text>
+          <rect x="730" y="60" width="95" height="160" class="box-plain"/><text x="777" y="78" text-anchor="middle" class="small bold">cut</text><text x="777" y="92" text-anchor="middle" class="small">the assembled</text><text x="777" y="106" text-anchor="middle" class="small">sequence: beats,</text><text x="777" y="120" text-anchor="middle" class="small">juxtaposition,</text><text x="777" y="134" text-anchor="middle" class="small">pacing, captions</text><text x="777" y="148" text-anchor="middle" class="small">one call</text>
+          <rect x="830" y="45" width="110" height="175" class="box-plain dash"/><text x="885" y="63" text-anchor="middle" class="small bold">custom plugin</text><text x="885" y="77" text-anchor="middle" class="small">KnowScroll's</text><text x="885" y="91" text-anchor="middle" class="small mono">ks:epistemic</text><text x="885" y="105" text-anchor="middle" class="small">claims, truth state,</text><text x="885" y="119" text-anchor="middle" class="small">depiction labels</text>
+          <line x1="20" y1="232" x2="940" y2="232" class="thin"/>
+          <text x="20" y="246" class="small muted">cheap, deterministic, pixels</text>
+          <text x="940" y="246" text-anchor="end" class="small muted">expensive, inferential, meaning</text>
+          <path d="M167 165 L167 30 L60 30" class="line dash" marker-end="url(#ar)"/>
+          <text x="30" y="22" class="small bad-text">a failing take drops out here, before any model call</text>
+        </svg>
+        </div>
+        <figcaption><b>Cheapest first, blind in the middle.</b> Specialists own pixels; the vision model answers closed questions about meaning; a consumer plugin decides what is true. Verdicts record coverage, so "passed" always says what was sampled.</figcaption>
+      </figure>
+      <div class="depth">
+        <div class="eyebrow">In depth</div>
+        <ul>
+          <li><strong>Briefs are tests.</strong> <code>mustShow</code>, <code>mustNotShow</code>, <code>textPolicy</code>, <code>audioPolicy</code>, <code>duration</code>, <code>camera</code> are written before generation and executed after it. Only the brief gate compares; the witness never sees the brief.</li>
+          <li><strong>What judges can and cannot do.</strong> The research is unambiguous: multimodal models are near chance at fine artifact detection (under 10% fine-grained on Artifact-Bench, 47.5% for the best model against 87.7% for humans) and good at closed questions about semantics. So ffprobe, OCR, ASR, face identity and frame similarity own pixels; the model answers "is a folded letter visible?".</li>
+          <li><strong>Coarse, then zoom.</strong> A 2-second frame grid first; suspicious intervals are re-sampled at half a second. Judge cost stays flat.</li>
+          <li><strong>Select or repair.</strong> Best-of-2 with a selector works and two is enough (ViMax's ablation); retry-until-pass mostly burns money. Policy per lane: best-of-2 for the first, playable shot; retry elsewhere; best-of-2 on cheap keyframes by default.</li>
+          <li><strong>Verdicts.</strong> <code>accept</code>, <code>accept_with_label</code>, <code>regenerate</code>, <code>reject</code>, with reasons, scores, evidence frames and the sampling strategy. A label cannot rescue a failed <code>mustShow</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="s8">
+      <h2><span class="num">08</span>Speed: what is physically possible, and what the runtime promises</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Provider choice dominates everything. The same model family takes 7 seconds on fal's turbo endpoint and about 6 minutes on the official one. Generation on the fast endpoint is quicker than playback, which makes "generate ahead of the viewer" physically possible. What it does not make possible is "generate everything": each speculative reel costs money, and slower, prettier models need many reels in flight per viewer.</p>
+        <p>So the runtime classifies every request into a tier and either commits to it or says "cannot meet" before spending. Most of your example instructions are edit-only and take seconds.</p>
+      </div>
+      <div class="grid2">
+        <div class="tile"><div class="big">7 s</div><h4>5-second clip, fal H3 Max Turbo</h4><p>KnowScroll's own measured job, 2.5 s of it inference. Faster than the clip plays.</p></div>
+        <div class="tile"><div class="big">361 s</div><h4>Same family, official endpoint</h4><p>OpenRouter's P50. Two orders of magnitude, same model name.</p></div>
+        <div class="tile"><div class="big">94 s</div><h4>5-second clip, Kling O3 Standard</h4><p>Printed on fal's page; Pro is ~318 s. Nothing arrives before completion.</p></div>
+        <div class="tile"><div class="big">D ≥ ⌈T<sub>gen</sub> / T<sub>watch</sub>⌉</div><h4>Reels in flight per viewer</h4><p>1–2 on a turbo lane; 4–32 on a quality lane. Only a shared pool can afford the latter.</p></div>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 330" role="img" aria-label="Gantt chart comparing two plans for a three-shot reel on a 0 to 55 second axis: keyframe-first runs keyframes and clips in parallel and is playable at about 26 seconds and complete at 27; an anchor chain runs shots one after another and is playable at 26 but complete only at 52.">
+          <!-- axis: 0..55 s -> x 130..940 (14.727 px/s) -->
+          <line x1="130" y1="30" x2="940" y2="30" class="thin"/>
+          <g class="mono small muted">
+            <text x="130" y="22" text-anchor="middle">0</text><text x="277" y="22" text-anchor="middle">10</text><text x="424" y="22" text-anchor="middle">20</text><text x="572" y="22" text-anchor="middle">30</text><text x="719" y="22" text-anchor="middle">40</text><text x="866" y="22" text-anchor="middle">50 s</text>
+          </g>
+          <g class="thin"><line x1="277" y1="30" x2="277" y2="310"/><line x1="424" y1="30" x2="424" y2="310"/><line x1="572" y1="30" x2="572" y2="310"/><line x1="719" y1="30" x2="719" y2="310"/><line x1="866" y1="30" x2="866" y2="310"/></g>
+
+          <text x="20" y="50" class="bold">A · keyframe-first</text>
+          <text x="20" y="64" class="small muted">shots joined by cuts</text>
+          <!-- plan 0-3 -->
+          <rect x="130" y="40" width="44" height="14" class="box"/><text x="152" y="51" text-anchor="middle" class="small">plan</text>
+          <!-- keyframes 3-9 x3 -->
+          <rect x="174" y="58" width="88" height="10" class="box"/><rect x="174" y="70" width="88" height="10" class="box"/><rect x="174" y="82" width="88" height="10" class="box"/>
+          <text x="218" y="79" text-anchor="middle" class="small">3 keyframes</text>
+          <!-- kf gates 9-12 -->
+          <rect x="262" y="70" width="44" height="10" class="ok"/><text x="284" y="93" text-anchor="middle" class="small">gates</text>
+          <!-- clips 12-19 x3 -->
+          <rect x="306" y="58" width="103" height="10" class="acc"/><rect x="306" y="70" width="103" height="10" class="acc"/><rect x="306" y="82" width="103" height="10" class="acc"/>
+          <text x="357" y="79" text-anchor="middle" class="small">3 clips</text>
+          <!-- gates 19-24 -->
+          <rect x="409" y="70" width="74" height="10" class="ok"/><text x="446" y="93" text-anchor="middle" class="small">gates</text>
+          <!-- anchors 24-25 -->
+          <rect x="483" y="70" width="15" height="10" class="box"/>
+          <!-- render S1 25-26, S2/S3 26-27 -->
+          <rect x="498" y="70" width="15" height="10" class="box"/><rect x="513" y="70" width="15" height="10" class="box"/>
+          <text x="540" y="79" class="small">anchors · render</text>
+          <line x1="513" y1="36" x2="513" y2="110" class="acc-line" stroke-width="2"/>
+          <text x="517" y="108" class="small acc-text">playable 26 s</text>
+          <line x1="528" y1="36" x2="528" y2="124" class="line" stroke-width="1.5"/>
+          <text x="532" y="122" class="small">complete 27 s</text>
+          <!-- narration parallel -->
+          <rect x="306" y="96" width="44" height="8" class="box-plain"/><text x="356" y="103" class="small muted">narration runs in parallel</text>
+
+          <line x1="20" y1="140" x2="940" y2="140" class="thin"/>
+
+          <text x="20" y="162" class="bold">B · anchor chain</text>
+          <text x="20" y="176" class="small muted">each shot from the last</text>
+          <rect x="130" y="152" width="44" height="14" class="box"/><text x="152" y="163" text-anchor="middle" class="small">plan</text>
+          <rect x="174" y="170" width="88" height="10" class="box"/><text x="218" y="192" text-anchor="middle" class="small">keyframe</text>
+          <rect x="262" y="170" width="44" height="10" class="ok"/>
+          <rect x="306" y="170" width="103" height="10" class="acc"/><text x="357" y="192" text-anchor="middle" class="small">clip 1</text>
+          <rect x="409" y="170" width="74" height="10" class="ok"/>
+          <rect x="483" y="170" width="15" height="10" class="box"/>
+          <rect x="498" y="170" width="15" height="10" class="box"/>
+          <line x1="513" y1="146" x2="513" y2="210" class="acc-line" stroke-width="2"/><text x="517" y="208" class="small acc-text">playable 26 s</text>
+          <rect x="498" y="214" width="103" height="10" class="acc"/><text x="549" y="236" text-anchor="middle" class="small">clip 2</text>
+          <rect x="601" y="214" width="74" height="10" class="ok"/>
+          <rect x="675" y="214" width="15" height="10" class="box"/>
+          <rect x="690" y="244" width="103" height="10" class="acc"/><text x="741" y="266" text-anchor="middle" class="small">clip 3</text>
+          <rect x="793" y="244" width="74" height="10" class="ok"/>
+          <rect x="867" y="244" width="29" height="10" class="box"/>
+          <line x1="896" y1="146" x2="896" y2="300" class="line" stroke-width="1.5"/><text x="892" y="298" text-anchor="end" class="small">complete 52 s</text>
+
+          <rect x="20" y="300" width="14" height="10" class="acc"/><text x="40" y="309" class="small muted">paid generation</text>
+          <rect x="150" y="300" width="14" height="10" class="ok"/><text x="170" y="309" class="small muted">gates</text>
+          <rect x="230" y="300" width="14" height="10" class="box"/><text x="250" y="309" class="small muted">plan, anchors, render</text>
+        </svg>
+        </div>
+        <figcaption><b>Parallel by default, chained by exception.</b> Same three shots, same provider. Keyframe-first finishes the reel in 27 s; the chain takes 52 s. Both are playable at 26 s because the first accepted segment publishes before the rest exist. The plan compiler reserves chains for shots that must flow into one another.</figcaption>
+      </figure>
+
+      <h3>Tiers: what the runtime can promise</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Tier</th><th>Path</th><th class="num">Time to playable</th><th>Your example instructions that land here</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill t1">T0 cache</span></td><td>an existing render or asset satisfies the request</td><td class="num">milliseconds</td><td>replay; a branch already generated for this anchor</td></tr>
+            <tr><td><span class="pill t1">T1 edit-only</span></td><td>ops on the Cut plus re-render of dirty segments; no model calls</td><td class="num">1–5 s</td><td>change the pacing · insert a clip here · replace a section with existing footage · edit this sequence · recaption</td></tr>
+            <tr><td><span class="pill t2">T2 fast generation</span></td><td>turbo model, short shots, keyframe-first, parallel, light gates</td><td class="num">20–40 s</td><td>create a video about X · extend this video · regenerate only this part · a better version of this shot</td></tr>
+            <tr><td><span class="pill t3">T3 quality</span></td><td>reference-to-video, quality expansion, long shots, chains, full gates</td><td class="num">minutes</td><td>make the entire video more cinematic (where regeneration is needed) · character-consistent series</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="depth">
+        <div class="eyebrow">In depth: the scheduler, prefetch and cancellation</div>
+        <ul>
+          <li><strong>Priority classes are strict.</strong> Interactive work (someone is waiting) beats deadline work (earliest deadline first) beats speculative work (ordered by probability × latency saved ÷ cost) beats background (seed libraries). Segment 1 of a cut is scheduled before segment 2; playback of early segments buys time for late ones.</li>
+          <li><strong>Admission is honest.</strong> A job with a deadline is admitted only if the measured p90 for its path fits; otherwise the caller gets <code>cannotMeet</code> with the tiers that would fit. No silent quality downgrade.</li>
+          <li><strong>Lanes.</strong> A per-viewer fast lane (H3-Max class, 3–10 s per clip) covers misses and repairs; a shared quality pool (Veo or Kling class, 60–320 s per clip) is filled speculatively for the branches many viewers will take; keyframes, which take seconds, are the unit of personalization.</li>
+          <li><strong><code>warm()</code>.</strong> The consumer sends candidate branches with probabilities, deadlines and caps; the runtime spends a speculation pool by expected value, dedupes, promotes a speculative job to interactive when the viewer picks it, and cancels the rest on a swipe. Unused accepted takes become cache. Prepared is never reported as seen.</li>
+          <li><strong>Cancel is cooperative and truthful.</strong> It stops future work, asks the provider where the provider supports it (fal while queued, Runway, Replicate; not MiniMax direct, Veo or Luma), records the answer, and never claims a refund. Late results with a stale fence are quarantined.</li>
+          <li><strong>Reuse before regeneration.</strong> Generation memo by input hash; segment cache; anchors computed eagerly for every accepted take; a searchable shot library with rights and privacy scopes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="s9">
+      <h2><span class="num">09</span>Providers and the editing engine</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Every model sits behind a port with a capability snapshot: which modes it supports, durations, resolutions, whether it takes a first frame, a last frame or reference images, whether it returns a seed, whether it can be cancelled, what it costs and when that price was observed. The plan compiler reads that snapshot and picks a strategy. MiniMax H3 is not one provider; it is several endpoints with different capabilities, and the snapshot is per endpoint.</p>
+        <p>The editing engine is ffmpeg, because it is deterministic, fast, server-side and the only engine with a free "join the untouched parts" path. Remotion is used, if at all, to render motion-graphics overlays into assets. Diffusion Studio is not the engine; its 2026 agent editor gave us inspection verbs, not a renderer.</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Brief needs</th><th>What the compiler chooses</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>establishing shot, no identity constraint</td><td>text-to-video with the canvas aspect</td><td>cheapest; no keyframe</td></tr>
+            <tr><td>a specific composition or identity</td><td>image-to-video from a gated keyframe</td><td>identity and aspect fixed at $0.15 before the $0.60 clip</td></tr>
+            <tr><td>flow from the previous shot</td><td>image-to-video from the anchor's chosen frame</td><td>prompt describes change; frame carries state</td></tr>
+            <tr><td>start and end both matter</td><td>first + last frame</td><td>lets clips between keyframes run in parallel</td></tr>
+            <tr><td>a recurring character</td><td>reference-to-video with the cast bank's images</td><td>twice the cost on fal H3 Max; only when the brief marks identity as required</td></tr>
+            <tr><td>continue existing footage</td><td>extend where supported, else image-to-video plus a cut</td><td>"extend" today means last-frame handover on every hosted model</td></tr>
+            <tr><td>change something inside a shot</td><td>inpaint or video-to-video where supported, else regenerate the shot</td><td>hosted region edits are new and uneven</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="depth">
+        <div class="eyebrow">In depth: facts with dates that shaped this</div>
+        <ul>
+          <li>On fal, <code>image-to-video</code> has no aspect-ratio field and follows the input image; a missing 9:16 keyframe silently yields 16:9. <code>text-to-video</code> and <code>image-to-video</code> never return a seed; <code>reference-to-video</code> does. So the compiler generates seeds itself and refuses an i2v call without a vertical keyframe on a vertical canvas.</li>
+          <li>OpenAI removes its Videos API and Sora 2 on 24 September 2026. No adapter.</li>
+          <li>Google now steers to Gemini Omni Flash, whose <code>previous_interaction_id</code> is the first hosted "edit this" primitive with the prior generation as state. Latency unmeasured; a repair-lane candidate.</li>
+          <li>Every provider's output URL expires. Copy-out into the object store on success is mandatory and is the only durable branch point.</li>
+          <li>Prices change weekly; fal's H3 pages showed two contradictory promotion end dates in one week. Budgeting always uses the regular rate.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="s10">
+      <h2><span class="num">10</span>KnowScroll and the SDK</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>KnowScroll runs Cutroom in-process inside its worker. One Cutroom project corresponds to a root encounter and its branches, so branches share footage, takes and anchors. KnowScroll writes the claim-referenced script and the beats; Cutroom plans the shots, generates, gates and renders. KnowScroll's truth checking becomes a gate plugin that Cutroom runs at the right moment with the right evidence. Publication never leaves KnowScroll. Cutroom never learns anything about a person and never decides what is true.</p>
+      </div>
+      <figure>
+        <div class="frame">
+        <svg viewBox="0 0 960 370" role="img" aria-label="Sequence diagram of the feed loop: while a viewer watches, KnowScroll computes a branch horizon and calls warm on Cutroom; Cutroom reports an edit-only branch ready in 3 seconds and a generated branch playable in about 25 seconds; KnowScroll runs its own gates; on a swipe KnowScroll cancels the unused branch and serves the first segment while the rest completes.">
+          <text x="140" y="24" text-anchor="middle" class="bold">Viewer</text>
+          <text x="480" y="24" text-anchor="middle" class="bold">KnowScroll</text>
+          <text x="820" y="24" text-anchor="middle" class="bold">Cutroom</text>
+          <line x1="140" y1="32" x2="140" y2="350" class="thin"/>
+          <line x1="480" y1="32" x2="480" y2="350" class="thin"/>
+          <line x1="820" y1="32" x2="820" y2="350" class="thin"/>
+
+          <line x1="140" y1="60" x2="478" y2="60" class="line" marker-end="url(#ar)"/><text x="310" y="54" text-anchor="middle" class="small">playing reel R</text>
+          <rect x="330" y="76" width="300" height="30" class="box-plain"/><text x="480" y="95" text-anchor="middle" class="small">branch horizon: oppose .45 · deepen .30 · example .15</text>
+          <line x1="480" y1="120" x2="818" y2="120" class="line" marker-end="url(#ar)"/><text x="650" y="114" text-anchor="middle" class="small mono">warm({ candidates, pool, needBy: +20 s })</text>
+          <line x1="820" y1="150" x2="482" y2="150" class="line" marker-end="url(#ar-acc)"/><text x="650" y="144" text-anchor="middle" class="small acc-text">warm.ready(example) · 3 s · edit-only</text>
+          <rect x="740" y="164" width="160" height="30" class="box-plain"/><text x="820" y="183" text-anchor="middle" class="small">keyframes → clips → gates</text>
+          <line x1="820" y1="212" x2="482" y2="212" class="line" marker-end="url(#ar-acc)"/><text x="650" y="206" text-anchor="middle" class="small acc-text">render.playable(oppose) · ~25 s</text>
+          <rect x="350" y="226" width="260" height="30" class="box-plain"/><text x="480" y="245" text-anchor="middle" class="small">ks:epistemic gate · visibility → ready</text>
+          <line x1="140" y1="276" x2="478" y2="276" class="line" marker-end="url(#ar)"/><text x="310" y="270" text-anchor="middle" class="small">horizontal swipe → oppose</text>
+          <line x1="480" y1="300" x2="818" y2="300" class="line" marker-end="url(#ar)"/><text x="650" y="294" text-anchor="middle" class="small mono">cancel({ tag: 'branch:deepen' })</text>
+          <line x1="480" y1="326" x2="142" y2="326" class="line" marker-end="url(#ar)"/><text x="310" y="320" text-anchor="middle" class="small">serve first segment; rest completes behind it</text>
+          <text x="480" y="362" text-anchor="middle" class="small muted">exposure is recorded only on actual playback; prepared is never seen</text>
+        </svg>
+        </div>
+        <figcaption><b>The feed loop.</b> KnowScroll keeps the probabilities, the gates that decide truth, and the exposure semantics. Cutroom keeps the jobs, the cache and the honest answer about time. If nothing is ready at the swipe, KnowScroll shows its preparing state or serves a sourced branch, exactly as its architecture already says.</figcaption>
+      </figure>
+      <h3>The SDK in twelve lines</h3>
+      <pre class="view">const cr      = await Cutroom.open({ root, config });            // or Cutroom.connect({ url }) — same interface
+const project = await cr.projects.create({ canvas: PRESETS.reel9x16, budget: { maxUsd: 3 }, meta: { knowscroll: {…} } });
+
+const v2  = await project.cuts.apply({ baseVersion: head.id, ops: batch, message: 'plan intro' });   // dryRun: true to preview
+const run = await project.run('reel.standard', { beats, narration, style }, { budget: { maxUsd: 2.5 }, needBy: '+60s' });
+for await (const ev of run.events()) { /* job.*, gate.verdict, cut.version, render.segment, render.playable */ }
+
+cr.gates.register(ksEpistemicGate);                              // KnowScroll's truth check, run by Cutroom at the right moment
+await project.warm({ candidates, pool: 'ses_…', expiresAt: '+5m' });
+await project.cancel({ tag: 'branch:*', except: ['branch:oppose:42'] });
+
+const session = await project.sessions.start({ instruction: 'shot 2 should be a slow push-in', mode: 'headless', limits });
+const result  = await session.result();                          // { headVersion, renders, message, spent }</pre>
+      <div class="depth">
+        <div class="eyebrow">In depth: who owns what</div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Stays in KnowScroll</th><th>Moves to Cutroom</th></tr></thead>
+            <tbody>
+              <tr><td>research, claims, sources; the script with claim references; truth states and labels; capsules; branch probabilities; exposure and observation; publication and visibility; the player</td><td>keyframes, clips, narration synthesis, captions from word timestamps, assembly and render, the witness, brief compliance, continuity, receipts, budgets, cancellation, the cache</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>KnowScroll's declared job kinds map one to one: <code>reel.keyframes</code>, <code>reel.clips</code>, <code>reel.narration</code>, <code>reel.assemble</code> and <code>reel.witness</code> become SDK calls; <code>reel.research</code>, <code>reel.script</code> and <code>reel.publish</code> stay where they are; <code>reel.reconcile</code> splits into Cutroom's brief gate and KnowScroll's epistemic plugin. A reset increments KnowScroll's privacy epoch and fences every pending Cutroom job for the old epoch. Receipts are redacted at the adapter boundary; KnowScroll copies costs, never URLs.</p>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="s11">
+      <h2><span class="num">11</span>What the research changed</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Three research passes ran in parallel: coding harnesses at code level, video editors and timeline formats, and agentic video generation with continuity, real-time models and evaluation. Six things moved.</p>
+      </div>
+      <div class="grid2">
+        <div class="tile"><h4>The agent contract is settled</h4><p>Timeline Studio (MIT) already ships base revision, idempotent ops, dry run and diff-before-apply, with one command registry for CLI, MCP and UI. Adopted, not invented. The novelty budget goes below the document.</p></div>
+        <div class="tile"><h4>Diffusion Studio is not the engine</h4><p>It pivoted to an agent-first editor: a TSX file is the document, export is a full re-render in Chromium. Its inspection verbs are borrowed; its renderer is not.</p></div>
+        <div class="tile"><h4>OTIO is the time discipline, not storage</h4><p>No ids, no audio gain, no captions, no render state, no JS binding. It is the export target.</p></div>
+        <div class="tile"><h4>Role-named agents are not architecture</h4><p>Forty systems share one skeleton and one seven-field shot record. The reusable parts are the cast bank and the shot dependency graph. LLM debate did not improve camera choices; LLM-built pipelines succeed on 15% of creative tasks.</p></div>
+        <div class="tile"><h4>Judges select; they rarely repair</h4><p>Best-of-2 is the published cost bound. Multimodal judges are near chance on fine artifacts, so specialists own pixels.</p></div>
+        <div class="tile"><h4>Two lanes, not one</h4><p>Queued models deliver nothing early. A per-viewer fast lane plus a shared quality pool, with keyframes as the unit of personalization. One provider ruled out by removal, one ruled in by a conversational edit handle.</p></div>
+      </div>
+      <div class="depth">
+        <div class="eyebrow">In depth</div>
+        <p>The coding-harness pass was the most reassuring. Codex, OpenCode, prime-agent and pi differ in language and scale and agree on every mechanism that matters. What none of them has is a turn that sleeps on a multi-minute job and wakes on callback, a dry-run cost estimate on tools, cost as the approval object, and cheap sensors ahead of the judge. Those four were already the spine of this design; the research turned them from an opinion into the gap in the field. OpenAI's "corrections are cheap, waiting is expensive" inverts for video: waiting is expensive and corrections are expensive, which is why the cheap sensors come first.</p>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section id="s12">
+      <h2><span class="num">12</span>A proposed build order</h2>
+      <div class="plain">
+        <div class="eyebrow">In plain words</div>
+        <p>Prove the four mechanisms nobody has run, then build exactly what the KnowScroll seed library needs and nothing more, then the agent and the fast path, then breadth. The twelve seed reels are the acceptance test for the first real phase. This is a proposal for discussion, not a locked plan.</p>
+      </div>
+      <div class="phases">
+        <div class="phase"><h4><span>Phase 0</span>Prove the mechanisms</h4><ul><li>Cut schema, ops, diff, render keys, with tests</li><li>a session that sleeps on a fal job, survives a killed process, resumes</li><li>segment render, stream-copy concat, HLS manifest; seams gated</li><li>the fake provider; one real reel on H3 Max Turbo inside a small cap</li></ul><div class="exit">Exit: measured time-to-playable and cost for one reel; a killed-and-resumed session; a seamless concat.</div></div>
+        <div class="phase"><h4><span>Phase 1</span>The seed library's needs</h4><ul><li>store, scheduler, ledger, receipts with redaction</li><li>fal + MiniMax adapters; AI SDK roles</li><li>gates technical → brief; plugin API; ks:epistemic</li><li>reel.standard; anchors for every accepted shot</li><li>in-process SDK; thin CLI; worker integration</li></ul><div class="exit">Exit: twelve seed reels under $40 with receipts and verdicts; gate results on a planted-defect set; journeys S-4 and S-5 green.</div></div>
+        <div class="phase"><h4><span>Phase 2</span>The agent and the fast path</h4><ul><li>sessions: context, tools, hooks, compaction, steer, fork</li><li>continuity gate; dependency closure repair; take compare</li><li>warm() with pools; cannotMeet; progressive manifests; tag-scoped cancel</li><li>interactive CLI with diffs and spend prompts</li></ul><div class="exit">Exit: the nine example instructions succeed on a real project; a branch requested during playback is playable before the current reel ends in the median case.</div></div>
+        <div class="phase"><h4><span>Phase 3</span>Breadth and surfaces</h4><ul><li>more adapters; ComfyUI and streaming experiments</li><li>server mode; MCP; OTIO export; shot library search</li><li>a twelve-brief benchmark with ablations and human review</li><li>docs and a first public release</li></ul><div class="exit">Exit: a second consumer produces and edits a video with no KnowScroll code involved.</div></div>
+      </div>
+      <div class="depth">
+        <div class="eyebrow">In depth: the hard problems, each with a falsifier</div>
+        <ul>
+          <li><strong>A turn that lasts minutes and survives a restart.</strong> Falsified by a killed process that loses a take, double-submits a job, or resumes with a stale view.</li>
+          <li><strong>There is no compiler.</strong> Falsified by gate precision and recall no better than chance on consequential defects in the planted set.</li>
+          <li><strong>Continuity across shots and providers.</strong> Falsified by drift on 4, 8 and 12-shot chains that the continuity gate misses.</li>
+          <li><strong>Speculation without a runaway bill.</strong> Falsified by a day of speculative spend above the pool, or a cancelled job whose cost never reaches the ledger.</li>
+          <li><strong>Seamless assembly from independent segments.</strong> Falsified by an audible or visible seam the gate does not flag.</li>
+          <li><strong>Testing a paid, slow system.</strong> Answered by a fake provider that renders synthetic clips with ffmpeg so every path runs free; falsified by a bug class that only real media shows.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section id="s13">
+      <h2><span class="num">13</span>Questions for you</h2>
+      <p>The full discussion, with pushbacks and my own ideas, is in <code>00-TALK.md</code>. These are the questions whose answers shape everything else.</p>
+      <ol class="questions">
+        <li><b>Name.</b> "Cutroom" is a placeholder. Keep, or something else?</li>
+        <li><b>Repo.</b> Separate repository from day one, consumed by KnowScroll as a pinned dependency, or a monorepo package until the seed library runs?</li>
+        <li><b>Two front doors.</b> Workflows as a first-class surface next to sessions, or the loop as the only way in?</li>
+        <li><b>Where the Reconciler splits.</b> Witness and brief gate in the harness, epistemic gate as a KnowScroll plugin. Right boundary?</li>
+        <li><b>Keyframe-first as the default</b>, chains only when a brief demands flow. Or chains by default for the series feel?</li>
+        <li><b>Tiers and cannotMeet.</b> Accept "not in time" over silent quality degradation, with KnowScroll's preparing state as the fallback?</li>
+        <li><b>Speculation pool size.</b> Roughly what may a viewer's session spend on branches nobody watches?</li>
+        <li><b>Who plans shots.</b> KnowScroll passes beats and the claim-referenced script; Cutroom plans shots. Or does KnowScroll author shots fully?</li>
+        <li><b>Director loop</b> on the Vercel AI SDK first, pi core behind the same port if needed?</li>
+        <li><b>Streaming / Director sessions</b> as a v2 experiment only?</li>
+        <li><b>The "cinematic" question.</b> Will you curate ten good and ten bad reels with reasons before a model judges taste?</li>
+        <li><b>Sequencing.</b> Seed library first, interactive CLI second?</li>
+        <li><b>Node/TypeScript</b> throughout, Python tools as subprocess adapters?</li>
+        <li><b>The quality gap between lanes.</b> Acceptable inside one feed if the fast lane is used only for misses and repairs?</li>
+        <li><b>A shared speculative pool across the five of you.</b> Which branches are shareable without exposing private inference?</li>
+      </ol>
+      <p class="foot">Sources: docs/founding/video-harness/ (00-TALK, 01 to 07, research/00 to 03). Every number on this page carries a date in those files; none is a guarantee.</p>
+    </section>
+  </main>
+</div>
