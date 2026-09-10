@@ -1,6 +1,6 @@
 ---
-status: draft — decided in conversation, NOT yet in steering/DECISIONS.md
-authority: none until ratified
+status: partly ratified — S-1, S-3, S-4, S-6 are now D-023…D-026; S-2 and S-5 are not
+authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
 scope: Design only. No implementation and no paid generation authorized by this document.
@@ -10,9 +10,15 @@ scope: Design only. No implementation and no paid generation authorized by this 
 
 **Read this first.** Everything in §2 was agreed in conversation on 2026-09-10. Under
 `CLAUDE.md` ritual 3, a choice is not a decision until it is a `steering/DECISIONS.md` entry
-with `Rejected` and `Confirmed-by`. **None of these have one yet.** This file is a holding
-place so the reasoning survives a context reset — it is not authority, and
-`steering/DECISIONS.md` overrides it wherever the two disagree.
+with `Rejected` and `Confirmed-by`.
+
+| | Status |
+|---|---|
+| **S-1, S-3, S-4, S-6** | **ratified 2026-09-11 as D-023, D-024, D-025, D-026** — binding |
+| **S-2, S-5** | agreed in conversation only; blocked on O-11 and O-12. **Not binding.** |
+
+This file remains the reasoning, not the authority. Where it and `steering/DECISIONS.md`
+disagree, the decision file wins — including where a ratified entry has since been superseded.
 
 **Companion files.** `contentions.md` holds what must never break (invariants), what is still
 genuinely open (contentions), what will bite us (traps), and the full cost and latency model
@@ -96,7 +102,7 @@ model is asked only closed semantic questions. `research/03-*` Part 4.
 
 Numbered `S-n` (session) so they are never mistaken for ratified `D-0nn` entries.
 
-### S-1 · The unit of generation is the shot
+### S-1 · The unit of generation is the shot — ratified as **D-023**
 
 A reel is generated as independent shots (~5–15 s each; the provider's `duration` range is 5–15
 per D-019), not as one long clip and not as a small number of larger sections.
@@ -139,7 +145,7 @@ expensive stage for a gain the evidence does not support).
 **Conflicted with D-014 as originally stated; narrowed by S-5.** Best-of-2 now applies to
 keyframes in the subject-keyed pool, not to every shot. See §5.
 
-### S-3 · Cap: 3 paid clip takes per shot
+### S-3 · Cap: 3 paid clip takes per shot — ratified as **D-024**
 
 One initial take plus two retries. Counted in **takes**, not retries, to remove the off-by-one.
 
@@ -167,7 +173,7 @@ keyframe → i2v new seed → direct t2v or FLF2V), not three identical rolls.
 improvement → ask") fires exactly at the cap and is therefore redundant on the workflow path.
 Keep it only for the Phase 2 agent path.
 
-### S-4 · At the cap: label → still-hold → fail the reel
+### S-4 · At the cap: label → still-hold → fail the reel — ratified as **D-025**
 
 Ordered by failure class. Workflow mode is headless with no agent to ask, so this is fixed
 policy rather than a judgment call at runtime.
@@ -249,7 +255,7 @@ subjects (makes reuse impossible and is what breached the budget — see §5).
 Coding, Startups, Anime), a coding reel plausibly has no character at all. The schema must
 allow zero heroes rather than assume every reel has a cast.
 
-### S-6 · Reference semantics are applied at the image layer, not the video layer
+### S-6 · Reference semantics are applied at the image layer — ratified as **D-026**
 
 The clip's relationship to its keyframe is **first-frame**, not loose reference. Identity work
 that needs "same subject, new composition" happens at the image stage instead.
@@ -455,14 +461,19 @@ planner that declares eight subjects on a five-shot reel breaches the cap again.
 
 ## 6. When this becomes real
 
-Each of S-1…S-6 needs a `steering/DECISIONS.md` entry with `Rejected` and `Confirmed-by`.
+**Done 2026-09-11.** S-1 → **D-023**, S-3 → **D-024**, S-4 → **D-025**, S-6 → **D-026**. Each
+carries `Rejected` and `Confirmed-by`.
 
-**S-2 and S-5 cannot be ratified until O-11 and O-12 land** — without a countable rule for what
+Note what those `Confirmed-by` clauses commit us to. None of the named tests exists yet — a
+duration-and-shot-count contract test, a take-counter test that transient errors do not
+decrement, a queryable-degradation test, and a startup assertion that the image model advertises
+reference input. Until they are written the four entries are, in the decision file's own words,
+wishes rather than constraints.
+
+**S-2 and S-5 remain unratified**, blocked on O-11 and O-12 — without a countable rule for what
 earns a keyframe, §3's $2.50 is one plausible plan rather than an enforceable ceiling.
 
-S-1, S-3, S-4 and S-6 are ratifiable now.
-
-Two corrections belong in the same pass so a later session does not rediscover them:
+Two corrections are still outstanding, in the source documents rather than here:
 `03-HOW-IT-WORKS` §7.1's "~1.15×" (it is ~1.43× at recorded rates, and the policy's real
 justification is latency and blast radius), and the reel shape used throughout `04-FAST` §2
 (3 shots / 15 s is an illustration; D-014 binds 4–6 shots and ~40 s).

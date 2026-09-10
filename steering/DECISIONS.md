@@ -672,3 +672,131 @@ like ours.
 URL, an `sk-` value, a nested JWT, and a harmless API URL — and redacted the first three while
 leaving the fourth intact. GitHub push protection remains the backstop, and it is the only
 check in this list that caught the real thing.
+
+---
+
+## D-023 | 2026-09-11 | The unit of generation is the shot, not the reel
+
+**Chose.** A reel is generated as independent shots of 5–15 s (the provider's `duration` range
+per D-019), never as one long clip and never as a small number of larger sections. Shots that
+do not require visible flow are joined by cuts.
+
+**Why.** Three gains, in weight order. **Failure is isolated** — one bad shot burns one shot, not
+the whole generation. **Failure is caught cheap** — a shot that is wrong at the keyframe stage
+dies at $0.15 instead of $0.32. **Independent shots generate in parallel**, which is the only
+latency lever available, since per-call latency is not controllable. Splitting into ~3 larger
+sections inherits every seam and identity-drift problem of per-shot splitting with none of these.
+
+**Rejected.** One clip per reel (a single failure burns the entire generation, and D-014 already
+assumes 4–6 shots). Splitting into ~3 sections. Best-of-N whole reels — selection is not
+correction; against a wrong brief it picks the best of N wrongs, and ViMax's ablation puts k=2 as
+sufficient with 3–4 adding nothing.
+
+**Confirmed-by.** No `generation_receipt` for a video job carries a `duration` above the
+endpoint's maximum; every reel resolves to at least four clip receipts, matching D-014's 4–6
+shots. A journey in which one shot fails every gate and the reel's other shots remain accepted
+assets — if a single shot failure discards passing shots, the unit is not the shot.
+
+---
+
+## D-024 | 2026-09-11 | Three paid clip takes per shot, counted in takes, on three separate counters
+
+**Chose.** A shot may consume **3 paid clip takes** — one initial plus two retries — before it is
+marked `failed`. Counted in **takes**, never in retries. Three counters that must not share:
+clip takes (3 per shot), keyframes (fixed by policy, unconditional, not retries), and provider
+transient errors (`maxAttempts` with backoff). Takes may span strategies: two failures on one
+strategy trigger at most one alternative.
+
+**Why.** This is D-014's "retries ≤ 2 per shot" restated in takes — **the same policy in
+different units, and not a change to it.** It is written in takes because "3" read as three
+*retries* yields four takes and breaches the $3.00 per-reel cap; the unit is where the bug lives.
+Without a cap, one unachievable shot consumes the whole reel budget alone, and the surveyed
+evidence is that retry-until-pass mostly burns money. The counters are separate because a
+provider 500 is not a bad picture and is often unbilled — charging it to the take cap kills a
+shot that was never generated.
+
+**Note, not a change.** The per-reel $3.00 cap binds long before this one does: at $0.32 a take
+a reel affords roughly two clip retries *in total across all shots*, where this cap would permit
+ten. The pre-flight check is the control that matters; this is a backstop.
+
+**Rejected.** A cap of 4 (breaches $3.00 in the worst case). A cap of 2 (considered and reverted;
+would also have required amending `BUDGET.md`). Counting in retries (the off-by-one above).
+Sharing one counter across takes and transient errors.
+
+**Confirmed-by.** A test that a shot with three failed takes is marked `failed` and that no
+fourth video job is submitted for it. A test that N consecutive provider transient errors leave
+the take counter unchanged. `pnpm cost` exits non-zero on any reel whose receipts total over
+$3.00 — which fires first if either counter is wired wrong.
+
+---
+
+## D-025 | 2026-09-11 | At the take cap: label, then hold the gated keyframe, then fail the reel
+
+**Chose.** When a shot exhausts its take cap, workflow mode applies fixed policy in this order,
+by failure class:
+
+1. **soft failure** (style adherence, camera not exactly as asked) → `accept_with_label`, with
+   the verdict recording why;
+2. **picture right, motion broken** (freeze, morph, artifact) → hold the **gated keyframe** as a
+   `still` for the shot's duration, with a slow push;
+3. **keyframe never passed, or `mustShow` unmet** → **fail the reel**; publish nothing.
+
+Every one of these is labelled on the shot, in the verdict and in the receipt, and is queryable
+afterwards.
+
+**Why.** The still-hold is the useful case and it is nearly free. The keyframe has already passed
+its gate, so composition, identity and `mustShow` are witness-confirmed; what failed is motion.
+Holding a verified image preserves the planned content, keeps narration in sync because the
+duration is exact, and costs **$0** — the primitive already exists as `02-THE-CUT` §2.3's `still`
+clip, implemented with ffmpeg `zoompan`. Workflow mode is headless with no agent to consult, so
+this must be policy rather than a runtime judgment.
+
+**Rejected.** *Cutting the shot* — narration is a separate T2A track under D-008, so removing
+picture desynchronises every downstream beat from the audio; that is a broken reel, not graceful
+degradation. *Degrading the brief and retrying* — dropping a failing `mustShow` is the pipeline
+silently lowering its own standard, which is what gates exist to prevent and what `BUDGET.md`
+forbids. *`accept_with_label` rescuing a failed `mustShow`* — a label fixes framing, not
+substance.
+
+**Confirmed-by.** A test that a reel containing a still-held shot carries the label on the shot,
+the verdict and the receipt, and that a query for "reels containing a held shot" returns it — if
+the degradation is not queryable it was silent, which is the failure this entry exists to
+prevent. A test that `accept_with_label` over a failed `mustShow` is refused. A test that no
+assembly op removes a shot from a reel whose narration track is already timed.
+
+---
+
+## D-026 | 2026-09-11 | Reference semantics live at the image layer; the image model must accept references
+
+**Chose.** A clip's relationship to its keyframe is **first-frame**, not loose reference.
+Identity work that needs "same subject, new composition" is done at the **image** stage: a
+canonical reference is passed to the image model, which composes that shot's opening frame, and
+that composition is what the video endpoint receives. `reference-to-video` is not used in Phase 1.
+**The configured image model must accept reference images** — this is a requirement, not a
+preference.
+
+**Why.** MiniMax exposes three shapes and the one that treats an image as a free reference is
+priced out: `reference-to-video` is h3-max only at **$0.08/s plus unquantified token-billed
+refs**, putting a 40 s reel at **$3.20 before a single keyframe** — over D-014's $3.00 cap — and
+it is off D-007's permitted path. Composing at the image stage buys the same semantics for a flat
+$0.15 per shot instead of 2× on every second of video. The requirement on the image model follows
+directly: without reference input there is no way to carry identity across shots at all, and the
+subject-keyed keyframe design collapses.
+
+**Consequence worth recording.** Because `image-to-video` starts at the keyframe, the keyframe is
+on screen at t=0 — a bad keyframe is not merely a bad seed, the viewer sees it. That is the
+concrete reason D-014's "keyframes judged before animating" earns its place.
+
+**Rejected.** `reference-to-video` for Phase 1 — **parked, not dead**; if the per-reel cap rises
+or h3-max pricing moves, this reopens and changes the design substantially. Recorded so a later
+session knows it was priced out rather than overlooked.
+
+**Unverified, deliberately not relied on.** FLF2V (first-and-last-frame conditioning) would give
+control over where a clip ends as well as where it starts, on the cheap endpoint. D-019 records
+only `text-to-video` and `image-to-video` for h3-turbo. Nothing in this entry depends on it.
+
+**Confirmed-by.** A contract test that no `generation_receipt` names a `reference-to-video` or
+h3-max endpoint while D-007 stands. A startup capability assertion that the configured image
+model advertises reference-image input, refusing to start if it does not — a silent downgrade to
+a model without references would produce plausible-looking reels with drifting identity, which no
+downstream gate reliably catches.
