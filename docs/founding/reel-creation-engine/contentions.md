@@ -1,0 +1,360 @@
+---
+status: draft — live register, updated as decisions land
+authority: none until ratified
+date: 2026-09-10
+project: KnowScroll video generation (harness working name: Cutroom)
+scope: Design only. No implementation and no paid generation authorized by this document.
+---
+
+# Contentions
+
+The companion to `VideoGenerationFlow.md`. That file records **what was decided**. This one
+records **what must never break**, **what is still genuinely open**, and **what will bite us**.
+
+Three registers:
+
+- **§1 Invariants** — hold regardless of which way any open question goes. Breaking one is a bug,
+  not a trade-off.
+- **§2 Contentions** — real forks. Both directions are defensible; the choice is not made.
+- **§3 Traps** — live hazards. Known, unfixed, easy to walk into.
+- **§4** — the full cost and latency model behind every number quoted anywhere else.
+
+---
+
+## 1. Invariants
+
+Numbered `I-n`. If a design change violates one of these, the design change is wrong.
+
+### Money
+
+**I-1 · The per-reel cap is enforced before spend, never reported after.**
+$3.00 all-in, refused at pre-flight, with a question written to `QUESTIONS.md`. D-014. The
+worker refuses the job; it does not overspend and apologise.
+
+**I-2 · The per-reel cap binds before any per-shot cap does.**
+At $0.32 per 8 s clip take, a reel affords roughly two clip retries *in total across all
+shots*. The per-shot cap of 3 would permit ten. Any design that reasons about affordability
+from the take cap is reasoning from the wrong control.
+
+**I-3 · A shot costs the same with or without a keyframe.**
+Both `text-to-video` and `image-to-video` bill at $0.04/s. A keyframe is pure addition. It is
+therefore never bought to save clip cost — only for consistency and for the cheap kill.
+
+### Honesty
+
+**I-4 · Degradation is recorded or it does not happen.**
+`BUDGET.md`: the system "never silently degrades quality". A still-hold, an
+`accept_with_label`, a dropped shot — each is labelled on the shot, in the verdict, in the
+receipt, and queryable afterwards. Degradation that is logged is a decision. Degradation that
+is not is a lie.
+
+**I-5 · `accept_with_label` cannot rescue a failed `mustShow`.**
+A label fixes framing, not substance.
+
+**I-6 · Coverage is recorded on every verdict.**
+A witness that sampled 8 frames says so. "Passed" means the configured gates passed within
+their stated limits — never more.
+
+### Gates
+
+**I-7 · Deterministic sensors run before model judgment, and that is correctness, not
+optimization.**
+Multimodal judges score under 10% on fine-grained artifact detection (47.5% best model vs
+87.7% human; `research/03-*` Part 4). Duration, resolution, fps, black frames, frozen
+stretches, loudness and silence come from ffprobe and ffmpeg filters and **never** through a
+model. The model is asked only closed semantic questions.
+
+**I-8 · The witness is blind.**
+It never sees the brief. It reports what it observes; a separate brief gate compares
+observation against criteria. A witness that knows what it is looking for will find it.
+
+**I-9 · Acceptance criteria are written before generation.**
+`mustShow`, `mustNotShow`, `textPolicy`, `audioPolicy`, `duration`, `camera` are authored at
+plan time by the planner, executed by gates afterwards. This is the only honest transfer of
+test-first, and it is what keeps I-8 possible.
+
+**I-10 · Never generate wave N+1 from an ungated wave N.**
+The gate between waves is what stops a bad canonical from being multiplied into derived
+keyframes that must then be thrown away. It is also why a canonical failure costs one repair
+call rather than a cascade.
+
+### Structure
+
+**I-11 · Provider transient errors never decrement the take cap.**
+A 500 is not a bad picture and is often unbilled. Transient failures retry on `maxAttempts`
+with backoff, on their own counter.
+
+**I-12 · Never cut a shot to fix a failure.**
+Narration is a separate T2A track (D-008). Removing picture desynchronises every downstream
+beat from the audio. That is a broken reel, not graceful degradation.
+
+**I-13 · Props and subjects are declared in the plan, never created at generation time.**
+A shot that mints a keyframe mid-run and offers it to the pool cannot help shots that already
+generated. Everything is named in L1's manifest and deduped there.
+
+**I-14 · Nothing epistemic enters the harness.**
+Claims, sources, truth states and exposure stay in KnowScroll, reaching the harness only as
+opaque metadata plus the `ks:epistemic` gate plugin. Otherwise every future consumer inherits
+KnowScroll's epistemology.
+
+---
+
+## 2. Contentions
+
+Numbered `C-n`. Each states the fork, both sides, and what would settle it.
+
+### C-1 · How many canonical keyframes — and does the 6-call cap survive it?
+
+**The fork.** One canonical (Config A) or two (Config B).
+
+**For one.** Cheapest ($2.20 best case), and the only keyframed config whose worst case leaves
+room for **two** clip retries. Single source of truth is simpler to reason about.
+
+**For two.** Same latency — 41 s either way, because the second canonical sits inside an
+existing wave. $0.30 buys a second independently pinned subject at zero time cost.
+
+**The problem.** Config B's worst case needs **7 image calls against a cap of 6** (see T-1). It
+is only safe when nothing fails.
+
+**What settles it.** Either the cap moves to 8, or B is ruled out, or B is allowed with an
+explicit "no repair available" acceptance. Undecided.
+
+### C-2 · Price-optimal and time-optimal are different answers — build one or both?
+
+Phase 1 seeds generate **offline** (D-015), so latency is free and price wins outright:
+Config A. Phase 2 branches are on-demand, where 41 s versus 19 s is the difference between a
+feed that flows and one that stalls.
+
+**The fork.** Commit to one policy across both phases, or carry two and switch.
+
+**For one.** Half the implementation, half the surface to keep straight.
+
+**For two.** Each phase gets the policy its actual constraint demands, and neither is
+compromised for the other.
+
+**What settles it.** Real latency histograms, which do not exist. Everything currently known
+about timing rests on **one 7-second sample**.
+
+### C-3 · `reference-to-video` is parked, not dead
+
+The endpoint that treats an image as a loose reference rather than as frame 1 does exactly what
+"pass the look on to other cuts" wants. Ruled out on arithmetic: $0.08/s puts a 40 s reel at
+$3.20 before any keyframe, plus unquantified token-billed refs, and it is off D-007's path.
+
+If the per-reel cap ever rises, or if h3-max pricing moves, this reopens and changes the shape
+of S-5 and S-6 substantially. Recorded so a later session knows it was priced out rather than
+overlooked.
+
+### C-4 · Max depth 2 — proposed, not confirmed
+
+Every keyframe is a root or a direct child of one root; no grandchildren. Caps latency at two
+image waves and caps invalidation blast radius at one level.
+
+**Against it.** A genuine three-level dependency (scene → character in scene → character in
+scene mid-action) would have to be flattened, possibly losing fidelity.
+
+**What settles it.** The owner. Proposed 2026-09-10, unanswered.
+
+### C-5 · Does a repair call come out of the 6?
+
+If the canonical fails best-of-2 and needs an informed third call, that call has to be paid for
+somewhere. If it comes from the 6, planning all six leaves zero room to repair anything.
+
+**Option.** Plan ≤5, hold 1 in reserve. Six stays the hard ceiling, five is the planning budget.
+
+**Problem with it.** The same single reserve slot has to cover *both* a consistency repair and
+a both-failed canonical. It can only cover one.
+
+**Unresolved.**
+
+### C-6 · Within-shot state change: prompt-driven or FLF2V?
+
+A change across a cut costs a keyframe. A change inside one shot costs a sentence in the motion
+prompt — or, with tighter control over the end state, a first-and-last-frame call.
+
+FLF2V is **unverified on our endpoint** (D-019 records only `text-to-video` and
+`image-to-video` for h3-turbo). One check settles whether this fork exists at all.
+
+### C-7 · How much should the two best-of-2 prompts differ?
+
+Identical prompts risk both candidates failing the same way — which is the failure mode
+best-of-2 cannot rescue. Deliberate variation lowers that risk at zero cost.
+
+**But.** Vary too much and you are choosing between two *ideas* rather than the better
+execution of one. For a canonical image that defines the look, small variation is probably
+right; "probably" is doing real work in that sentence.
+
+### C-8 · Which image model, and the requirement it now carries
+
+No decision exists anywhere. `BUDGET.md` pencils nano-banana-pro at $0.15/image and marks it
+UNVERIFIED. S-6 attaches a hard requirement: **it must accept reference images**, or the whole
+derive-from-canonical design collapses.
+
+### C-9 · "Reel type"
+
+The owner's scoping ruling was "per reel type or per reel, not per world". *Reel type* is not a
+defined concept anywhere in the repo. Needs a definition or dropping.
+
+### C-10 · Who pays for a reference shared across reels
+
+Per-reel scoping mostly removes this, but a reference reused across reels in one branch lineage
+still needs an owner. D-014's cap is per reel and pre-flight is per job; charging a shared asset
+fully to the first reel is wrong and charging it to none is worse.
+
+### C-11 · Which harness, if any, is adopted rather than built
+
+Parked earlier in the same session. The forkable layer (session loop, event log, tool registry,
+context assembly) lands in Phase 2; the layer Phase 0 and Phase 1 need — the Cut, the scheduler,
+incremental render, gates, continuity — exists in no surveyed harness. pi is the best seam
+candidate (MIT, TypeScript, `packages/agent` knows nothing about files or sessions), and may be
+usable as a pinned dependency rather than a fork.
+
+---
+
+## 3. Traps
+
+Live hazards. Each is known and currently unfixed.
+
+**T-1 · Config B's worst case breaches the image cap.**
+Two canonicals is 6 calls at plan time. One of them failing best-of-2 needs a 7th. Pre-flight
+refuses it, and the reel dies with no repair path. See C-1.
+
+**T-2 · The consistency gate will flag intended state changes as defects.**
+"The vase differs between keyframe 2 and keyframe 4" is exactly what the set check is built to
+catch — and when the storyboard *asked* for that change, it is correct behaviour producing a
+wrong answer. The manifest must declare intended differences and the gate must check everything
+except those. Without it the gate fights the design on every reel containing any change at all.
+
+**T-3 · Takes versus retries is an off-by-one waiting to happen.**
+`BUDGET.md` says "Retries per shot: 2". The Cutroom docs say "3 paid takes". Same policy. Anyone
+reading "3" and implementing three *retries* gets four takes and breaks the reel budget. Always
+write **takes**.
+
+**T-4 · `04-FAST` §2's reel is an illustration, not the reel.**
+It models 3 shots at 15 s. D-014 binds **4–6 shots and ~40 s**. Four decisions in this session
+were briefly built on the wrong shape before it was caught. Anything quoting `04-FAST`'s
+per-reel arithmetic is suspect.
+
+**T-5 · `03-HOW-IT-WORKS` §7.1's "~1.15×" is wrong.**
+At recorded rates a keyframe is $0.15 and a 5 s clip is $0.20 — 75% of a clip, not 15%. The real
+figure is ~1.43×, and the policy's justification is latency and blast radius, not cost. The
+source document still says otherwise.
+
+**T-6 · Every latency figure descends from one sample.**
+One 5-second clip, 2026-09-03, 7 s wall / 2.5 s inference. Image-generation latency has **never
+been measured**. The 8 s-clip figure of ~9 s is extrapolation. No histograms exist.
+
+**T-7 · Q9 gates all of it.**
+The real fal charge is unread; fal exposes no billing endpoint (`/billing/user_spending` and
+`/billing/balance` both 404). D-014 blocks the seed library until the owner reads the dashboard.
+If the true rate differs from $0.04/s, every table in §4 moves.
+
+---
+
+## 4. The full cost and latency model
+
+Everything below is **budgeted, not observed** — see T-6 and T-7.
+
+### 4.1 Unit values
+
+| Unit | Cost | Wall | Notes |
+|---|---|---|---|
+| image call | $0.15 | ~6 s | parallel within a wave |
+| clip, 8 s | $0.32 | ~9 s | parallel across shots; t2v and i2v identical |
+| plan | ~$0 | ~3 s | token plan, no marginal cost |
+| keyframe gate | ~$0 | ~3 s | ffprobe/OCR free; witness on plan-covered tokens |
+| set-consistency gate | ~$0 | ~4 s | local embeddings + one grid model call |
+| clip gates | ~$0 | ~5 s | |
+| select · anchors · render | ~$0 | ~2 s | |
+
+Gates are effectively free in money. **Only images and video cost.**
+
+### 4.2 The configurations
+
+Reel is D-014's shape throughout: 5 shots, 8 s each, 40 s. Clips are always $1.60.
+
+| | Canonical | Derived | t2v shots | Image calls | Image $ |
+|---|---|---|---|---|---|
+| **0** — no keyframes | — | — | 5 | 0 | $0 |
+| **A** — 1 canonical | 1 × best-of-2 | 2 | 2 | 4 | $0.60 |
+| **B** — 2 canonicals | 2 × best-of-2 | 2 | 1 | 6 | $0.90 |
+| **C** — 1 canonical + 1 state | best-of-2 + 1 state | 2 | 2 | 5 | $0.75 |
+
+### 4.3 Cost per case
+
+*Best* = nothing fails. *Average* = one clip fails a gate, one retry. *Worst* = canonical fails
+best-of-2 and needs an informed third call, then clip retries until pre-flight refuses.
+
+| Config | Best | Average | Worst | 12 reels @ average |
+|---|---|---|---|---|
+| **0** | **$1.60** | $1.92 | $2.88 | $23.04 |
+| **A** | $2.20 | $2.52 | $2.99 | $30.24 |
+| **B** | $2.50 | $2.82 | $2.97 ⚠ | $33.84 |
+| **C** | $2.35 | $2.67 | $2.82 | $32.04 |
+
+⚠ Config B's worst case requires 7 image calls against a cap of 6 (T-1).
+
+**All four fit $40 across twelve reels even at worst case.** The binding constraint is the
+per-reel $3.00, never the $40 total (I-2).
+
+### 4.4 Latency per case
+
+| Config | Waves | Best | Average | Worst |
+|---|---|---|---|---|
+| **0** | 1 | **19 s** | 33 s | 47 s |
+| **A** | 3 | 41 s | 55 s | 64 s |
+| **B** | 3 | 41 s | 55 s | 64 s |
+| **C** | 3 | 41 s | 55 s | 64 s |
+
+Config A, best case, broken out:
+
+```
+plan                        3 s
+wave 1   canonical x2       6 s     parallel
+         gate               3 s
+wave 2   derived x2         6 s     parallel
+         gate               3 s
+         set-consistency    4 s
+wave 3   5 clips            9 s     parallel
+         clip gates         5 s
+         select + render    2 s
+                          ------
+                            41 s
+```
+
+### 4.5 The structural finding
+
+**Cost scales with count. Latency scales with depth.**
+
+A, B and C all complete in 41 s despite costing $2.20, $2.50 and $2.35, because extra keyframes
+sit *inside* an existing wave and run alongside their siblings.
+
+- Adding a keyframe: **+$0.15, +0 s**
+- Adding a derivation level: **+$0, +~9 s** (generate plus gate)
+
+They are orthogonal levers. Maximise breadth, minimise depth — which is the argument behind C-4.
+
+### 4.6 What keyframes actually cost
+
+Against Config 0, the bare baseline:
+
+> Consistency is priced at **+$0.60 and +22 s** on a good run.
+
+That is the whole trade, stated plainly. Everything else in this file is detail on how to spend
+that $0.60 well.
+
+### 4.7 Recommended pathway, by objective
+
+**Price over time → Config A.** Cheapest keyframed option, single source of truth, and the only
+one whose worst case still affords two clip retries.
+
+**Time over price → Config B**, *if* C-1 resolves the cap. Identical latency to A; $0.30 buys a
+second pinned subject for free in time. Unsafe until the 6-call cap moves to 8.
+
+**Neither → Config 0.** $1.60 and 19 s, less than half the time of any keyframed config, and no
+consistency, no cheap kill, no blast-radius protection.
+
+**The honest split.** Phase 1 seeds are offline (D-015), so price wins outright — **take A**.
+Twelve reels at A's worst case is about 13 minutes of unattended wall-clock. Phase 2 branches
+are on-demand and the calculus genuinely flips. Nothing forces one answer now, and choosing one
+before Phase 2 has latency histograms would be choosing on a single 7-second sample.

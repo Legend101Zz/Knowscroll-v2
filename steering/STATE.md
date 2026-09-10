@@ -1,7 +1,7 @@
 ---
 status: current
 authority: reference
-generated: 2026-09-03
+generated: 2026-09-10
 ---
 
 # STATE — read this first
@@ -11,21 +11,21 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 7cb8896
+- **Commit:** 3e8991e  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 22 (D-021, D-020, D-022, …)
-- **Last session:** 2026-09-03 — session 00c, the C.6 loop closed with a child session
+- **Last session:** 2026-09-10 — session 01, opened and held
 
 ## Ready — work that is not waiting on anyone
 
-- **validation-gate** — planned, slice 1 of 7
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\validation-gate** — planned, slice 1 of 7
 
 ## Blocked on the owner
 
-- **system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
-- **truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 
-**Open questions** (`steering/QUESTIONS.md`): Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15
+**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead
 
 None of these block work — each has a recommended default that is already in effect.
 
@@ -33,11 +33,11 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| system-runtime-abi | blocked-on-human | 0/0 | — | |
-| system-runtime-facts | verified | 1/1 | ✓ 2026-09-03 | |
-| system-truth | verified | 4/4 | ✓ 2026-09-03 | |
-| truth-node-engine | blocked-on-human | 0/0 | — | |
-| validation-gate | planned | 0/7 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi | blocked-on-human | 0/0 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-facts | verified | 1/1 | — |   ⚠ claims verified with no passing proof |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\system-truth | verified | 4/4 | — |   ⚠ claims verified with no passing proof |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\truth-node-engine | blocked-on-human | 0/0 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\validation-gate | planned | 0/7 | — | |
 
 ## Divergences — the first broken boundary, where one is known
 

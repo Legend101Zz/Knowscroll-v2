@@ -288,3 +288,25 @@ approved gate specified. That was the right call and it recorded why. Next child
 
 **Next.** The owner's fal dashboard reading (Q9) unblocks the seed library. Then the validation
 gate: the app shell in both registers, on a real phone.
+
+---
+
+## 2026-09-10 — session 01, opened and held
+
+**Intent.** Open a session, recite STATE, take direction from the owner.
+
+**Changed.** Nothing but this entry. No code, no decision, no feature file touched.
+
+**Observed.** STATE reads: Phase 0 at the validation gate, no migrations, no routes, no job
+kinds registered. `pnpm truth` reports the runtime unreachable at `http://127.0.0.1:8787`, so
+nothing in the repo is currently proven against a running system. `validation-gate` is the one
+feature that is ready (planned, 0/7 slices); `system-runtime-abi` (Q14) and `truth-node-engine`
+(Q13) are both blocked on the owner. Twelve questions are open, each with a default in effect.
+
+**Why.** The stop-gate is right to refuse a session that leaves no record, and it is right that
+the record be honest. An entry saying "nothing happened, here is the state I read" is worth more
+than an invented accomplishment, and it dates the last time the runtime was known to be down.
+
+**Next.** Owner picks: answer Q13/Q14 to unblock the two stalled features, or start slice 1 of
+`validation-gate`. Either way the runtime needs to come up first — nothing can be proven until
+it does.
