@@ -1,7 +1,7 @@
 ---
 status: current
 authority: reference
-generated: 2026-09-10
+generated: 2026-09-11
 ---
 
 # STATE — read this first
@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 3e8991e  (1 uncommitted files)
+- **Commit:** 3633261  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 22 (D-021, D-020, D-022, …)
-- **Last session:** 2026-09-10 — session 01, opened and held
+- **Last session:** 2026-09-10 — session 01, the reel pipeline designed against its own budget
 
 ## Ready — work that is not waiting on anyone
 

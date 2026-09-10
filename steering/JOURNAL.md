@@ -291,22 +291,58 @@ gate: the app shell in both registers, on a real phone.
 
 ---
 
-## 2026-09-10 — session 01, opened and held
+## 2026-09-10 — session 01, the reel pipeline designed against its own budget
 
-**Intent.** Open a session, recite STATE, take direction from the owner.
+*This entry replaces a placeholder written at session start, before the work happened, which
+said "nothing but this entry". It was true when written and false an hour later.*
 
-**Changed.** Nothing but this entry. No code, no decision, no feature file touched.
+**Intent.** Open a session and take direction. The owner directed it into design: how the reel
+generation pipeline works end to end, layer by layer, including where an agent checks the output
+and what happens when a check fails.
 
-**Observed.** STATE reads: Phase 0 at the validation gate, no migrations, no routes, no job
-kinds registered. `pnpm truth` reports the runtime unreachable at `http://127.0.0.1:8787`, so
-nothing in the repo is currently proven against a running system. `validation-gate` is the one
-feature that is ready (planned, 0/7 slices); `system-runtime-abi` (Q14) and `truth-node-engine`
-(Q13) are both blocked on the owner. Twelve questions are open, each with a default in effect.
+**Changed.** Four documents in a new `docs/founding/reel-creation-engine/`:
+`VideoGenerationFlow.md` (the L0→L6 flow, six choices S-1…S-6, cost model, fifteen open
+questions), `contentions.md` (fourteen invariants, eleven contentions, seven traps, and the full
+cost and latency model), `multi-reel-pipeline.md` (batching, the vertical/horizontal split, money
+and throughput analysed separately then together), and `handoff.md`. **No code. No paid
+generation. No `DECISIONS.md` entries** — so none of the six choices is binding, and every file
+says so in its front matter.
 
-**Why.** The stop-gate is right to refuse a session that leaves no record, and it is right that
-the record be honest. An entry saying "nothing happened, here is the state I read" is worth more
-than an invented accomplishment, and it dates the last time the runtime was known to be down.
+**Observed.** Three findings, each of which changed the design rather than decorating it.
 
-**Next.** Owner picks: answer Q13/Q14 to unblock the two stalled features, or start slice 1 of
-`validation-gate`. Either way the runtime needs to come up first — nothing can be proven until
-it does.
+- **The budget caught a design error the design could not see.** Best-of-2 keyframes on every
+  shot costs $3.10 against D-014's $3.00 per-reel cap — a breach before any retry. The owner's
+  own reframe fixed it: key keyframes to **subjects** rather than to shots, so shots showing the
+  same thing share one. That lands at $2.50 and satisfies D-014 as written, since D-014 says
+  "keyframes only where continuity needs them" and never defined when that is. Subject recurrence
+  is the missing definition. No superseding decision was needed.
+- **Money is the constraint, and throughput never was.** $10/day ÷ $2.52 a reel is about **four
+  new reels per day across all five users**, while five people watching continuously would
+  consume roughly **$1,134 an hour**. Three orders of magnitude. Meanwhile a batch of six covers
+  the entire user base. So the feed cannot be generation-driven at any batch size — it has to be
+  a library with generation at the frontier. D-015 and `04-FAST` already assert this; today
+  produced the arithmetic underneath it.
+- **Two of my own numbers were wrong and were caught by checking the repo instead of the design
+  docs.** `03-HOW-IT-WORKS` §7.1 justifies best-of-2-keyframes as "~1.15×" on the premise that
+  keyframes are cheap relative to clips; at `BUDGET.md`'s recorded rates a keyframe is 75% of a
+  clip, not 15%, and the real figure is ~1.43×. And `04-FAST` §2's 3-shot / 15 s reel is an
+  illustration with no authority — D-014 binds 4–6 shots and ~40 s. Four decisions were briefly
+  built on the wrong reel shape before it was caught. Both are recorded as traps.
+
+**Why.** Ritual 6 wants gates before code, and this is that work. It is filed outside the feature
+system on purpose: nothing here can become an implementation file until it is ratified into
+`steering/DECISIONS.md` with `Rejected` and `Confirmed-by`, and ratifying a choice that breaches
+a binding cap would have been worse than leaving it open. Two of the six are still blocked on one
+fork (Config A or B, and whether the six-image-call cap moves to eight).
+
+**One thing the day kept demonstrating.** Every real correction came from the repo — `BUDGET.md`,
+D-014, D-019 — and none came from the design package, which is internally consistent and wrong in
+two places. The founding docs describe what was intended; only the steering files describe what is
+binding. Reading the second is what caught all three findings above.
+
+**Next.** Q9 — the owner reads the fal dashboard; it has been open eight days and D-014 blocks
+the seed library on it, and every cost figure written today is budgeted on an unread rate. Then
+ratify S-1, S-3, S-4 and S-6, which are ready. Then three cheap checks: does `h3-turbo` expose
+FLF2V, what are fal's concurrency limits, and which image model (it must accept reference
+images). The horizontal branch case is the largest undesigned area and the only place the
+owner's 5–10 s target still applies.
