@@ -70,8 +70,15 @@ observation against criteria. A witness that knows what it is looking for will f
 
 **I-9 · Acceptance criteria are written before generation.**
 `mustShow`, `mustNotShow`, `textPolicy`, `audioPolicy`, `duration`, `camera` are authored at
-plan time by the planner, executed by gates afterwards. This is the only honest transfer of
-test-first, and it is what keeps I-8 possible.
+plan time, executed by gates afterwards. This is the only honest transfer of test-first, and it is
+what keeps I-8 possible.
+
+**Amended by D-034 (2026-09-11): "by the planner" was too loose.** The **epistemic layer** authors
+`mustNotShow` and the claim-derived `mustShow` (computed from the script, not hand-written twice)
+*before* planning runs; the **cinematic layer** authors `camera`, `duration` and framing and may
+**add** criteria but never weaken one. If the layer that writes a shot also wrote its grading, weak
+criteria would pass forever and nothing would detect it — I-8's blind witness protects the
+*observation*, not the *standard*.
 
 **I-10 · Never generate wave N+1 from an ungated wave N.**
 The gate between waves is what stops a bad canonical from being multiplied into derived
@@ -96,6 +103,12 @@ generated. Everything is named in L1's manifest and deduped there.
 Claims, sources, truth states and exposure stay in KnowScroll, reaching the harness only as
 opaque metadata plus the `ks:epistemic` gate plugin. Otherwise every future consumer inherits
 KnowScroll's epistemology.
+
+**Restated by D-034 (2026-09-11): this is a boundary between two layers of one engine, not between
+two products.** C-11 is parked — the harness may never be extracted — so the invariant is enforced
+by `pnpm drift` inside this repo, the same mechanism `CLAUDE.md` already uses for
+`apps/api → providers`. It holds either way C-11 falls, and the seam is pre-cut if extraction ever
+happens.
 
 ---
 
@@ -149,6 +162,13 @@ overlooked.
 
 ### C-4 · Max depth 2 — proposed, not confirmed
 
+**CONFIRMED by D-038 (2026-09-11), for Phase 1.** Canonical at depth 0, derived at depth 1, no
+grandchildren — which is what Config A already is, so binding it costs nothing. **Cost scales with
+count, latency with depth** (§4.5): a sibling keyframe is +$0.15/+0 s, a *level* is +$0/+~9 s, and
+D-027's four-call budget has no room for a third. It also compounds **T-8** — a frame two hops out
+inherits the canonical's untested reference quality twice, through an intermediate never checked
+for it. Phase 2 left open.
+
 Every keyframe is a root or a direct child of one root; no grandchildren. Caps latency at two
 image waves and caps invalidation blast radius at one level.
 
@@ -178,6 +198,22 @@ prompt — or, with tighter control over the end state, a first-and-last-frame c
 
 FLF2V is **unverified on our endpoint** (D-019 records only `text-to-video` and
 `image-to-video` for h3-turbo). One check settles whether this fork exists at all.
+
+**RESOLVED by D-037 (2026-09-11): FLF2V, for discrete changes.** The check was run —
+`fal-ai/minimax-h3-turbo/image-to-video` **does** expose `end_image_url`, so the fork is real
+(O-15; D-019 was incomplete). A shot whose brief requires a visible **discrete** change pins both
+ends at one extra image call; prompt-driven change stays the path for **continuous or ambient**
+movement with no before-and-after to pin.
+
+**The deciding argument is verifiability, not cost.** With a prompt-driven change the witness sees
+the end state and **cannot confirm the start state was ever shown** — a clip that simply opens on
+a broken vase passes a gate looking for a broken vase. Pinning both ends makes the change checkable
+by construction: both frames are gated before any video exists, and the clip only has to carry the
+transition.
+
+**It also does T-2's job.** A declared FLF2V pair *is* the declaration of an intended difference,
+so the set-consistency gate excludes it rather than needing a second schema field for the same
+fact. This is §4.2's Config C, confirmed rather than hypothesised.
 
 ### C-7 · How much should the two best-of-2 prompts differ?
 
@@ -224,10 +260,26 @@ the live question is identity retention, which is **M-1**, never measured.
 
 ### C-9 · "Reel type"
 
+**CLOSED by D-039 (2026-09-11): dropped, not defined.** D-029 scoped keyframes **per reel**, which
+was the phrase's only job. Defining it afterwards so the sentence containing it stays true is how
+an undefined concept becomes load-bearing without anyone deciding it should. A format-preset
+concept may be designed later on its own terms — D-036's join mode and D-033's camera enum are the
+kind of fields it would carry.
+
 The owner's scoping ruling was "per reel type or per reel, not per world". *Reel type* is not a
 defined concept anywhere in the repo. Needs a definition or dropping.
 
 ### C-10 · Who pays for a reference shared across reels
+
+**RESOLVED by D-040 (2026-09-11): the generating reel pays in full; reuse is $0.** "Charging a
+shared asset fully to the first reel is wrong" — stated below — turns out to be the only option
+pre-flight can actually compute: **amortising requires pricing a reel against reels that do not
+exist yet.** The accounting is uneven and the constraint is not violated, because every reel still
+passes its own $3.00 check (I-1), which is the invariant that matters. Accepted consequence: the
+**first reel in a lineage is the most expensive**, and is refused if it alone breaches — correct
+under a per-reel cap. **No conflict with D-029:** per-reel scoping exists because *unrelated* reels
+go stale, while a branch is derived from its parent by construction and continuity down it is the
+point.
 
 Per-reel scoping mostly removes this, but a reference reused across reels in one branch lineage
 still needs an owner. D-014's cap is per reel and pre-flight is per job; charging a shared asset
@@ -255,6 +307,10 @@ refuses it, and the reel dies with no repair path. See C-1.
 path. It returns as a live hazard only if Phase 2 adopts B.
 
 **T-2 · The consistency gate will flag intended state changes as defects.**
+**Largely closed by D-037 (2026-09-11)** — a declared FLF2V pair is the declaration of intent, and
+the gate excludes those pairs. What remains is intended difference that is *not* a within-shot
+state change (a subject legitimately restyled between two distant shots), which still has no
+declaration mechanism.
 "The vase differs between keyframe 2 and keyframe 4" is exactly what the set check is built to
 catch — and when the storyboard *asked* for that change, it is correct behaviour producing a
 wrong answer. The manifest must declare intended differences and the gate must check everything
@@ -265,12 +321,15 @@ except those. Without it the gate fights the design on every reel containing any
 reading "3" and implementing three *retries* gets four takes and breaks the reel budget. Always
 write **takes**.
 
-**T-4 · `04-FAST` §2's reel is an illustration, not the reel.**
+**T-4 · `04-FAST` §2's reel is an illustration, not the reel.** **FIXED 2026-09-11** — a caveat is
+now at the top of that section naming D-014's shape. The trap is kept as the record of why.
 It models 3 shots at 15 s. D-014 binds **4–6 shots and ~40 s**. Four decisions in this session
 were briefly built on the wrong shape before it was caught. Anything quoting `04-FAST`'s
 per-reel arithmetic is suspect.
 
-**T-5 · `03-HOW-IT-WORKS` §7.1's "~1.15×" is wrong.**
+**T-5 · `03-HOW-IT-WORKS` §7.1's "~1.15×" is wrong.** **FIXED 2026-09-11** — the table now reads
+~1.43× with a correction naming D-030's real justification (selection, not cost) and D-031's
+criterion. The trap is kept as the record of why.
 At recorded rates a keyframe is $0.15 and a 5 s clip is $0.20 — 75% of a clip, not 15%. The real
 figure is ~1.43×, and the policy's justification is latency and blast radius, not cost. The
 source document still says otherwise.

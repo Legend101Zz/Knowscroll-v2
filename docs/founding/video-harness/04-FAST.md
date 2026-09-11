@@ -33,6 +33,15 @@ KnowScroll is an infinite reel feed. The viewer does not wait for a render farm.
 
 ## 2. What that means for a reel
 
+> **Caveat added 2026-09-11 (trap T-4). The reel below is an illustration and carries no
+> authority.** KnowScroll's reel shape is bound by **D-014: 4–6 shots, ~40 s** — five 8-second
+> clips, not three 5-second ones. Four decisions in the 2026-09-10 design session were briefly
+> built on this 3-shot / 15 s figure before it was caught. **Any per-reel arithmetic quoting this
+> section is suspect.** The authoritative cost and latency model is `contentions.md` §4; a Phase 1
+> reel is $2.20 at four image calls (D-027, D-029). The *shape* of the argument below — that
+> keyframe-first parallel shots beat a sequential anchor chain on latency — survives; the numbers
+> do not.
+
 A 15-second, three-shot vertical reel, keyframe-first, all shots independent:
 
 ```

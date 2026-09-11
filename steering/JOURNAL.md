@@ -498,3 +498,73 @@ planning layer and in how many calls — opened by D-034, which constrained *wha
 author and deliberately not *how*. Then O-15 (free schema read, settles C-6), the image-model
 bake-off at ~$1.06, and the horizontal branch case. The two `video-harness/` corrections (T-4, T-5)
 have now been deferred three times.
+
+**Continued again, after `0f7a53a`.** Six more decisions — D-035…D-040 — and the two corrections
+that had been deferred three times. Forty decisions now stand.
+
+- **D-035** · The manifest comes from **one structured model call**. D-029's ranking needs a view
+  across all shots at once, so a per-shot call cannot produce it by construction; staging into two
+  buys a checkpoint schema validation already gives, at the cost of a second schema to keep in sync.
+- **D-036** · **Join mode is declared per reel** — `cut` default, `chain` where the content flows.
+  Phase 1 chains are **sequential last-frame, zero image calls**; re-anchor after 3 hops; parallel
+  FLF2V parked for Phase 2. Answers O-1, reframed.
+- **D-037** · A declared **discrete state change pins both ends** with `end_image_url`. Answers C-6
+  and largely closes T-2.
+- **D-038** · **Max keyframe-tree depth 1** in Phase 1. Answers C-4.
+- **D-039** · **"Reel type" is dropped, not defined.** Closes C-9.
+- **D-040** · **The reel that generates a lineage reference pays in full**; reuse downstream is $0.
+  Closes C-10 / O-14.
+
+Invariants **I-9** and **I-14** were amended rather than left to rot: I-9's "authored by the
+planner" is too loose under D-034, and I-14's harness framing became a layer framing.
+
+**Four findings, and the two that mattered most came from the owner.**
+
+- **A 40-second continuous reel cannot cut, and the design had no answer.** The owner stopped the
+  batch of "easy" questions to say so, and they were right: I had recommended cuts as a global
+  default. Two things fell out of taking it seriously. First, a reel is **never one clip** — D-019
+  caps `duration` at 15 s and D-014 binds 4–6 shots, so "continuous" always means *chained shots*.
+  Second, and the part I had wrong: **chaining is free in images** (ffmpeg extracts the previous
+  clip's terminal frame) and costs only wall-clock, which **D-015 makes worthless for Phase 1**. So
+  a chained reel is **cheaper than a cut one — $1.90 against $2.20.** I had priced latency as though
+  it mattered, which is the exact error D-030 had already caught once the same day. The answer is
+  not a global default at all: join mode is a property of the content, declared per reel.
+- **The free lookup paid for itself three times.** O-15 asked whether `h3-turbo` exposes FLF2V. It
+  **does** — `end_image_url` is in the schema, so **D-019 was incomplete**. The same read confirmed
+  from the schema rather than by inference that **omitting both images silently yields
+  text-to-video at 16:9** — the hazard D-029 guards — and that the turbo resolution enum is
+  `480P, 768P, 1080P`, not the 2K/4K recorded for the non-turbo path. It also re-checked Q9: eight
+  days on, the endpoint page still renders **no price**, only a signed-out placeholder. The
+  dashboard really is the only source.
+- **Parallel FLF2V chaining looks like a free win and is T-1 wearing a new costume.** Six junction
+  keyframes for five clips sits **exactly on the hard ceiling with zero reserve** — the failure
+  Config B was rejected for — and adding D-030's best-of-2 makes it seven and breaches outright.
+  Parked for Phase 2, where a person is waiting and the reserve question gets genuinely hard.
+- **Two of the "easy" questions turned out to be already-answered by earlier decisions, and one was
+  a word.** C-4's depth cap is what Config A already is. C-10's "charging the first reel is wrong"
+  turns out to be the only option pre-flight can compute, since amortising means pricing a reel
+  against reels that do not exist yet. And C-9's "reel type" had exactly one job, which D-029 took
+  over when it scoped keyframes per reel — so it was **dropped rather than defined**, because
+  inventing a meaning after the fact to keep an old sentence true is how an undefined concept
+  becomes load-bearing without anyone deciding it should.
+
+**Why.** Thirteen entries now cover this design and each names what catches it if it is violated.
+Three new ones guard things that would otherwise fail silently: a chained reel's receipts must show
+**no image call per junction** (an image receipt there means the chain quietly became FLF2V), the
+set-consistency gate must **exclude declared FLF2V pairs** (without it every state-changing reel
+fails its own gate), and a reel reusing a lineage reference must carry **no image receipt for it**
+(a duplicate means reuse became regeneration).
+
+**The method note, third time.** The single largest correction of the day came from the owner
+interrupting a batch of questions to describe a case the design could not express. Not from
+analysis, not from re-reading, not from a doc — from someone noticing that a 40-second continuous
+reel had nowhere to go.
+
+**Next.** Everything cheap is done. What is left is the hard set: **L5 ASSEMBLE**, still marked
+`UNDECIDED` in the flow diagram — how a reel actually becomes a file — with **O-8** (HLS/fMP4 or
+progressive MP4) inside it; the **gates cluster**, **O-5** (which gates run per tier, what
+"witness-lite" is) and **O-6** (which model runs the witness, frames or full video), both now
+load-bearing because D-031 and D-033 depend on Gate 1 and Gate 4 outputs that nothing specifies;
+the **horizontal branch case**, still the largest hole; and the checks that cost money — **M-1**
+(gate pass rate), **M-2** (fal concurrency), and the **image-model bake-off** at ~$1.06. **Q9**
+stays the owner's, and is now about video rates alone.

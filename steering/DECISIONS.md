@@ -1379,3 +1379,234 @@ loosened fails. A determinism test that the same manifest yields the same rankin
 **Residual, still open.** Which model runs the planning layer, and whether it is one structured
 call or several, is unaddressed here — this entry constrains what each layer may author, not how
 it does it.
+
+---
+
+## D-035 | 2026-09-11 | The manifest comes from one structured model call
+
+**Chose.** The planning layer (D-034) produces the entire manifest in **one structured model
+call**. Not one call per shot, not a staged structure-then-detail pair.
+
+**Why.** **D-029's ranking needs a view across all shots at once** — it ranks subjects by how many
+shots reference them, so a per-shot call cannot produce it by construction. Staging into two calls
+buys a checkpoint that **schema validation already provides**, at the cost of a second schema to
+keep in sync: two places a field can drift instead of one. And plan calls cost ~$0
+(`contentions.md` §4.1), so splitting saves nothing in money.
+
+One call also means **one place pre-flight reads** to price the reel, which is what I-1 needs.
+
+**Risk accepted.** Every cinematic judgement lands in a single output with no mid-flight review.
+Two things blunt it: the manifest is schema-validated before any paid call, and D-034 already
+moves ranking, `varyOn` and the claim-derived `mustShow` **out of the model** and into code — so
+the call's output is narrower than "the plan".
+
+**Rejected.** **Two staged calls** — doubles the schema surface to buy a checkpoint validation
+already gives. **One call per shot** — cannot produce D-029's cross-shot subject ranking, and
+multiplies the drift surface by the shot count.
+
+**Confirmed-by.** A test that exactly one model call occurs between L0 and L2 in a reel's
+`model_receipt` rows. The manifest validates against its schema before pre-flight prices the reel.
+A test that ranking, `varyOn` and claim-derived `mustShow` are computed **after** the call and
+never read from its output — if they come back from the model, D-034's boundary leaked.
+
+---
+
+## D-036 | 2026-09-11 | Join mode is declared per reel; cuts default; Phase 1 chains are sequential
+
+**Chose.** The manifest declares a **join mode** — `cut` or `chain` — per reel, and per adjacent
+pair where only part of a reel must flow.
+
+- **Default is `cut`.**
+- **Phase 1 chains are sequential last-frame**: the next shot's `image_url` is the previous clip's
+  terminal frame, extracted with ffmpeg. **Zero image calls.**
+- **Re-anchor with a fresh keyframe after 3 hops.**
+- **FLF2V is available and parked for Phase 2** (see the finding below).
+
+**A reel is never one continuous clip.** D-019 caps `duration` at 5–15 s and D-014 binds 4–6
+shots, so "continuous for 40 s" always means *chained shots*. The question was only how they join.
+
+**Finding, 2026-09-11 — this answers O-15.** `fal-ai/minimax-h3-turbo/image-to-video` **does**
+expose `end_image_url`. Schema read directly: `prompt`, `duration`, `resolution`, `seed`,
+`enable_safety_checker`, `sync_mode`, `prompt_expansion_mode`, `image_url`, `end_image_url`.
+**D-019 recorded only `text-to-video` and `image-to-video` for this path and was incomplete.**
+Three riders from the same read: `end_image_url` may be given **alone** (end-only conditioning,
+"the output canvas follows this image"); **both omitted yields text-to-video**, which is the
+silent-16:9 path D-029 guards, now confirmed from the schema rather than inferred; and the
+resolution enum is `480P, 768P, 1080P` — not the 2K/4K recorded for the non-turbo path — with
+1080P being latent refinement from a native 768P source. D-014 binds 768P regardless.
+
+**Why sequential rather than parallel FLF2V in Phase 1.**
+
+| For a continuous reel | Image calls | Cost | Clip wall | Reserve |
+|---|---|---|---|---|
+| **Sequential, last-frame** | 2 (canonical best-of-2 only) | **$1.90** | ~45 s | **4 spare** |
+| Parallel FLF2V | 6, no best-of-2 | $2.50 | ~9 s | **0** |
+| Parallel FLF2V + best-of-2 | 7 | — | — | **breaches the ceiling** |
+
+A parallel FLF2V chain needs a keyframe at every junction — six images for five clips, which sits
+**exactly on the hard ceiling with no reserve**: Config B's failure mode (T-1) in a new costume.
+Adding D-030's best-of-2 on the opening frame makes it seven and breaches outright.
+
+Sequential chaining costs **nothing in images** and pays only in wall-clock, which **D-015 makes
+worthless for Phase 1** — the same argument that removed latency from D-030's justification. So a
+chained Phase 1 reel is **cheaper than a cut one**, $1.90 against $2.20, because the chain supplies
+continuity for free where a cut reel buys derived keyframes.
+
+**Why `cut` is still the default.** A chain makes every shot depend on its predecessor, so one bad
+shot poisons everything downstream — which is exactly the failure isolation **D-023** was chosen
+to get. Most explainer reels are distinct scenes and lose nothing to cuts. Flow is the exception
+and should be declared, not assumed.
+
+**Why re-anchor at 3 hops.** `building-blocks.md` records drift and quality decay "after 3–4 hops".
+A five-shot chain is **four hops — the documented edge**. Re-anchoring at three stays inside it for
+one image call.
+
+**Scope note, not a change.** D-029's subject ranking is **scoped to cut-based reels** and does not
+say so. A chained reel's continuity comes from time position rather than subject recurrence, so
+there is nothing for the ranking to rank: it uses one canonical plus re-anchors.
+
+**Rejected.** **Cuts as a global rule** — cannot express a reel that must flow, which was the
+owner's objection and is correct. **Chains as the default** — surrenders D-023's failure isolation
+on every reel to buy flow most reels do not need. **Parallel FLF2V chains in Phase 1** — six calls
+at the ceiling with zero reserve, seven with best-of-2. **Re-anchoring at 4 hops** — that is the
+documented decay edge, not a margin inside it.
+
+**Confirmed-by.** The manifest carries a join mode and fails schema validation without one. A
+chained reel's receipts contain **no image call per junction** — only ffmpeg frame extraction; an
+image receipt at a junction means the chain silently became FLF2V. A test that any chain longer
+than three hops contains a re-anchor keyframe. A test that a `cut` reel's shots carry no
+`anchorIn`. A test that no Phase 1 video call sets `end_image_url` except where D-037 permits it.
+
+---
+
+## D-037 | 2026-09-11 | A declared within-shot state change is pinned at both ends with FLF2V
+
+**Chose.** Where a shot's brief requires a **visible discrete change** — a vase intact then
+broken, a door shut then open — the shot pins **both ends**: `image_url` and `end_image_url`, at
+**one extra image call** charged to that reel's plan. This answers **C-6**.
+
+Prompt-driven change remains the path for **continuous or ambient** movement, where there is no
+discrete before and after to pin.
+
+**Why.** FLF2V is confirmed available on D-007's permitted endpoint (the schema read recorded in
+D-036), so the cheaper question — whether it exists at all — is settled.
+
+The deciding argument is **verifiability, not cost**. With a prompt-driven change the witness sees
+the end state and **cannot confirm the start state was ever shown**; a clip that simply opens on a
+broken vase passes a gate looking for a broken vase. Pinning both ends makes the change checkable
+by construction: the two frames are gated individually before any video is generated, and the
+clip's job is only the transition between two already-verified images.
+
+**It also does T-2's job at the same time.** T-2 warns that the set-consistency gate will flag
+*intended* differences as defects — "the vase differs between keyframe 2 and keyframe 4" is exactly
+what that gate is built to catch, and exactly wrong when the storyboard asked for it. **A declared
+FLF2V pair is that declaration**, so the gate excludes the pair from its drift check rather than
+needing a separate schema field for the same fact.
+
+This is `contentions.md` §4.2's Config C — "1 canonical + 1 state" — now confirmed rather than
+hypothesised.
+
+**Rejected.** **Prompt-driven discrete change** — unverifiable, above. **Dropping the state change
+when the budget is tight** — D-025 forbids dropping a `mustShow`, and a state change that the brief
+requires is one. **A separate manifest field declaring intended differences** — the FLF2V pair
+already carries the fact, and two records of one intention drift apart.
+
+**Confirmed-by.** A test that any shot with a declared state change carries both `image_url` and
+`end_image_url`. A test that the set-consistency gate excludes declared FLF2V pairs from its drift
+check — without it, every state-changing reel fails its own gate. A test that the extra image call
+is counted against the plan budget at pre-flight, not discovered after. A test that a shot with no
+declared state change never sets `end_image_url`.
+
+---
+
+## D-038 | 2026-09-11 | The keyframe tree has max depth 1 in Phase 1
+
+**Chose.** A Phase 1 keyframe tree is **at most one hop deep**: canonical at depth 0, derived at
+depth 1, **no derived-from-derived**. Scoped to Phase 1; Phase 2 is left open. This answers
+**C-4**, which had been proposed and never confirmed.
+
+**Why.** It is what Config A already is, so binding it costs nothing and closes the question
+rather than leaving an unbounded tree implied.
+
+**Cost scales with count; latency scales with depth** (`contentions.md` §4.5). An extra keyframe
+is **+$0.15 and +0 s** because siblings generate side by side. An extra *level* is **+$0 and
++~9 s**, because a child cannot start until its parent has been generated and gated. They are
+orthogonal levers and only one of them is expensive here. D-027's four-call budget has no room for
+a third level in any case.
+
+**Depth also compounds T-8.** The canonical must be both a good opening frame and a good reference,
+and **no gate tests reference quality**. A frame two hops from the canonical inherits that untested
+property twice, through an intermediate that was itself never checked for it. One hop is one
+unmeasured inheritance; two is a chain of them.
+
+**Rejected.** **Max depth 2** — adds a wave for latency that Phase 1 does not spend, buys nothing
+under the current budget, and compounds T-8. **No cap, planner decides** — makes reel latency
+unpredictable and the plan unpriceable before generation, against D-029's determinism requirement
+and I-1's pre-flight pricing.
+
+**Confirmed-by.** A test that no keyframe's reference chain exceeds one hop to the canonical. A
+test that a Phase 1 reel has exactly two image waves — a third wave means the depth cap leaked. A
+plan-time assertion that rejects a manifest implying a deeper tree, before any paid call.
+
+---
+
+## D-039 | 2026-09-11 | "Reel type" is dropped, not defined
+
+**Chose.** The phrase **"reel type" is dropped.** It is not defined, not used, and no decision
+depends on it. This closes **C-9**.
+
+**Why.** It entered the repo once, in conversation on 2026-09-10, while scoping keyframes — "per
+reel type or per reel, not per world". **D-029 then scoped keyframes per reel**, which was the only
+job the phrase ever had. Inventing a meaning after the fact for a word used once, so that the
+sentence containing it stays true, is exactly how an undefined concept becomes load-bearing without
+anyone deciding it should be.
+
+**If a format-preset concept is wanted later**, it is a new design and needs its own entry —
+D-036's join mode is precisely the kind of field such a preset would carry, and D-033's camera enum
+another. That is a reason to design it deliberately, not a reason to retrofit it onto a stray
+phrase.
+
+**Rejected.** **Defining it as a format preset** (explainer, story, counterfactual…) — real value,
+and genuinely suggested by D-036, but nothing currently depends on it and a concept introduced to
+rescue a phrase starts in the wrong place.
+
+**Confirmed-by.** The string "reel type" appears nowhere in `steering/`, in any schema, or in any
+field name. A grep-level check that fails if it returns.
+
+---
+
+## D-040 | 2026-09-11 | The reel that generates a shared reference pays for it; reuse is free
+
+**Chose.** When a reference image is reused by later reels in the same **branch lineage**, the
+**reel whose job generated it is charged the full cost**. Later reels reuse it at **$0** and record
+no image receipt for it. This answers **C-10 / O-14**.
+
+**Why.** It matches how pre-flight already works. **I-1 enforces the $3.00 cap per reel, before
+spend, on a per-job basis.** Amortising a cost across a lineage would require pre-flight to price a
+reel against reels that **do not exist yet** — it cannot see the future, so any split it computed
+would be a guess that later reels then invalidate.
+
+Charging the generating job overstates the first reel and understates its successors, and that is
+acceptable because **every reel still passes its own $3.00 check**, which is the invariant that
+matters. The accounting is uneven; the constraint is not violated.
+
+**Consequence, accepted deliberately.** The **first reel in a lineage is the most expensive one**,
+and if it breaches $3.00 it is refused even where the lineage average would fit comfortably. Under
+a per-reel cap that is correct behaviour, not a bug — D-014 caps reels, not lineages.
+
+**This does not conflict with D-029's per-reel scoping.** That scope exists because *unrelated*
+reels sharing a visual vocabulary go stale — the owner's freshness ruling. A **branch lineage is
+derived from its parent by construction**, so continuity down it is the point rather than a
+staleness risk. Reuse within a lineage and freshness between lineages are the same policy seen from
+two sides.
+
+**Rejected.** **Amortising across the lineage** — more truthful accounting that pre-flight
+structurally cannot compute. **Forbidding cross-reel reuse entirely** — perfectly clean accounting
+and the strongest freshness guarantee, but it pays repeatedly for identical images down a branch
+where continuity is explicitly wanted, and it would make a branch look *less* like its parent than
+the design intends.
+
+**Confirmed-by.** A test that each reference asset's `generation_receipt` is attached to exactly
+one reel. A test that a reel reusing a lineage reference carries **no** image receipt for it — a
+duplicate receipt means reuse silently became regeneration. Every reel's own receipts total under
+$3.00 (`pnpm cost`), which holds regardless of how the lineage's total is distributed.

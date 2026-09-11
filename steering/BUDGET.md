@@ -88,6 +88,13 @@ One 5-second 768P 9:16 clip on `fal-ai/minimax-h3-turbo/text-to-video`, request
 768×1344 h264 + aac, 5.184 s, 4.47 MB, with a 1297-character `expanded_prompt` and **no seed**
 (as D-019 predicted for this endpoint).
 
+**Re-checked 2026-09-11: the endpoint page still renders no pricing block.** Eight days on, the
+`fal-ai/minimax-h3-turbo/image-to-video` page shows only a signed-out placeholder ("$0 per compute
+second"). Q9 cannot be answered by reading fal's public pages — the dashboard is the only source.
+The same read did settle **O-15**: the endpoint exposes `end_image_url`, so FLF2V is available on
+the permitted path (D-036, D-037), and its resolution enum is `480P, 768P, 1080P` rather than the
+2K/4K recorded for the non-turbo path.
+
 **The charge is still unread.** fal exposes no public billing endpoint —
 `/billing/user_spending` and `/billing/balance` both 404. At the budgeted $0.04/s this clip
 cost **$0.20**; during the promo it would be $0.05. **Owner: read the fal dashboard and put the

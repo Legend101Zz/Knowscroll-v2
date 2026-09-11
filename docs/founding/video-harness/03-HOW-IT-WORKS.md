@@ -424,7 +424,20 @@ The surveyed systems that work **select** more than they **repair**: best-of-k w
 |---|---|---|---|
 | `retry` | 1× normally, 2× on failure | adds a full generation on failure | background and quality lanes; cost-optimal |
 | `best-of-2` | 2× always | none on failure (parallel) | the first shot of a playable reel on the fast lane; latency-optimal |
-| `best-of-2 keyframes, retry clips` | ~1.15× | small | the default: keyframes are cheap and decide identity; clips are expensive |
+| `best-of-2 keyframes, retry clips` | **~1.43×** | small | the default — but **not for the reason given here**; see the correction below |
+
+> **Corrected 2026-09-11 (trap T-5).** The "~1.15×" above rested on "keyframes are cheap and clips
+> are expensive". **At the rates in `steering/BUDGET.md` that premise is inverted**: a keyframe is
+> $0.15 and a 5 s clip is $0.20, so a keyframe is **75% of a clip, not 15%**, and the real
+> multiplier is ~1.43×.
+>
+> **The justification is not cost at all.** **D-030** settled it: latency is worth $0 in Phase 1
+> (D-015 generates offline), and on cost best-of-2 loses outright to single-with-retry at any
+> failure rate below 100%. What survives is that best-of-2 is the pipeline's **only selection
+> point** — Gate 1 is pass/fail, so a retry yields the first *passing* image while best-of-2 yields
+> a *choice between two passing ones*. **D-031** defines how that choice is made.
+>
+> Also narrowed by D-030: best-of-2 applies to the **canonical keyframe only**, not to every shot.
 
 Whatever the policy, the rule is the one the research distilled from GEST and CineForge: **the model decides what should happen; the runtime decides what is allowed to happen.** Budgets, caps, schemas and gates are code.
 
