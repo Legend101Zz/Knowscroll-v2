@@ -288,6 +288,16 @@ work as a pinned dependency rather than a fork; it is mid-rewrite, so forking no
 timing. One unresolved research question: **what `hermes` is** — installed per
 `PROMPT_SESSION_00.md:52`, never researched, and the owner named it as a candidate.
 
+**REWEIGHTED 2026-09-11 — read C-11 before forming a view.** The owner stated the goal the harness
+survey did not have: the target is **Cutroom, an interactive video agent — "Claude Code for video"**,
+and **the reel pipeline is one consumer of it, not the engine.** `harness-sdks.md` §8 recommends the
+AI SDK partly on the premise of *"an interactive coding context you do not have"*, which is false for
+Phase 2. **pi moves from fallback to genuine architectural candidate for Phase 2's shell** — and the
+core (Cut, op vocabulary, scheduler, incremental render, gates, continuity) stays ours under any
+harness, because it exists in none of them. **D-005 still stands for Phase 1**, which is an offline
+batch of schema-shaped calls. Settled by a **bounded source-reading spike**, described at the end of
+C-11; it does not block L5 and is not due until Phase 2.
+
 ---
 
 ## 7. Things you must fix before ending a session here

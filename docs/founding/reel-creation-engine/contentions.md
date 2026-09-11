@@ -320,6 +320,41 @@ incremental render, gates, continuity — exists in no surveyed harness. pi is t
 candidate (MIT, TypeScript, `packages/agent` knows nothing about files or sessions), and may be
 usable as a pinned dependency rather than a fork.
 
+**REWEIGHTED 2026-09-11 by the owner, who stated the goal the survey did not have.** The target is
+**Cutroom — an interactive video agent, "Claude Code for video".** The reel pipeline is **one
+consumer of that engine, not the engine.** `video-harness/03-HOW-IT-WORKS` §4 already describes it:
+a director loop, an op vocabulary, the inspection ladder, a `finish` a Stop hook can refuse,
+doom-loop detection, interactive and headless modes. Nothing about this is new to the repo; what
+was missing is that the harness question was being judged against Phase 1's batch job.
+
+**What that changes.** `harness-sdks.md` §8 recommends the AI SDK partly because every agent harness
+*"re-implements exactly this (sessions, compaction, retries) for an **interactive coding** context
+you do not have"* — **that premise is false for Phase 2.** In an interactive product pi's strengths
+*are* the product: steering queues, compaction, abort, session forking, the event log, the tool
+registry. The "too big to strip" objection inverts too — `pi-tui`, `pi-protocol`, `pi-client` and
+`pi-session-backend-sqlite-node` become relevant rather than dead weight for a CLI product.
+**pi moves from fallback to genuine architectural candidate for Phase 2's shell.**
+
+**What it does not change, and this is the load-bearing half.** **pi gives the shell; it never gives
+the core.** The paragraph above still holds: the Cut and its op vocabulary, the scheduler,
+incremental render, gates and continuity exist in no surveyed harness, and they are what makes a
+video agent possible. That work is ours under any harness. Adopting pi buys the session loop
+*around* it.
+
+**Three things still weigh against, unchanged.** pi is **mid-rewrite**, so a fork today chooses
+between the version its authors are abandoning and the version they have not finished. **Structured
+output is not first-class** (`sdk.md` has no JSON-schema output option; the workaround is an
+*inferred* terminal `submit_result` tool), and the planner and gates stay schema-shaped whatever runs
+the loop. And **D-002 does not transfer** — pi's session is in-process with a JSONL log, while media
+jobs run for minutes and must survive a restart (`07-BUILD` §1.1), so the job table stays.
+
+**What would settle it — a bounded source-reading spike, not an argument.** Nobody has read pi's
+internals; `harness-sdks.md` surveyed its API surface. Three questions: can `pi-ai`'s
+`constrainedSampling` produce D-035's manifest against MiniMax-M3 (one call proves or kills it); what
+is `pi-agent-core` minus the coding agent, in files and in filesystem assumptions; and does the JSONL
+session tree (`id`/`parentId`, `branch`, `fork`) genuinely map onto the Cut and branch lineages, or
+only resemble them. **It does not block L5 and it is not due until Phase 2.**
+
 ### C-12 · A subject detector for the clipping veto — parked, not dead
 
 **Parked by D-044 (2026-09-11), which chose the witness for now.** D-031's first veto asks whether

@@ -195,6 +195,19 @@ await session.prompt("..."); // resolves after the full run incl. retries
 
 ## 8. Recommendation
 
+> **SCOPE CORRECTION, 2026-09-11.** This recommendation is sound **for Phase 1** and its premise is
+> **wrong for Phase 2**. Reasoning #1 below rests on *"an **interactive coding** context you do not
+> have"* — but the owner's stated target is **Cutroom: an interactive video agent, "Claude Code for
+> video"** (`video-harness/03-HOW-IT-WORKS` §4 already describes a director loop with an op
+> vocabulary, an inspection ladder, a refusable `finish`, and interactive vs headless modes). The
+> reel pipeline is **one consumer of that engine, not the engine**.
+>
+> What holds: Phase 1 is an **offline batch** (D-015) of schema-shaped calls, so the AI SDK is the
+> right Phase 1 model layer and **D-005 stands**. What does not: the fallback framing below
+> understates pi. In an interactive product **pi's strengths are the product** — steering,
+> compaction, abort, session forking, tool registry, event log — and the "it re-implements things
+> you do not need" argument inverts. See `reel-creation-engine/contentions.md` **C-11**.
+
 ### Primary: Vercel AI SDK v7 as the LLM layer; your job queue as the harness
 Reasoning:
 1. The pipeline is a state machine (research -> shot list -> generate N clips -> assemble -> judge -> retry). Durability, retries, resume and the audit log belong to the queue (BullMQ/pg-boss/whatever you already run), one job per stage, one DB row per LLM step. Every "agent harness" above re-implements exactly this (sessions, compaction, retries) for an *interactive coding* context you do not have.

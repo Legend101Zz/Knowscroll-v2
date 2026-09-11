@@ -101,7 +101,7 @@ Numbered so they can be answered by number. My leaning is stated; none is decide
 | 1 | Name | "Cutroom" as a working codename; decide before the repo exists |
 | 2 | Separate repository from day one, or a package inside the KnowScroll monorepo first? | separate repo; KnowScroll consumes a pinned git or npm dependency; the discipline is the point |
 | 3 | TypeScript/Node, or Python? | TypeScript: KnowScroll is TS, the AI SDK is TS, ffmpeg is language-neutral; Python-only tools (ComfyUI, research code) run as subprocess adapters |
-| 4 | Director loop on the Vercel AI SDK, or pi's agent core? | AI SDK first (Apache-2.0, in-process, matches D-005); pi core behind the same port if open-ended sessions need it |
+| 4 | Director loop on the Vercel AI SDK, or pi's agent core? | AI SDK first (Apache-2.0, in-process, matches D-005); pi core behind the same port if open-ended sessions need it. **REWEIGHTED 2026-09-11:** the owner's stated target is an interactive video agent, so the director loop *is* the product rather than a later convenience — pi moves from fallback to genuine candidate for the Phase 2 shell, while the Cut/scheduler/gates/continuity core stays ours either way. Settled by a source-reading spike, not argument. See `reel-creation-engine/contentions.md` **C-11** |
 | 5 | In-process first, or server-first? | in-process; the server is the same API over HTTP and comes when a UI or a second process needs it |
 | 6 | One project per encounter lineage, or per reel? | per lineage; branches share assets, takes and anchors |
 | 7 | Who plans shots for KnowScroll: Cutroom's planner from beats, or KnowScroll passing finished shots? | KnowScroll passes beats and the claim-referenced script; Cutroom plans shots; both inputs accepted |
