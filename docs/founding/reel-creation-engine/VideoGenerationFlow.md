@@ -1,5 +1,5 @@
 ---
-status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028
+status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-034
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -39,13 +39,22 @@ it has.
 
 ```
 L0  INPUT           brief · beats · claim-referenced script · style contract
+      ── EPISTEMIC LAYER authors: script + claimRefs · mustNotShow  D-034
+         claim-derived mustShow is COMPUTED from the script, not
+         hand-authored twice · boundary enforced by `pnpm drift`
                     │
 L1  PLAN            structured model call → shot list + KEYFRAME MANIFEST    S-5
+      ── CINEMATIC LAYER authors: shot count · order · camera ·     D-034
+         duration · framing · which subject appears where
+         may ADD criteria, never weaken an epistemic one
+         ranking + `varyOn` computed by CODE, never by the model
                     each shot carries acceptance criteria written NOW:
                       mustShow · mustNotShow · textPolicy · audioPolicy
-                      duration · camera
+                      duration · camera (MiniMax's closed enum)        D-033
                     the manifest names every distinct subject and which
                     shots reference it — props declared here, never later
+                    JSON, schema-validated; the canonical entry declares
+                    `varyOn` — the one axis the two prompts differ on  D-032
                     ── briefs are tests: written before generation ──
                     │
 L2  KEYFRAMES       built as a POOL, before shots are allocated             D-029
@@ -53,6 +62,12 @@ L2  KEYFRAMES       built as a POOL, before shots are allocated             D-02
                     the topic competes like any other subject
                     │
                     ├─ CANONICAL · rank 1, best-of-2                   2 calls
+                    │    two renderings of ONE manifest entry, differing
+                    │    only on the declared `varyOn` axis            D-032
+                    │    winner picked by score, higher wins           D-031
+                    │      veto x SUM(w_i * normalise(param_i))
+                    │      vetoes: subject clipped · wrong subject count
+                    │      reference quality outranks composition (T-8)
                     │    IS frame 1 of its own shot, AND the reference
                     │    the derived frames are composed from   (tiers collapsed)
                     │         │
@@ -69,8 +84,14 @@ L2  KEYFRAMES       built as a POOL, before shots are allocated             D-02
       ║  (D-014 already mandates "keyframes judged before animating")       ║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
+      ── compose clip prompts HERE, not at L1                        D-033
+         inputs: manifest entry (brief · camera enum · duration)
+               × GATE 1's recorded observations of the gated keyframe
+         no second vision call · a retry also consumes the failed verdict
+                    │
 L3  CLIPS           shots in parallel · i2v from gated keyframes,
-                    t2v where no keyframe                                S-1, S-6
+                    t2v where no keyframe, aspect_ratio 9:16          S-1, S-6
+                    receipts record `expanded_prompt` — fal rewrites  D-033
                     ║ narration (T2A, D-008) + captions run in parallel ║
                     │
       ╔═ GATE 2 ═══ technical — ffprobe, blackdetect, freezedetect,          ║
@@ -454,15 +475,17 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | # | Question | Where it bites |
 |---|---|---|
 | O-1 | **Are cuts the default and chains the exception?** Stated in this session, never confirmed. | L1, L4 |
-| O-2 | **Who plans shots** — KnowScroll passes beats and the script and Cutroom plans, or KnowScroll authors shots fully? (`00-TALK` Q8) | L0 → L1 |
-| O-3 | **Who writes the acceptance criteria** (`mustShow` etc.) — the planner model or KnowScroll? | L1 |
+| O-2 | **ANSWERED by D-034 (2026-09-11).** The **epistemic layer** authors beats, the script with `claimRefs`, and `mustNotShow`; the **planning layer** authors shot count and order, `camera`, `duration`, framing, and which subject appears where. **Reframed on the way to the answer:** this is a boundary between two layers of *one engine*, not between two products — **C-11 stays parked and this does not depend on it**. Enforced by `pnpm drift`, the same mechanism `CLAUDE.md` already uses for `apps/api → providers`. **Ranking and `varyOn` are computed by code, never chosen by a model** — D-029 specifies an algorithm and demands determinism. | L0 → L1 |
+| O-3 | **ANSWERED by D-034 (2026-09-11).** The epistemic layer. `mustNotShow` comes from depiction permissions; the claim-derived `mustShow` entries are **computed from the script by code**, not hand-authored twice, so criteria cannot drift from the sentences they check. The planning layer may **add** cinematic criteria and may **never weaken or remove** an epistemic one — otherwise the layer that writes a shot also writes its own grading, and weak criteria pass forever with nothing detecting it. Gate 4's blind witness protects the *observation*, not the *standard*. This is `CLAUDE.md` ritual 7 — "add, never subtract" — applied to acceptance criteria. | L1 |
 | O-4 | **Which image model for keyframes.** **Narrowed by D-028 (2026-09-11):** the model is a registry with a configured default, so the open question is now only *which default first*, and it is answered by a bake-off (~$1.06), not by argument. All four rates are READ and recorded in `BUDGET.md` — `nano-banana-2` is **$0.08**, half of Pro, same 14 refs, same explicit 9:16. **Two** hard requirements now, not one: accepts reference images (D-026), **and emits true 9:16** — `image-to-video` has no `aspect_ratio` field, so a non-vertical frame yields a 16:9 reel silently. Price no longer separates the candidates; M-1 (gate pass rate) does. | L2 |
 | O-11 | **ANSWERED by D-029 (2026-09-11).** Subjects are ranked by shot count under a cap, not filtered by a threshold. Eligibility floor ≥2 shots; rank 1 becomes the canonical (best-of-2, and frame 1 of its own shot); the remaining planned calls buy derived frames for the next-ranked; everything else is t2v. Ties break by earliest first appearance, then manifest order. **The topic competes like any other subject** — no guaranteed slot, since a subject appearing once has nothing to be consistent with. | L1, L2 |
 | O-12 | **ANSWERED by D-030 (2026-09-11).** Best-of-2 on the **canonical only**; single on derived (regenerated only on gate failure); none on t2v shots. Under D-029 "shared" means the canonical, since it is the only image anything derives from — blast radius 3 shots of 5, against 1 for a derived frame. The justification is **not** latency (D-015 puts Phase 1 offline, so it is worth $0) and **not** cost (single-with-retry is cheaper at any failure rate below 100%): it is that best-of-2 is the pipeline's **only selection point**, and T-8 means nothing else tests the canonical's reference quality. | L2 |
 | O-13 | **"Per reel type or per reel"** — the owner's words. *Reel type* is not a defined concept anywhere in the repo. Needs definition or dropping. | L1 |
 | O-14 | **Who pays for a shared reference?** Per-reel scoping (S-5) mostly removes this, but a reference reused across reels within one lineage still needs an owner: D-014's cap is per reel and pre-flight is per job. | budget |
 | O-15 | **Does `h3-turbo` expose FLF2V?** D-019 records only `text-to-video` and `image-to-video`. One check. | L3 |
-| **O-16** | **What does "better" mean?** **Opened by D-030 (2026-09-11)** and load-bearing. Best-of-2 is ratified, but nothing anywhere defines the criterion that picks between two *passing* candidates — §3 says "the better is selected" and names no judge. **Without a criterion, best-of-2 is paying twice for a random draw**, which makes this the half of D-030 that actually does the work. Candidates: the witness model; an embedding comparison against the manifest's declared subject; a deterministic technical score. Must be answered before any keyframe stage is implemented. | L2, Gate 1 |
+| **O-16** | **ANSWERED in shape by D-031 (2026-09-11); values still open.** Candidates are ranked by a **score** — `veto × Σ wᵢ·normalise(paramᵢ)`, **higher wins** (a score, not a cost: an `argmin` would silently keep the worse candidate every time, which is T-3's bug in a different unit). Deterministic sensors own pixels; the model gets **only closed yes/no questions**; no open "which is better" call exists. Two **vetoes** zero the score outright — subject clipped by the frame edge, wrong number of subjects — because a reference derived from either propagates the error into every frame composed from it. **Reference quality outranks shot composition** (T-8): composition affects one shot, reference quality affects three of five, the same 3:1 asymmetry that produced D-030. The score ranks, never admits — Gate 1 stays binary and runs first. **Still open:** the parameter list and the weights are unmeasured and provisional, which is why D-031 puts them in config; tuning them needs M-1's data. | L2, Gate 1 |
+| **O-17** | **ANSWERED by D-033 (2026-09-11).** *Where does the clip's text prompt come from?* Nothing specified it — L3 named the endpoint and the image and never the prose. Composed **at L3, after the keyframe is gated**, from the manifest entry × **Gate 1's recorded observations**, with **no second vision call** (a fresh pass can disagree with Gate 1, leaving two records of one frame). Acceptance criteria stay at L1 — the criteria are the test, the prompt is an instruction. Riders: `camera` is MiniMax's closed enum; `expanded_prompt` is recorded in every video receipt; a retry prompt also consumes the failed take's verdict. **Still open:** *who* composes it — O-2/O-3. | L3 |
+| **O-18** | **Who runs the planning layer, and is it one structured call or several?** **Opened by D-034 (2026-09-11)**, which constrains *what* each layer may author and deliberately not *how*. One call producing the whole manifest is simplest and cheapest (plan calls are ~$0) but concentrates every cinematic judgement in one output; several calls allow staged review but multiply the places a schema can drift. D-032's `varyOn`, D-029's ranking and D-034's claim-derived `mustShow` are all **code**, not model output, whichever way this goes. | L1 |
 | O-5 | **Which gates run per lane/tier**, and what "witness-lite" is. (`07-BUILD` Q10) | Gates 1–8 |
 | O-6 | **Which model runs the witness**, and whether it sees sampled frames or full video. (`07-BUILD` Q9) | Gate 4 |
 | O-7 | **Handover-frame scoring thresholds**; matters less if O-1 lands on cuts. | L4 |

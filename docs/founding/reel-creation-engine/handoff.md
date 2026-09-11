@@ -23,7 +23,7 @@ Paste this to continue:
 
 > Read `docs/founding/reel-creation-engine/handoff.md`, then `VideoGenerationFlow.md`,
 > `contentions.md` and `multi-reel-pipeline.md` in that same directory. The reel pipeline's six
-> design choices are all ratified — **D-023…D-030** in `steering/DECISIONS.md`, which is the
+> design choices are all ratified — **D-023…D-034** in `steering/DECISIONS.md`, which is the
 > authority. The three documents here are the reasoning behind them and are marked where they
 > have been superseded. Recite the state back, then continue from §6 "Next step". Do not
 > re-derive what is settled, and do not treat anything in these three files as authority.
@@ -47,7 +47,7 @@ no paid generation happened.**
 ## 2. Current state
 
 **All six session choices are ratified and binding.** Under `CLAUDE.md` ritual 3 a choice is not
-a decision until it is a `steering/DECISIONS.md` entry with `Rejected` and `Confirmed-by`. Eight
+a decision until it is a `steering/DECISIONS.md` entry with `Rejected` and `Confirmed-by`. **Twelve**
 such entries now exist for this work:
 
 | Entry | What it binds |
@@ -60,6 +60,10 @@ such entries now exist for this work:
 | **D-028** | The image model is a **registry with a configured default**, not one hardcoded slug. Image layer only — D-007 still hard-locks video |
 | **D-029** (S-5) | Keyframes key to subjects; **the two tiers collapse**; subjects selected by **rank under a cap**, not by threshold |
 | **D-030** (S-2) | **Best-of-2 on the canonical only**; single on derived; none on `text-to-video` shots |
+| **D-031** | Best-of-2 selects by a **score** (higher wins), `veto × Σ wᵢ·normalise(paramᵢ)`. Two vetoes; **reference quality outranks composition** (T-8). Answers O-16 in shape; weights unmeasured |
+| **D-032** | Both candidate prompts are **two renderings of one manifest entry**, differing only on a **declared `varyOn` axis**. Resolves C-7 |
+| **D-033** | The **clip prompt is composed at L3** from the manifest × **Gate 1's observations**, no second vision call. `camera` is a closed enum; `expanded_prompt` is recorded; a retry consumes the failed verdict. Answers O-17 |
+| **D-034** | **Epistemic and cinematic are separate layers of one engine**, enforced by `pnpm drift`. Cinematic may add criteria, never weaken one. Ranking and `varyOn` are **code, not model**. Answers O-2 and O-3 |
 
 A Phase 1 reel is now an **enforceable $2.20** at four image calls (best case), $2.52 average
 with one clip retry — not the $2.50 the design docs carried, and not a plausible figure but a
@@ -75,10 +79,10 @@ before code — but nothing here becomes code until it has a feature file.
 
 | File | State |
 |---|---|
-| `VideoGenerationFlow.md` | Complete, front matter now `fully ratified`. The L0→L6 flow (L2 redrawn for the collapsed tiers), S-1…S-6 each marked with its `D-0nn` and amended where the decision differs from the reasoning, §3 cost model with the superseded two-tier arithmetic kept below a line, open questions O-1…**O-16**. |
+| `VideoGenerationFlow.md` | Complete, front matter now `fully ratified`. The L0→L6 flow (L2 redrawn for the collapsed tiers), S-1…S-6 each marked with its `D-0nn` and amended where the decision differs from the reasoning, §3 cost model with the superseded two-tier arithmetic kept below a line, open questions O-1…**O-18**. |
 | `contentions.md` | Complete. Invariants I-1…I-14, contentions C-1…C-11 (**C-1 resolved**, **C-5 resolved**, **C-7** narrowed and paired with O-16, **C-8** narrowed), traps T-1…**T-8** (**T-1 closed**, **T-8 new**), §4 the full cost and latency model. |
 | `multi-reel-pipeline.md` | Complete. Batching, the vertical/horizontal split, §4 money, §5 throughput, §6 the two together, open M-1…M-6. Its $2.52 figures now carry a note that they are ceilings priced on the dearest admitted image model. |
-| `steering/DECISIONS.md` | D-027…D-030 appended. **Append-only — never edit a line above.** |
+| `steering/DECISIONS.md` | D-027…D-034 appended. **Append-only — never edit a line above.** |
 | `steering/BUDGET.md` | New "Image models — verified rates (2026-09-11)" section; the nano-banana-pro UNVERIFIED row is gone; reel economics no longer hardcodes $0.15. |
 | `docs/research/building-blocks.md` | Superseded note under its keyframe table. The 2026-09-03 record is kept intact. |
 
@@ -104,7 +108,24 @@ everything else is `text-to-video` with an explicit `aspect_ratio: 9:16`. Ties b
 first appearance, then manifest order. **The reel's topic competes like any other subject.**
 
 **Selection.** Best-of-2 on the canonical only. Single call on derived, regenerated only on gate
-failure. Nothing on t2v shots.
+failure. Nothing on t2v shots. The two candidates are **two renderings of one manifest entry**,
+identical wherever the manifest constrains them and differing only on a **declared `varyOn` axis**
+(D-032). The winner is picked by a **score, higher wins** — `veto × Σ wᵢ·normalise(paramᵢ)` —
+where two vetoes zero it outright (subject clipped, wrong subject count) and **reference quality
+outranks composition** (D-031, T-8). No open "which is better" model call exists anywhere; the
+score ranks survivors and never admits.
+
+**Prompts.** The **clip** prompt is composed at **L3**, after the keyframe is gated, from the
+manifest entry × **Gate 1's recorded observations** — no second vision call, because a fresh pass
+can disagree with Gate 1 and leave two records of one frame. `camera` is MiniMax's closed enum;
+`expanded_prompt` is recorded in every video receipt; a retry prompt also consumes the failed
+take's verdict (D-033).
+
+**Who authors what.** Two layers of one engine, enforced by `pnpm drift` (D-034). The **epistemic**
+layer authors the script with `claimRefs`, `mustNotShow`, and the beats; claim-derived `mustShow`
+is **computed from the script by code**. The **cinematic** layer authors shot count and order,
+camera, duration, framing, and which subject appears where — and may **add** criteria but never
+weaken one. Ranking and `varyOn` are **code, never model output**.
 
 **Failure.** Three paid clip takes per shot, counted in **takes**, on three separate counters. At
 the cap: `accept_with_label` → hold the gated keyframe as a still → fail the reel. Never cut a
@@ -155,6 +176,35 @@ Each was worked through and closed. Repeating them wastes a session.
   exactly where T-8 says a choice is needed. D-030.
 - **Hardcoding one image model.** What every prior document assumed. Locks a 4× rate spread and an
   unmeasured quality ordering at the moment of least information. D-028.
+- **Asking a model "which of these two is better".** Artifact-Bench: judges score under 10% on
+  fine-grained artifact detection, 47.5% best model against 87.7% human. Open aesthetic comparison
+  is that task. Closed yes/no questions are not. D-031.
+- **Embedding comparison to select the canonical.** Circular — the canonical is by construction the
+  first image of that subject, with nothing to compare against and a manifest holding words rather
+  than pixels. Retained downstream for drift of derived frames. D-031.
+- **A pure weighted sum with no vetoes**, and **a minimised cost function** (the sign hazard: an
+  `argmin` silently keeps the worse candidate with nothing failing — T-3's bug in a new unit).
+  D-031.
+- **Seed-only prompt variation**, and **variation left to the model.** The first cannot rescue a
+  prompt-induced failure, which is the one thing best-of-2 is for; the second may not vary at all,
+  or may vary where the score is blind. D-032.
+- **Varying on more than one axis.** With two candidates and a multi-axis difference the score
+  cannot attribute the win, so nothing is learned for tuning D-031's provisional weights. D-032.
+- **Authoring the clip prompt at L1 from the storyboard alone.** Gate 1 admits but does not
+  guarantee fidelity (D-025's `accept_with_label`), so an L1-authored prompt can describe a frame
+  that does not exist — and the mismatch surfaces at the $0.32 clip instead of the $0.15 image.
+  D-033.
+- **A fresh vision call on the gated keyframe.** Costs a call and manufactures a second,
+  possibly-conflicting description of one frame. D-033.
+- **Free-text camera direction.** The vocabulary is published and closed; off-vocabulary terms are
+  the documented soft-failure example, and a soft failure burns a take. D-033.
+- **Deciding the author boundary as a KnowScroll/Cutroom product split.** C-11 is parked and
+  `06-SDK-CLI-KNOWSCROLL.md` is `status: proposed`; framed as a layer boundary it is enforceable
+  today and the seam is in the right place if Cutroom is ever extracted. D-034.
+- **Letting the cinematic layer author acceptance criteria.** The layer that writes a shot would
+  write its own grading; weak criteria then pass forever and nothing detects it, because the gate
+  is doing exactly what it was told. Gate 4's blind witness protects the observation, not the
+  standard. D-034.
 
 ---
 
@@ -171,17 +221,15 @@ the real rate differs, the pass-rate table, the $10/day arithmetic and the Confi
 all move. **Note:** the *image* rates are no longer unknown — all four were read off fal on
 2026-09-11 and are in `BUDGET.md`. Q9 is now about video alone.
 
-### 6.2 O-16 + C-7 — the selection criterion, and they must be answered together
+### 6.2 O-18 — who runs the planning layer, and in how many calls
 
-**D-030 named this as its own load-bearing half.** Best-of-2 is ratified and **nothing defines
-what "better" means** — `VideoGenerationFlow.md` §3 says "the better is selected" and names no
-judge. Without a criterion, best-of-2 is paying twice for a random draw. Candidates: the witness
-model; an embedding comparison against the manifest's declared subject; a deterministic technical
-score.
+**Opened by D-034**, which deliberately constrained *what* each layer may author and not *how*.
+One structured call producing the whole manifest is simplest and cheapest — plan calls are ~$0 —
+but concentrates every cinematic judgement in one output. Several calls allow staged review and
+multiply the places a schema can drift. Whichever way it goes, D-029's ranking, D-032's `varyOn`
+and D-034's claim-derived `mustShow` stay **code, not model output**.
 
-C-7 asks how far the two candidate prompts should differ. **Neither is answerable alone** — a
-criterion that cannot see the axis the prompts vary on selects at random regardless. Free, no
-spend, no owner research. This is the cheapest real work available.
+Free, no spend, no owner research.
 
 ### 6.3 O-15 — does `h3-turbo` expose FLF2V?
 
@@ -268,8 +316,9 @@ Everything still unanswered, gathered from all three documents.
 
 | # | Where | Question |
 |---|---|---|
-| **O-16** | flow | **What does "better" mean?** Opened by D-030. Best-of-2 is ratified with no selection criterion. Must pair with C-7. |
-| **C-7** | contentions | How much should the two best-of-2 prompts differ? Now one decision per reel, not per shot. Pairs with O-16. |
+| **O-18** | flow | **Who runs the planning layer, one structured call or several?** Opened by D-034. |
+| **O-16 · values** | flow | D-031 fixed the **shape** of the selection score. The parameter list and weights are unmeasured and provisional; tuning them needs M-1's data. |
+| **C-7 · default axis** | contentions | D-032 requires a declared `varyOn` axis. **Which axis is the right default is unmeasured** — framing is an expectation, not a finding. |
 | **C-4** | contentions | Max depth 2 in the keyframe tree — proposed, never confirmed. |
 | **T-8** | contentions | The canonical serves two masters — a good opening frame and a good reference. Structural since D-029, never measured. |
 | **T-2** | contentions | The consistency gate will flag *intended* state changes as defects. The manifest must declare intended differences. Needs a schema field, not a decision. |
@@ -289,8 +338,6 @@ Everything still unanswered, gathered from all three documents.
 | # | Question |
 |---|---|
 | **O-1** | Cuts by default, chains by exception — asserted, never confirmed. |
-| **O-2** | Who plans shots: KnowScroll passes beats + script and the harness plans, or KnowScroll authors shots fully? |
-| **O-3** | Who writes the acceptance criteria (`mustShow` etc.) — planner model or KnowScroll? |
 | **O-5** | Which gates run per lane/tier; what "witness-lite" is. |
 | **O-6** | Which model runs the witness; frames or full video. |
 | **O-8** | HLS/fMP4 or progressive MP4. |

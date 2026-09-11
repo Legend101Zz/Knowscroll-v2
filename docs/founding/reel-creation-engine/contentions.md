@@ -181,6 +181,17 @@ FLF2V is **unverified on our endpoint** (D-019 records only `text-to-video` and
 
 ### C-7 · How much should the two best-of-2 prompts differ?
 
+**RESOLVED by D-032 (2026-09-11).** Both prompts are **two renderings of one L1 manifest entry**:
+identical on every field the manifest constrains, varying only where it is silent, and only along
+**one axis declared in the manifest entry** (a `varyOn` field; framing expected). An entry without
+a declared axis fails schema validation. This replaces the judgement below — "small variation is
+probably right" — with something a test can check: drifting into two *ideas* is exactly a prompt
+violating the manifest. The declared axis also guarantees the variation lands where **D-031's
+score can see it**, which is what stops the score sorting noise. Same mechanism as **T-2**: the
+manifest states what is supposed to differ, everything else is held. Costs $0 — plan calls are
+free. **Still open:** which axis is the right default is unmeasured; who renders the prompts is
+O-2/O-3.
+
 **Scope narrowed by D-030 (2026-09-11):** best-of-2 now runs on the **canonical only**, so this
 is one decision per reel rather than one per shot. **Paired with O-16** — C-7 asks how the two
 candidates should differ, O-16 asks what picks between them, and neither is answerable alone: a
@@ -281,6 +292,11 @@ poor reference. §3 of `VideoGenerationFlow.md` flagged this as "an optimization
 assumption"; D-027 assumed it and D-029 made it structural. **Nothing has measured it.** If it
 fails, the fix is one extra call to separate the roles, which is what the two held reserve slots
 would have to pay for.
+
+**Which way the conflict resolves is now decided (D-031): reference quality outranks composition**
+— composition affects one shot, reference quality affects three of five. That settles the
+*tiebreak*; it does not settle whether one image can serve both roles well at all, which remains
+unmeasured and is why this stays a trap rather than becoming a closed question.
 
 ---
 

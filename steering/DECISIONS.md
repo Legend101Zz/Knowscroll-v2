@@ -1071,3 +1071,311 @@ precedes a `text-to-video` shot. Every reel's planned image calls total 4 (D-027
 the discarded best-of-2 candidate is recorded** — the losing candidate is real spend and must
 appear in receipts and count against the cap, or `pnpm cost` under-reports every reel by one image
 call.
+
+---
+
+## D-031 | 2026-09-11 | Best-of-2 selects by a weighted score with vetoes, and reference quality outranks composition
+
+**Chose.** The criterion D-030 left undefined (O-16). Candidates are ranked by a **score** — one
+number per candidate, **higher wins**:
+
+```
+score(c) = veto(c) × Σ wᵢ · normalise(paramᵢ(c))        higher wins
+veto(c)  = 0 if the subject is clipped by the frame edge
+         = 0 if the number of subjects present is wrong
+         = 1 otherwise
+```
+
+**It is a score, not a cost, and the word matters.** A cost function is conventionally minimised.
+This one is maximised. **T-3 exists in this repo because "3" meant takes in one document and
+retries in another**; a sign convention left implicit is the same bug with a different unit, and
+an `argmin` would silently keep the worse candidate on every reel with nothing failing.
+
+**Terms come from both sides of the existing gate split.** Deterministic sensors own pixels —
+sharpness, exposure, subject bounding-box completeness, frame-edge clipping. The model is asked
+**only closed yes/no questions** — "is the face fully visible", "is the subject occluded", "how
+many subjects are present". **No open "which is better" call exists anywhere in the pipeline.**
+
+**Five rules that make it behave:**
+
+1. **Every term normalises to 0–1 before weighting.** Sharpness is a large unbounded number and
+   "face visible" is a bit; summed raw, sharpness *is* the score.
+2. **The score ranks; it never admits.** Gate 1 stays binary and runs first. Scoring orders
+   survivors only. A score that could admit lets a very sharp picture of the wrong subject win.
+3. **Weights live in config, not code.** Nobody has data for them (see the residual below).
+4. **Ties break deterministically — first-generated wins**, matching D-029's tiebreak precedent.
+5. **Model terms run at temperature 0, and every term's value is recorded in the receipt**, so a
+   score can be replayed and audited rather than trusted.
+
+**Reference quality is weighted above shot composition.** Where the two conflict — a tight,
+dramatic crop being the better opening frame and the worse reference — the reference wins.
+
+**Why.**
+
+**Open aesthetic comparison is the one question the repo has already measured judges failing.**
+`VideoGenerationFlow.md` §1 cites Artifact-Bench: multimodal judges score **under 10% on
+fine-grained artifact detection, 47.5% for the best model against 87.7% for humans**. "Which of
+these two is better" is that task. The design's existing rule — *deterministic sensors own the
+pixels, the model is asked only closed semantic questions* — is applied at every gate and was
+missing at the only selection point. This applies it there.
+
+**Reference-first is T-8 resolved by the same arithmetic that produced D-030.** The canonical's
+composition affects **one** shot. Its reference quality affects **three of five** — its own, plus
+both derived frames and their shots. That is the identical 3:1 asymmetry that put best-of-2 on the
+canonical in the first place, and it points the same way here.
+
+**Vetoes exist because some defects are not compensable.** In a pure weighted sum, enough
+sharpness outvotes a subject clipped by the frame edge. A clipped or miscounted subject is not a
+worse picture of the right thing — it is a picture of the wrong thing, and a reference derived
+from it propagates the error into every frame composed from it.
+
+**Rejected.** **An open "which is better" model call** — Artifact-Bench, above; a 47.5% judge on
+the pipeline's only selection point. **Code-only deterministic scoring** — measures whether a
+picture is *sharp*, never whether it is the *right* picture. **Embedding comparison against the
+manifest's declared subject**, one of O-16's original three candidates — **circular for the
+canonical**, which is by construction the first image of that subject that exists, with nothing to
+compare against and a manifest holding words rather than pixels. Retained downstream, where it
+does work: policing drift of derived frames against the canonical. **A pure weighted sum with no
+vetoes** — makes a clipped subject compensable. **Composition-first weighting** — optimises one
+shot at the expense of three. **A minimised cost function** — the sign hazard above. **Random or
+first-passing tiebreak** — breaks plan replay, against D-029.
+
+**Confirmed-by.** A test that a candidate triggering either veto scores exactly 0 and never wins,
+whatever its other terms. A test that no candidate failing Gate 1 is ever scored. **A replay
+test**: the term values recorded in a receipt reproduce the recorded score exactly — a mismatch
+means a term went unrecorded or the function changed without a decision. A determinism test: the
+same two candidates under the same weights pick the same winner twice. A test that changing a
+weight in config changes the winner on a fixture where terms differ — if it does not, the weights
+are hardcoded. **Every keyframe receipt carries both candidates' full term vectors and scores, not
+only the winner's** — D-030 already requires the losing candidate's *spend* to be recorded; without
+its terms, the reason it lost is not.
+
+**Residual, still open.** This decides the **shape** of the criterion, not its **values**. The
+parameter list and the weights are unmeasured, and tuning them needs the same gate-pass-rate data
+as M-1. They are provisional until measured, which is exactly why rule 3 puts them in config. The
+one thing that is not provisional is the ordering: reference quality above composition.
+
+---
+
+## D-032 | 2026-09-11 | Both best-of-2 prompts render one manifest entry and differ only on a declared axis
+
+**Chose.** The two candidate prompts D-030 generates for the canonical are **two renderings of a
+single L1 manifest entry**, not two independently written prompts.
+
+- The **manifest is JSON, schema-validated**, and is the source of truth. Prompts are strings
+  rendered from it; receipts reference the manifest entry, not the prose.
+- **Everything the manifest constrains is identical across both prompts. Variation is permitted
+  only where the manifest is silent** — and only along **one axis, declared in the manifest
+  entry** (a `varyOn` field; framing is the expected default).
+- A canonical manifest entry **without** a declared axis fails schema validation.
+- **Both prompts and the declared axis are recorded in the keyframe receipt**, alongside D-031's
+  per-candidate term vectors.
+
+**Why.**
+
+**It turns C-7's boundary from a matter of discipline into something checkable.** C-7 asked how
+much the two prompts should differ and answered "small variation is probably right", noting in its
+own text that *probably* was doing real work. Rendering both from one manifest entry replaces the
+judgement with a structural guarantee: drifting into *two ideas* is precisely a prompt violating
+the manifest, and that is detectable by comparing constrained fields. The failure mode stops being
+a thing we must remember and becomes a thing a test catches.
+
+**The declared axis closes the correlated-failure hole that killed the alternatives.** Seed-only
+variation cannot rescue a *prompt-induced* failure — if the prompt is what is wrong, both draws
+are wrong the same way, which is the exact failure best-of-2 exists to cover. Variation left to
+the model's discretion is no better: it may emit two near-identical prompts (seed-only by
+accident, paying twice for one draw) or vary along an axis **D-031's score cannot see**, in which
+case the score sorts noise rather than choosing. Declaring the axis guarantees the variation
+exists *and* lands where the score measures — which is what makes D-030 and D-031 worth their
+money rather than merely defensible.
+
+**The mechanism already exists in this design.** T-2 requires the manifest to declare intended
+differences so the set-consistency gate does not flag them as defects. This is the same field
+doing the same job a second time: the manifest states what is *supposed* to differ, and everything
+else is held.
+
+**It costs nothing.** `contentions.md` §4.1 prices the plan call at ~$0; a second rendering of the
+same entry is tokens, not an image call. The four-call budget of D-027 is untouched.
+
+**Rejected.** **Seed-only variation, identical prompts** — safest against idea-drift and unable to
+rescue the one failure best-of-2 is for; also leaves D-031's score nothing on-axis to rank.
+**Variation left to the model, undeclared** — may not vary at all, or may vary where the score is
+blind. **Two independently authored prompts** — the canonical defines the look for every frame
+derived from it, so idea-drift here propagates to three of five shots. **A free-text brief instead
+of schema'd JSON** — "identical wherever constrained" is only checkable if the constraints are
+fields; prose makes the rule unenforceable and the receipt unauditable. **Varying on more than one
+axis** — with two candidates and a multi-axis difference, the score cannot attribute the win, so
+nothing is learned for tuning the weights D-031 left provisional.
+
+**Confirmed-by.** A schema test that a canonical manifest entry lacking a declared axis is
+rejected before any paid call. A test that both rendered prompts are identical on every field the
+manifest constrains. A test that they differ on the declared axis and on nothing else. The
+keyframe receipt carries both prompts, the declared axis, and both candidates' term vectors — so
+the record shows not only which candidate lost but what differed and how it scored. Manifest
+validates against its schema before pre-flight prices the reel.
+
+**Residual, still open.** Which axis is the right default is unmeasured (framing is the expectation,
+not a finding). **Who renders the two prompts** — the planner model or KnowScroll — is O-2/O-3,
+both open; this entry constrains the output regardless of who produces it.
+
+---
+
+## D-033 | 2026-09-11 | The clip prompt is composed at L3 from the manifest and Gate 1's observations
+
+**Chose.** A shot's video prompt is composed **at L3, after its keyframe is gated** — not at L1 —
+from exactly two inputs:
+
+1. the **L1 manifest entry** — shot brief, `camera`, `duration`, `mustShow` / `mustNotShow`;
+2. **Gate 1's recorded observations of the gated keyframe** — the witness-lite output already in
+   the verdict. **No second vision call is made.**
+
+**Acceptance criteria stay at L1.** The criteria are the test; the prompt is an instruction.
+Criteria early, instructions late.
+
+**Three riders, part of this decision:**
+
+- **`camera` is a closed enum, not prose.** MiniMax publishes the vocabulary and it is the only
+  one the model honours: *Zoom In / Zoom Out, Push In / Pull Out, Pan Left / Pan Right, Truck Left
+  / Truck Right, Tilt Up / Tilt Down, Pedestal Up / Pedestal Down, Arc Shot, Tracking Shot, Static
+  Shot, Shake Slightly / Shake Strongly, POV, Roll Clockwise / Roll Counterclockwise.* Free-text
+  camera direction fails schema validation.
+- **`expanded_prompt` is recorded in every video receipt.** fal rewrites the prompt before
+  generating (`prompt_expansion_mode`, `balanced` per `05-PROVIDERS`) and returns the rewrite.
+- **A retry prompt additionally consumes the failed take's verdict.** D-024 allows three takes and
+  states that takes may span strategies; a retry that cannot see why the previous take failed is a
+  re-roll, not a retry.
+
+Shots with no keyframe are `text-to-video` and carry an explicit `aspect_ratio: 9:16` (D-029);
+this is the stage that applies it.
+
+**Why.**
+
+**Gate 1 admits; it does not guarantee fidelity to the plan.** D-025 established
+`accept_with_label` for soft misses — its own worked example is "camera not exactly as asked". So
+the keyframe on disk can legitimately differ from what L1 imagined. A prompt authored at L1
+therefore describes a frame that may not exist: plan "the hero turns left to face the door", get
+back a gated, labelled keyframe with the hero already facing left, and the instruction is now
+incoherent from frame 1. **That mismatch surfaces at the $0.32 clip instead of the $0.15 image** —
+the exact inversion of the cheap-kill principle D-023 and D-014 are built on.
+
+**Reuse beats re-look, and not mainly on cost.** A fresh vision pass over the same keyframe can
+**disagree with Gate 1's**, leaving two records of what one frame contains and no rule for which
+wins. Reusing the verdict means a single description of that frame exists and everything
+downstream cites it — which is also what makes the receipt chain auditable rather than merely
+voluminous.
+
+**Late authoring does not violate "briefs are tests: written before generation."** That principle
+governs acceptance criteria, which stay at L1 and are still written before anything generates.
+Pre-flight still prices a complete plan, because a plan is priced in calls, not in prose.
+
+**Camera as an enum removes a documented failure generator.** The vocabulary is published and
+closed; off-vocabulary direction is precisely the soft failure D-025 uses as its example, and a
+soft failure consumes a take.
+
+**Without `expanded_prompt` there is no record of what the model was actually asked** — only what
+was asked of fal. For a design whose entire gate philosophy is auditability, that is a hole in the
+chain at the most expensive step.
+
+**Rejected.** **Authoring the clip prompt at L1 from the storyboard alone** — describes an
+imagined frame, and pays for the mismatch at clip prices. **A fresh vision call on the gated
+keyframe** — costs a call and, worse, manufactures a second possibly-conflicting description of
+one frame. **Moving acceptance criteria to L3** — briefs are tests and must precede generation.
+**Free-text camera direction** — off-vocabulary terms burn takes. **Recording only the submitted
+prompt** — leaves the provider's rewrite unrecorded. **Retrying with an unchanged prompt and a new
+seed** — a re-roll dressed as a retry, against D-024's "takes may span strategies".
+
+**Confirmed-by.** A test that no video job is submitted for a keyframed shot whose keyframe has no
+recorded Gate 1 observations. A test that the clip-prompt stage issues **no** vision call — the
+frame is read from the verdict, never re-examined. Every video `generation_receipt` carries
+`expanded_prompt`; one without it fails. A schema test that `camera` is the closed enum and free
+text is rejected before any paid call. Every `text-to-video` call carries `aspect_ratio: 9:16`. **A
+test that take 2's prompt differs from take 1's whenever take 1 failed a gate** — an identical
+prompt proves the verdict was never consumed.
+
+**Note, not a constraint.** fal's schema permits a 50,000-character prompt but the practical
+ceiling through the expander is recorded as ~7,000 (INFERRED, `extracts/minimax-h3.md`). Nothing
+here approaches it; it is written down so a later composer that concatenates verdicts does not
+discover it the expensive way.
+
+**Residual, still open.** **Who** composes the prompt — the planner model or KnowScroll — is
+O-2/O-3, both open. This entry constrains the inputs, the timing and the record regardless of who
+does it.
+
+---
+
+## D-034 | 2026-09-11 | Epistemic and cinematic are separate layers of one engine, enforced by drift
+
+**Chose.** The manifest is authored by **two layers of the same pipeline**, with a boundary
+between them that `pnpm drift` enforces. This answers **O-2** and **O-3** together.
+
+**The epistemic layer authors, before planning runs:**
+
+- the script with its per-sentence `claimRefs` (D-008's claim→sentence mapping);
+- `mustNotShow`, derived from depiction permissions;
+- the beats and the encounter's intent.
+
+**The claim-derived `mustShow` entries are computed from the script by code**, not hand-authored
+a second time. One source; the criteria cannot drift from the sentences they check.
+
+**The planning layer authors the cinematic fields:** shot count and order, `camera` (D-033's
+closed enum), `duration`, framing, and which subject appears in which shot.
+
+**Additive only.** The planning layer may **add** cinematic acceptance criteria. It may **never
+weaken or remove** an epistemic one.
+
+**Ranking and `varyOn` are computed by code from the manifest, never chosen by a model.** D-029
+specifies an exact algorithm — rank by shot count, ties by earliest first appearance then manifest
+order — and its `Confirmed-by` requires the same manifest to yield the same plan every time. A
+model asked to rank does not do that twice running. The model *names* subjects and which shots
+reference them; **code ranks**.
+
+**This is a module boundary, not a product boundary.** **C-11 — whether Cutroom is adopted, forked
+or built — stays parked and this entry does not depend on it.**
+
+**Why.**
+
+**The separation argument is already in the repo and does not rest on there being two products.**
+`00-TALK` §18: *"KnowScroll's truth semantics must never leak into the thing that makes pictures,
+or every future consumer inherits KnowScroll's epistemology."* That holds between two layers of
+one engine for the same reason it holds between two packages: mixing them makes the generation
+path unauditable, and an epistemic rule spread through cinematic code cannot be reviewed, tested
+or replaced.
+
+**Deciding it as a product split would have been building on something that does not exist.**
+`06-SDK-CLI-KNOWSCROLL.md` §5.3 proposes "KnowScroll writes, Cutroom plans", and that document is
+`status: proposed` while C-11 is parked. Framed as a layer boundary, the decision is enforceable
+today in one repo and one process — and if Cutroom is ever extracted, the seam is already cut in
+the right place. If it never is, the rule still earns its keep.
+
+**Drift is the right enforcement because the repo already uses it for exactly this shape.**
+`CLAUDE.md` binds "the API never calls a provider SDK; the web app never imports
+`@knowscroll/domain`", enforced by `pnpm drift`. A layer boundary that is only a convention is a
+boundary that erodes in the first hurried session.
+
+**Additive-only exists because otherwise the planner grades its own homework.** If the layer that
+writes a shot also writes the criteria that shot is judged against, weak criteria pass forever and
+nothing detects it — the gate is doing precisely what it was told. Gate 4's blind witness protects
+the *observation*, never the *standard*. `CLAUDE.md` ritual 7 already states the rule for the
+analogous case — *"never weaken or delete a journey to reach green. Add, never subtract."* This is
+that rule applied to acceptance criteria.
+
+**Rejected.** **The planning layer authoring acceptance criteria** — self-grading, above.
+**Authoring shots fully in the epistemic layer** — it would need a cinematic vocabulary and
+D-033's camera enum for no reason, and it puts picture-making decisions in the layer that must
+stay portable. **Hand-authoring the claim-derived `mustShow` separately from the script** — two
+sources for one fact, which drift apart silently and leave a gate checking the wrong sentence.
+**A model-chosen subject ranking or `varyOn`** — breaks D-029's determinism and makes the plan
+unpriceable at pre-flight. **Deciding this as a KnowScroll/Cutroom product boundary** — C-11 is
+parked; this holds either way. **Leaving the boundary as convention** — it erodes.
+
+**Confirmed-by.** A `pnpm drift` rule that the planning layer's module cannot import or write the
+epistemic fields — it receives them as given. A test that the claim-derived `mustShow` entries
+regenerate identically from the script, so the two cannot disagree. A test that a plan whose
+`mustNotShow` differs from the brief's is rejected before any paid call. A test that the planning
+layer's output preserves every epistemic criterion it was given — a plan with one removed or
+loosened fails. A determinism test that the same manifest yields the same ranking and the same
+`varyOn` twice, with no model call in that path.
+
+**Residual, still open.** Which model runs the planning layer, and whether it is one structured
+call or several, is unaddressed here — this entry constrains what each layer may author, not how
+it does it.

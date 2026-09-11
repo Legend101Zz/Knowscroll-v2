@@ -431,3 +431,70 @@ real work available. Then O-15 (does `h3-turbo` expose FLF2V — one free schema
 then the image-model bake-off at about $1.06, then the horizontal branch case, which is still the
 largest undesigned area. Two one-line corrections in `video-harness/` (T-4, T-5) have now been
 deferred twice.
+
+**Continued — the same session, after the first commit (`68e7e78`).** Four more decisions, taken
+the same way: explained in plain language first, decided, written down, propagated.
+
+- **D-031** · Best-of-2 selects by a **score**, higher wins: `veto × Σ wᵢ·normalise(paramᵢ)`. Two
+  vetoes zero it outright. **Reference quality outranks composition**, which is T-8 resolved.
+- **D-032** · Both candidate prompts are **two renderings of one manifest entry**, differing only
+  on a **declared `varyOn` axis**. Resolves C-7.
+- **D-033** · The **clip prompt is composed at L3** from the manifest × Gate 1's observations, with
+  no second vision call. `camera` becomes a closed enum, `expanded_prompt` is recorded, and a retry
+  consumes the failed take's verdict. Answers O-17 — a question that did not exist at the start of
+  the day.
+- **D-034** · **Epistemic and cinematic are two layers of one engine**, enforced by `pnpm drift`.
+  The cinematic layer may add acceptance criteria and never weaken one. Ranking and `varyOn` are
+  **code, not model output**. Answers O-2 and O-3.
+
+**Four more findings, and two of them came from the owner rather than from me.**
+
+- **The owner found a hole in the flow by describing it back.** Asked to sketch the pipeline in
+  their own words — storyboard, then keyframes, then both into something that makes video prompts —
+  and that middle arrow **did not exist in the design**. L3 said which endpoint and which image and
+  never once said where the clip's *prose* comes from. It matters because Gate 1 admits without
+  guaranteeing fidelity: D-025's `accept_with_label` passes soft misses, its own worked example
+  being "camera not exactly as asked". A prompt authored at L1 can therefore describe a frame that
+  does not exist, and **the mismatch surfaces at the $0.32 clip rather than the $0.15 image** —
+  precisely inverting the cheap-kill principle the design is built on. Filed as O-17 and decided
+  the same hour.
+- **The owner corrected a framing I had already half-written.** I posed O-2/O-3 as a boundary
+  between KnowScroll and Cutroom, following `06-SDK-CLI-KNOWSCROLL.md` §5.3. Their objection was
+  that the planner is **a stage in the engine we are building**, not a third party — and they are
+  right, because **C-11 is parked**: Cutroom may never be extracted at all, and that document is
+  `status: proposed`. Reframed as a boundary between two *layers*, D-034 is enforceable today by
+  the same `pnpm drift` mechanism `CLAUDE.md` already uses for `apps/api → providers`, and the seam
+  is in the right place either way C-11 falls.
+- **Best-of-2's stated justification does not survive its own rates, and the surviving reason is
+  different.** `03-HOW-IT-WORKS` §7.1 argues latency and cheapness. D-015 generates Phase 1
+  offline, so latency is worth $0; and on cost best-of-2 loses outright to single-with-retry at any
+  failure rate below 100%. What survives is that it is the pipeline's **only selection point** —
+  Gate 1 is pass/fail, so a retry yields the first *passing* image, while best-of-2 yields a
+  *choice between two passing ones*. That is worth paying for on the canonical alone, because T-8
+  means no gate tests reference quality.
+- **Two of O-16's three original candidate criteria were dead on inspection.** Asking a model
+  "which is better" is the exact task Artifact-Bench measures judges failing — under 10% on
+  fine-grained artifact detection, 47.5% against 87.7% human. And embedding comparison is
+  **circular** for the canonical, which is by construction the first image of that subject, with
+  nothing to compare against and a manifest holding words rather than pixels. What is left is the
+  rule the design already applies at every other gate: deterministic sensors own pixels, the model
+  answers only closed questions.
+
+**Why.** Eight entries now cover this work and each names the test that catches it if it is
+silently violated. Three of those tests guard arithmetic or records that are easy to lose:
+**the losing best-of-2 candidate must appear in receipts** (it is real spend), **no generated image
+may be an orphan** (every image is frame 1 of some shot, or the tiers did not really collapse), and
+**take 2's prompt must differ from take 1's** whenever take 1 failed (an identical prompt proves the
+verdict was never consumed, making it a re-roll dressed as a retry).
+
+**The method note from the first half held all day, and strengthened.** Explaining each decision
+simply before making it kept producing the findings. The clip-prompt hole and the layer-boundary
+correction both arrived that way — one from the owner restating the pipeline, one from the owner
+rejecting a frame I had imported from a `status: proposed` document. **Neither came from analysis.
+Both came from someone saying the thing out loud in ordinary words.**
+
+**Next.** Q9 stays the owner's, and is now about video rates alone. Then **O-18** — who runs the
+planning layer and in how many calls — opened by D-034, which constrained *what* each layer may
+author and deliberately not *how*. Then O-15 (free schema read, settles C-6), the image-model
+bake-off at ~$1.06, and the horizontal branch case. The two `video-harness/` corrections (T-4, T-5)
+have now been deferred three times.
