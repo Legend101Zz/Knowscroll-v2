@@ -7,13 +7,12 @@ project: KnowScroll reel creation engine
 
 # Session Handoff
 
-_Rewritten 2026-09-11 after the ratification session. Supersedes the 2026-09-11 handoff written
-at the end of the design session, which is now wrong in most of its sections — every choice it
-described as "agreed in conversation, not binding" is binding, and everything it listed as
-outstanding cleanup is done._
+_Rewritten 2026-09-11 at the end of the ratification session. Two sessions of design and
+ratification are now complete: **every cheap question is answered.** What remains is the expensive
+set — see §6._
 
 **If you are a fresh session: read `steering/STATE.md` first (repo ritual), then this file, then
-the three documents in this directory. Do not assume anything not written here.**
+the three documents in this directory. `steering/DECISIONS.md` is the only authority.**
 
 ---
 
@@ -22,11 +21,12 @@ the three documents in this directory. Do not assume anything not written here.*
 Paste this to continue:
 
 > Read `docs/founding/reel-creation-engine/handoff.md`, then `VideoGenerationFlow.md`,
-> `contentions.md` and `multi-reel-pipeline.md` in that same directory. The reel pipeline's six
-> design choices are all ratified — **D-023…D-034** in `steering/DECISIONS.md`, which is the
-> authority. The three documents here are the reasoning behind them and are marked where they
-> have been superseded. Recite the state back, then continue from §6 "Next step". Do not
-> re-derive what is settled, and do not treat anything in these three files as authority.
+> `contentions.md` and `multi-reel-pipeline.md` in that directory. The reel pipeline is **fully
+> designed and ratified: D-023…D-040** in `steering/DECISIONS.md`, which is the authority. The
+> three documents here are the reasoning, marked where superseded. **Do not re-derive anything in
+> §4 or §5 of the handoff.** Recite the state back, then pick from §6 "Next step" — everything free
+> is done, so the next move is L5 ASSEMBLE, the gates cluster, the horizontal case, or one of the
+> checks that costs money.
 
 ---
 
@@ -34,44 +34,49 @@ Paste this to continue:
 
 Design, before any code, how KnowScroll turns a brief into a finished reel: what layers exist,
 what each does, where an agent checks the output, and what happens when a check fails. The design
-must fit inside binding decisions already made — chiefly **D-014** ($40 seed budget, $3.00 per
-reel, $10/day, all enforced pre-flight), **D-007** (`fal-ai/minimax-h3-turbo/*` is the only video
-path, 768P only), **D-008** (narration is a separate T2A track), and **D-015** (the full gated
-pipeline runs in Phase 1 for the seed library, generated offline).
+must fit inside decisions already binding — chiefly **D-014** ($40 seed budget, $3.00 per reel,
+$10/day, all enforced pre-flight), **D-007** (`fal-ai/minimax-h3-turbo/*` is the only video path,
+768P only), **D-008** (narration is a separate T2A track), and **D-015** (the full gated pipeline
+runs in Phase 1 for the seed library, generated offline).
 
-Two sessions. Both were research, design and ratification only. **No implementation happened and
-no paid generation happened.**
+Two sessions. Both design and ratification only. **No implementation happened and no paid
+generation happened.**
 
 ---
 
 ## 2. Current state
 
-**All six session choices are ratified and binding.** Under `CLAUDE.md` ritual 3 a choice is not
-a decision until it is a `steering/DECISIONS.md` entry with `Rejected` and `Confirmed-by`. **Twelve**
-such entries now exist for this work:
+**Eighteen decisions cover this work — D-023 through D-040.** All six original session choices
+(S-1…S-6) are ratified, and twelve further decisions came out of the questions they left open.
 
 | Entry | What it binds |
 |---|---|
 | **D-023** (S-1) | The unit of generation is the shot, not the reel |
-| **D-024** (S-3) | Three paid clip takes per shot, counted in takes, on three separate counters |
+| **D-024** (S-3) | Three paid clip takes per shot, counted in **takes**, on three separate counters |
 | **D-025** (S-4) | At the take cap: label, hold the gated keyframe as a still, fail the reel |
 | **D-026** (S-6) | Reference semantics live at the image layer; the image model must accept references |
-| **D-027** | Phase 1 keyframes use **Config A** — 1 canonical, 2 derived, 2 bare shots, 4 planned image calls, 2 held in reserve. Scoped to Phase 1; Phase 2 left open |
-| **D-028** | The image model is a **registry with a configured default**, not one hardcoded slug. Image layer only — D-007 still hard-locks video |
-| **D-029** (S-5) | Keyframes key to subjects; **the two tiers collapse**; subjects selected by **rank under a cap**, not by threshold |
-| **D-030** (S-2) | **Best-of-2 on the canonical only**; single on derived; none on `text-to-video` shots |
-| **D-031** | Best-of-2 selects by a **score** (higher wins), `veto × Σ wᵢ·normalise(paramᵢ)`. Two vetoes; **reference quality outranks composition** (T-8). Answers O-16 in shape; weights unmeasured |
-| **D-032** | Both candidate prompts are **two renderings of one manifest entry**, differing only on a **declared `varyOn` axis**. Resolves C-7 |
-| **D-033** | The **clip prompt is composed at L3** from the manifest × **Gate 1's observations**, no second vision call. `camera` is a closed enum; `expanded_prompt` is recorded; a retry consumes the failed verdict. Answers O-17 |
-| **D-034** | **Epistemic and cinematic are separate layers of one engine**, enforced by `pnpm drift`. Cinematic may add criteria, never weaken one. Ranking and `varyOn` are **code, not model**. Answers O-2 and O-3 |
+| **D-027** | Phase 1 uses **Config A** — 1 canonical, 2 derived, 2 bare shots, 4 planned image calls, 2 held in reserve. Phase 2 left open |
+| **D-028** | The image model is a **registry with a configured default**. Image layer only — D-007 still hard-locks video |
+| **D-029** (S-5) | Keyframes key to subjects; **the two tiers collapse**; subjects chosen by **rank under a cap** |
+| **D-030** (S-2) | **Best-of-2 on the canonical only**; single on derived; none on `text-to-video` |
+| **D-031** | Selection by **score, higher wins**: `veto × Σ wᵢ·normalise(paramᵢ)`. **Reference quality outranks composition** |
+| **D-032** | Both candidate prompts are **two renderings of one manifest entry**, differing only on a declared `varyOn` axis |
+| **D-033** | The **clip prompt is composed at L3** from the manifest × Gate 1's observations. `camera` is a closed enum; `expanded_prompt` recorded |
+| **D-034** | **Epistemic and cinematic are separate layers of one engine**, enforced by `pnpm drift`. Add criteria, never weaken one |
+| **D-035** | The manifest comes from **one structured model call** |
+| **D-036** | **Join mode declared per reel**; `cut` default; Phase 1 chains are sequential last-frame at **zero image calls**; re-anchor after 3 hops |
+| **D-037** | A declared **discrete state change pins both ends** with `end_image_url` |
+| **D-038** | **Max keyframe-tree depth 1** in Phase 1 |
+| **D-039** | **"Reel type" is dropped**, not defined |
+| **D-040** | The reel that **generates** a lineage reference pays in full; reuse downstream is $0 |
 
-A Phase 1 reel is now an **enforceable $2.20** at four image calls (best case), $2.52 average
-with one clip retry — not the $2.50 the design docs carried, and not a plausible figure but a
-priceable one.
+**A Phase 1 reel costs $2.20** at four image calls, best case — **$1.90 if chained**, because a
+chain supplies continuity free where cuts buy derived keyframes. $2.52 average with one clip retry.
+These are enforceable figures, not plausible ones.
 
 `steering/STATE.md` still reads Phase 0 → validation gate, `validation-gate` planned 0/7. Both
-sessions worked entirely outside the feature system, which is legitimate — ritual 6 requires gates
-before code — but nothing here becomes code until it has a feature file.
+sessions worked outside the feature system, which ritual 6 permits — but **nothing here becomes
+code until it has a feature file**.
 
 ---
 
@@ -79,12 +84,13 @@ before code — but nothing here becomes code until it has a feature file.
 
 | File | State |
 |---|---|
-| `VideoGenerationFlow.md` | Complete, front matter now `fully ratified`. The L0→L6 flow (L2 redrawn for the collapsed tiers), S-1…S-6 each marked with its `D-0nn` and amended where the decision differs from the reasoning, §3 cost model with the superseded two-tier arithmetic kept below a line, open questions O-1…**O-18**. |
-| `contentions.md` | Complete. Invariants I-1…I-14, contentions C-1…C-11 (**C-1 resolved**, **C-5 resolved**, **C-7** narrowed and paired with O-16, **C-8** narrowed), traps T-1…**T-8** (**T-1 closed**, **T-8 new**), §4 the full cost and latency model. |
-| `multi-reel-pipeline.md` | Complete. Batching, the vertical/horizontal split, §4 money, §5 throughput, §6 the two together, open M-1…M-6. Its $2.52 figures now carry a note that they are ceilings priced on the dearest admitted image model. |
-| `steering/DECISIONS.md` | D-027…D-034 appended. **Append-only — never edit a line above.** |
-| `steering/BUDGET.md` | New "Image models — verified rates (2026-09-11)" section; the nano-banana-pro UNVERIFIED row is gone; reel economics no longer hardcodes $0.15. |
-| `docs/research/building-blocks.md` | Superseded note under its keyframe table. The 2026-09-03 record is kept intact. |
+| `VideoGenerationFlow.md` | Complete. The L0→L6 flow diagram now carries every decision inline — layers at L0/L1, score and vetoes at L2, prompt composition between Gate 1 and L3, join mode and FLF2V at L3. S-1…S-6 each marked with its `D-0nn` and amended where the decision differs from the reasoning. Open questions O-1…**O-18**. |
+| `contentions.md` | Complete. Invariants I-1…I-14 (**I-9 and I-14 amended** for D-034), contentions C-1…C-11 (**C-1, C-4, C-5, C-6, C-7, C-9, C-10 resolved**; C-8 narrowed; **C-2, C-3, C-11 still open**), traps T-1…T-8 (**T-1 closed, T-2 largely closed, T-4 and T-5 fixed**; **T-3, T-6, T-7, T-8 live**), §4 the full cost and latency model. |
+| `multi-reel-pipeline.md` | Complete. Its $2.52 figures carry a note that they are **ceilings** priced on the dearest admitted image model. |
+| `steering/DECISIONS.md` | D-027…D-040 appended. **Append-only — never edit a line above.** |
+| `steering/BUDGET.md` | "Image models — verified rates (2026-09-11)"; the Q9 re-check; reel economics no longer hardcodes $0.15. |
+| `docs/research/building-blocks.md` | Superseded note under its keyframe table; the 2026-09-03 record kept intact. |
+| `video-harness/03-HOW-IT-WORKS.md`, `04-FAST.md` | **T-5 and T-4 corrected** after three deferrals. |
 
 No source file was created or edited in either session.
 
@@ -92,48 +98,47 @@ No source file was created or edited in either session.
 
 ## 4. What is binding, in one page
 
-**Shape.** A reel is 4–6 shots, ~40 s, 768P, 9:16 (D-014). Five 8-second clips at $0.04/s =
-$1.60 of video, which never changes with or without keyframes — a shot costs the same either way
-(I-3).
+**Shape.** 4–6 shots, ~40 s, 768P, 9:16 (D-014). Five 8-second clips at $0.04/s = $1.60 of video,
+which never changes with or without keyframes — a shot costs the same either way (I-3).
 
-**Keyframes.** Keyed to **subjects**, not shots. Pool built at plan time (L1), before shots are
-allocated, because otherwise reuse is impossible by construction. **One tier, not two**: every
-generated image is frame 1 of a real shot, and the canonical doubles as the reference derived
-frames compose from. Props declared in L1's manifest. Solid backgrounds are ffmpeg, $0. Scope is
-**per reel, not per world** (owner's ruling: per-world goes stale). Heroes may be empty.
+**Keyframes.** Keyed to **subjects**, pooled at plan time before shots are allocated (otherwise
+reuse is impossible by construction). **One tier**: every generated image is frame 1 of a real
+shot, and the canonical doubles as the reference derived frames compose from. **Max depth 1.**
+Props declared in the manifest. Solid backgrounds are ffmpeg, $0. Scope **per reel**; heroes may be
+empty.
 
-**Which subjects earn one.** Rank, not threshold. Eligibility floor ≥2 shots → rank by shot count
-→ rank 1 is the canonical → remaining planned calls buy derived frames for the next-ranked →
-everything else is `text-to-video` with an explicit `aspect_ratio: 9:16`. Ties break by earliest
-first appearance, then manifest order. **The reel's topic competes like any other subject.**
+**Which subjects earn one.** Rank, not threshold — floor ≥2 shots, rank by shot count, rank 1 is
+canonical, remaining planned calls buy derived frames, everything else is `text-to-video` with an
+explicit `aspect_ratio: 9:16`. Ties: earliest first appearance, then manifest order. **The topic
+competes.** Ranking is **computed by code, never by the model.**
 
-**Selection.** Best-of-2 on the canonical only. Single call on derived, regenerated only on gate
-failure. Nothing on t2v shots. The two candidates are **two renderings of one manifest entry**,
-identical wherever the manifest constrains them and differing only on a **declared `varyOn` axis**
-(D-032). The winner is picked by a **score, higher wins** — `veto × Σ wᵢ·normalise(paramᵢ)` —
-where two vetoes zero it outright (subject clipped, wrong subject count) and **reference quality
-outranks composition** (D-031, T-8). No open "which is better" model call exists anywhere; the
-score ranks survivors and never admits.
+**Selection.** Best-of-2 on the canonical only. The two candidates are **two renderings of one
+manifest entry** differing only on a declared `varyOn` axis. Winner by **score, higher wins** —
+two vetoes (subject clipped, wrong subject count) zero it outright, and **reference quality
+outranks composition**. No open "which is better" model call exists anywhere; the score ranks
+survivors and never admits.
 
-**Prompts.** The **clip** prompt is composed at **L3**, after the keyframe is gated, from the
-manifest entry × **Gate 1's recorded observations** — no second vision call, because a fresh pass
-can disagree with Gate 1 and leave two records of one frame. `camera` is MiniMax's closed enum;
-`expanded_prompt` is recorded in every video receipt; a retry prompt also consumes the failed
-take's verdict (D-033).
+**Prompts.** The **clip** prompt is composed at **L3**, after gating, from the manifest entry ×
+**Gate 1's recorded observations** — no second vision call. `camera` is MiniMax's closed enum.
+`expanded_prompt` recorded in every video receipt. A retry prompt also consumes the failed take's
+verdict.
 
-**Who authors what.** Two layers of one engine, enforced by `pnpm drift` (D-034). The **epistemic**
-layer authors the script with `claimRefs`, `mustNotShow`, and the beats; claim-derived `mustShow`
-is **computed from the script by code**. The **cinematic** layer authors shot count and order,
-camera, duration, framing, and which subject appears where — and may **add** criteria but never
-weaken one. Ranking and `varyOn` are **code, never model output**.
+**Joins.** Declared per reel: `cut` (default) or `chain`. Phase 1 chains are **sequential
+last-frame** — ffmpeg extracts, zero image calls — re-anchored after 3 hops. A declared **discrete
+state change** pins both ends with `end_image_url`, +1 call. **Parallel FLF2V is available and
+parked for Phase 2.**
 
-**Failure.** Three paid clip takes per shot, counted in **takes**, on three separate counters. At
-the cap: `accept_with_label` → hold the gated keyframe as a still → fail the reel. Never cut a
-shot, never drop a `mustShow`.
+**Who authors what.** Two layers, enforced by `pnpm drift`. **Epistemic**: script with `claimRefs`,
+`mustNotShow`, beats — and claim-derived `mustShow` is **computed from the script by code**.
+**Cinematic**: shot count and order, camera, duration, framing, subject placement — may **add**
+criteria, never weaken one. One structured model call produces the manifest.
 
-**Money.** 4 image calls planned, hard ceiling 6, two held in reserve — one for a canonical that
-fails best-of-2, one for a consistency repair. The per-reel $3.00 cap binds long before the
-per-shot take cap does (I-2).
+**Failure.** Three paid clip takes per shot, in **takes**, on three counters. At the cap:
+`accept_with_label` → hold the gated keyframe as a still → fail the reel. Never cut a shot, never
+drop a `mustShow`.
+
+**Money.** 4 image calls planned, ceiling 6, two in reserve. The per-reel $3.00 cap binds long
+before the per-shot take cap (I-2). A lineage reference is paid for by the reel that generated it.
 
 ---
 
@@ -141,227 +146,213 @@ per-shot take cap does (I-2).
 
 Each was worked through and closed. Repeating them wastes a session.
 
-- **Best-of-3 whole videos.** Selection is not correction — against a wrong brief it picks the
-  best of three wrongs. ViMax's ablation puts k=2 as sufficient.
-- **Splitting a reel into ~3 larger sections.** Inherits every seam and identity-drift problem of
-  per-shot splitting with none of the parallelism or cheap-kill benefit.
-- **Keyframes on every shot.** Breached D-014 — $3.10 against a $3.00 cap before any retry.
-- **`reference-to-video` for Phase 1.** Priced out at $0.08/s plus unquantified token-billed refs,
-  and off D-007's path. Parked, not dead — C-3.
-- **Cap of 2 takes**, and cap of 4 (breaches the per-reel cap).
-- **"Cut the shot" as a failure fallback.** Narration is a separate T2A track (D-008), so removing
-  picture desynchronises every downstream beat.
-- **A cascade-invalidation worry that was wrong.** A failed canonical does not invalidate derived
-  children: the gate runs *between* waves, so if the canonical fails the children were never
-  generated. Invariant **I-10**.
-- **Assuming throughput was the constraint.** Money misses the requirement by ~1000× while
-  throughput clears it comfortably. Effort on parallelism or batch sizing is effort on the wrong
-  constraint.
-- **Using `04-FAST` §2's 3-shot / 15 s reel.** An illustration with no authority. D-014 binds 4–6
-  shots and ~40 s. Trap **T-4**.
-- **Config B (2 canonicals).** Worst case needs 7 image calls against a cap of 6, and the reel
-  dies with no repair path. Its only advantage — a second pinned subject at no time cost — is
-  unpriced until Phase 2 exists. D-027.
-- **Raising the image-call cap from 6 to 8.** The way to make Config B safe; unnecessary once A is
-  chosen, and raising a cap to fit a config is the wrong direction of fit.
-- **"≥2 shots" as the keyframe selection rule.** A *filter*, not a cap — three subjects each in
-  two shots all pass, which is 6 calls before a single derived frame. Survives only as the
-  eligibility floor inside the ranking. D-029.
-- **A guaranteed keyframe for the reel's topic.** 25% of the image budget to pin something that,
-  appearing once, has nothing to be consistent with. D-029.
-- **Two live tiers** with references never sent to the video model. 6 calls, $2.50; contradicts
-  D-027 and buys images the viewer never sees. D-029.
-- **Single-keyframe-everywhere with retry-on-failure.** Genuinely cheaper in expectation and the
-  strongest rival to best-of-2; rejected because it surrenders the pipeline's only selection point
-  exactly where T-8 says a choice is needed. D-030.
-- **Hardcoding one image model.** What every prior document assumed. Locks a 4× rate spread and an
-  unmeasured quality ordering at the moment of least information. D-028.
-- **Asking a model "which of these two is better".** Artifact-Bench: judges score under 10% on
-  fine-grained artifact detection, 47.5% best model against 87.7% human. Open aesthetic comparison
-  is that task. Closed yes/no questions are not. D-031.
-- **Embedding comparison to select the canonical.** Circular — the canonical is by construction the
-  first image of that subject, with nothing to compare against and a manifest holding words rather
-  than pixels. Retained downstream for drift of derived frames. D-031.
-- **A pure weighted sum with no vetoes**, and **a minimised cost function** (the sign hazard: an
-  `argmin` silently keeps the worse candidate with nothing failing — T-3's bug in a new unit).
-  D-031.
-- **Seed-only prompt variation**, and **variation left to the model.** The first cannot rescue a
+**On structure**
+- **Best-of-3 whole videos** — selection is not correction; ViMax puts k=2 as sufficient.
+- **Splitting a reel into ~3 larger sections** — every seam and drift problem of per-shot
+  splitting, none of the parallelism.
+- **Keyframes on every shot** — $3.10 against D-014's $3.00 before any retry.
+- **Config B, two canonicals** — worst case 7 calls against a ceiling of 6, no repair path (T-1).
+- **Raising the image-call cap 6 → 8** — raising a cap to fit a config is the wrong direction.
+- **"≥2 shots" as the selection rule** — a *filter*, not a cap; three qualifying subjects is 6
+  calls before a single derived frame. Survives as the eligibility floor inside the ranking.
+- **A guaranteed keyframe for the topic** — 25% of the image budget on something that, appearing
+  once, has nothing to be consistent with.
+- **Two live tiers** with references never sent to the video model — 6 calls, $2.50, contradicts
+  D-027, buys images no viewer sees.
+- **Max depth 2, and an uncapped tree** — depth is the only thing that costs latency, the budget
+  has no room for a third level, and depth compounds T-8.
+
+**On selection**
+- **Asking a model "which of these two is better"** — Artifact-Bench: under 10% on fine-grained
+  artifact detection, 47.5% best model against 87.7% human. Closed yes/no questions are fine; open
+  aesthetic comparison is the failing task.
+- **Embedding comparison to select the canonical** — circular; it is by construction the first
+  image of that subject, and the manifest holds words, not pixels. Retained downstream for drift.
+- **A pure weighted sum with no vetoes**, and **a minimised cost function** — an `argmin` silently
+  keeps the worse candidate with nothing failing: T-3's bug in a new unit.
+- **Seed-only prompt variation**, and **variation left to the model** — the first cannot rescue a
   prompt-induced failure, which is the one thing best-of-2 is for; the second may not vary at all,
-  or may vary where the score is blind. D-032.
-- **Varying on more than one axis.** With two candidates and a multi-axis difference the score
-  cannot attribute the win, so nothing is learned for tuning D-031's provisional weights. D-032.
-- **Authoring the clip prompt at L1 from the storyboard alone.** Gate 1 admits but does not
-  guarantee fidelity (D-025's `accept_with_label`), so an L1-authored prompt can describe a frame
-  that does not exist — and the mismatch surfaces at the $0.32 clip instead of the $0.15 image.
-  D-033.
-- **A fresh vision call on the gated keyframe.** Costs a call and manufactures a second,
-  possibly-conflicting description of one frame. D-033.
-- **Free-text camera direction.** The vocabulary is published and closed; off-vocabulary terms are
-  the documented soft-failure example, and a soft failure burns a take. D-033.
-- **Deciding the author boundary as a KnowScroll/Cutroom product split.** C-11 is parked and
-  `06-SDK-CLI-KNOWSCROLL.md` is `status: proposed`; framed as a layer boundary it is enforceable
-  today and the seam is in the right place if Cutroom is ever extracted. D-034.
-- **Letting the cinematic layer author acceptance criteria.** The layer that writes a shot would
-  write its own grading; weak criteria then pass forever and nothing detects it, because the gate
-  is doing exactly what it was told. Gate 4's blind witness protects the observation, not the
-  standard. D-034.
+  or may vary where the score is blind.
+- **Varying on more than one axis** — the score cannot attribute the win, so nothing is learned for
+  tuning D-031's provisional weights.
+- **Single-keyframe-everywhere with retry-on-failure** — cheaper in expectation and the strongest
+  rival; rejected because it surrenders the only selection point exactly where T-8 needs one.
+
+**On prompts and layers**
+- **Authoring the clip prompt at L1 from the storyboard alone** — Gate 1 admits without
+  guaranteeing fidelity (D-025's `accept_with_label`), so the prompt can describe a frame that does
+  not exist, and the mismatch surfaces at the $0.32 clip instead of the $0.15 image.
+- **A fresh vision call on the gated keyframe** — manufactures a second, possibly conflicting
+  description of one frame.
+- **Free-text camera direction** — the vocabulary is published and closed; off-vocabulary terms are
+  the documented soft-failure example, and a soft failure burns a take.
+- **Letting the cinematic layer author acceptance criteria** — it would grade its own homework;
+  Gate 4's blind witness protects the observation, not the standard.
+- **Deciding the author boundary as a KnowScroll/Cutroom product split** — C-11 is parked and
+  `06-SDK-CLI-KNOWSCROLL.md` is `status: proposed`.
+- **Two staged planning calls, and one call per shot** — the latter cannot produce D-029's
+  cross-shot ranking at all.
+
+**On joins and money**
+- **`reference-to-video` for Phase 1** — $0.08/s puts a 40 s reel at $3.20 before any keyframe,
+  plus unquantified token-billed refs, and it is off D-007's path. Parked (C-3).
+- **Cuts as a global rule** — cannot express a reel that must flow. **Chains as the default** —
+  surrenders D-023's failure isolation on every reel to buy flow most reels do not need.
+- **Parallel FLF2V chains in Phase 1** — 6 junction keyframes is the ceiling with zero reserve,
+  7 with best-of-2. T-1 in a new costume.
+- **Re-anchoring at 4 hops** — that is the documented decay edge, not a margin inside it.
+- **Amortising a shared reference across a lineage** — pre-flight would have to price a reel
+  against reels that do not exist yet. **Forbidding cross-reel reuse** — pays repeatedly for
+  identical images down a branch where continuity is the point.
+- **Cap of 2 takes**, and **cap of 4** (breaches the per-reel cap). **"Cut the shot" as a fallback**
+  — D-008's separate audio track desynchronises.
+- **Assuming throughput was the constraint** — money misses by ~1000× while throughput clears
+  comfortably.
+- **Using `04-FAST` §2's 3-shot / 15 s reel** — an illustration; D-014 binds 4–6 shots, ~40 s. Now
+  caveated in place (T-4).
+
+**One error made twice, worth naming so it is not made a third time.** Pricing latency as though it
+mattered in Phase 1. **D-015 generates offline, so wall-clock is worth $0 there.** It first broke
+best-of-2's stated justification (D-030) and then broke the cuts-versus-chains recommendation
+(D-036), where it turned out a chained reel is *cheaper*, not dearer.
 
 ---
 
 ## 6. Next step
 
-In order. Item 1 is the only one the owner must do personally.
+**Everything free is done.** What remains is genuinely expensive — in money, in design effort, or
+in the owner's own time.
 
 ### 6.1 Q9 — the owner reads the fal dashboard
 
-Open since 2026-09-03. **D-014 blocks the seed library until it is answered.** Every video cost
-figure is budgeted on `$0.04/s`, which is **unread**. fal exposes no billing endpoint
-(`/billing/user_spending` and `/billing/balance` both 404), so nothing automated can get it. If
-the real rate differs, the pass-rate table, the $10/day arithmetic and the Config A recommendation
-all move. **Note:** the *image* rates are no longer unknown — all four were read off fal on
-2026-09-11 and are in `BUDGET.md`. Q9 is now about video alone.
+Open since 2026-09-03, and **re-checked on 2026-09-11: the endpoint page still renders no price**,
+only a signed-out placeholder. fal exposes no billing endpoint (`/billing/user_spending` and
+`/billing/balance` both 404). **The dashboard is the only source.** D-014 blocks the seed library
+until it is answered, and every *video* figure is budgeted on an unread `$0.04/s`. **Image rates are
+no longer unknown** — all four were read on 2026-09-11 and are in `BUDGET.md`.
 
-### 6.2 O-18 — who runs the planning layer, and in how many calls
+### 6.2 L5 ASSEMBLE — still marked `UNDECIDED` in the flow diagram
 
-**Opened by D-034**, which deliberately constrained *what* each layer may author and not *how*.
-One structured call producing the whole manifest is simplest and cheapest — plan calls are ~$0 —
-but concentrates every cinematic judgement in one output. Several calls allow staged review and
-multiply the places a schema can drift. Whichever way it goes, D-029's ranking, D-032's `varyOn`
-and D-034's claim-derived `mustShow` stay **code, not model output**.
+**Nothing has been decided about how a reel becomes a file.** Segment render, stream-copy concat,
+manifest — and **O-8** (HLS/fMP4 or progressive MP4) sits inside it. This is the largest
+*specified-as-missing* hole: the diagram says UNDECIDED in its own words. Free to design.
 
-Free, no spend, no owner research.
+### 6.3 The gates cluster — O-5 and O-6
 
-### 6.3 O-15 — does `h3-turbo` expose FLF2V?
+**Now load-bearing and still unspecified.** D-033 has the clip prompt consuming "Gate 1's recorded
+observations" and **nothing says what those are**. D-031's score depends on Gate 1 admitting before
+it ranks. O-5 asks which gates run per lane/tier and what "witness-lite" actually is; O-6 asks which
+model runs the witness and whether it sees frames or full video. Gates 1–8 are named in the flow and
+mostly undefined. Free.
 
-Read the API schema. Free. Settles **C-6** (within-shot state change: prompt-driven or FLF2V).
+### 6.4 The horizontal branch case
 
-### 6.4 O-4 / C-8 — the image-model default, by bake-off
+Never designed. Branches derive from the reel being watched, cannot be batched blind, and are the
+only place the owner's 5–10 s target still applies. `multi-reel-pipeline.md` §4.3 puts speculative
+branches at $6.60 per swipe — about 1.5 swipes per day against the $10 cap. Largest genuinely open
+*design* area, as opposed to unspecified area.
 
-D-028 made the model a registry, so this is now "which default first", not "which model forever".
-Answered by generating the same canonical plus two derived on each candidate and comparing
-identity retention — **about $1.06** across the three plausible entries. Authorized as a provider
-spike by `PROMPT_SESSION_00` §0.2; **not** blocked by Q9, which blocks the seed library rather
-than spikes.
+### 6.5 The checks that cost money
 
-Price no longer separates the candidates: flux beats nano-banana-2 by $0.11 a reel, one third of a
-single clip take. The live question is identity retention, which is **M-1**.
+- **M-1 — gate pass rate.** Never measured. Decides whether twelve seeds fit $40 (at 80% barely; at
+  70% not) **and** decides O-4's default. The most load-bearing unmeasured number in the design.
+- **O-4 / C-8 — the image-model default**, by bake-off. ~$1.06 across the three plausible entries.
+  Authorized as a provider spike by `PROMPT_SESSION_00` §0.2; **not** blocked by Q9, which blocks
+  the seed library rather than spikes. Price no longer separates the candidates — flux beats
+  nano-banana-2 by $0.11 a reel, a third of one clip take — so this is an identity-retention
+  question, which is M-1.
+- **M-2 — fal concurrency and rate limits.**
 
-### 6.5 M-1 — the gate pass rate
+### 6.6 The parked question
 
-Never measured, not once. It decides whether twelve seeds fit $40 (at 80% they barely do; at 70%
-they do not) *and* it decides O-4. The most load-bearing unmeasured number in the design.
-
-### 6.6 The horizontal case
-
-Never designed. Branches are derived from the reel being watched, cannot be batched blind, and are
-the only place the owner's 5–10 s target still applies. `multi-reel-pipeline.md` §4.3 puts
-speculative branches at $6.60 per swipe — about 1.5 swipes per day against the $10 cap. Biggest
-genuinely open design area.
-
-### 6.7 The parked question
-
-**C-11 / O-9 — which harness, if any, is adopted rather than built.** Deliberately parked. The
-forkable layer (session loop, event log, tool registry, context assembly) lands in Phase 2; the
-layer Phase 0 and Phase 1 need — the Cut, the scheduler, incremental render, gates, continuity —
-exists in **no** surveyed harness. **pi** is the best candidate (MIT, TypeScript,
-`packages/agent` explicitly knows nothing about files or sessions) and may be usable as a **pinned
-dependency rather than a fork**, since its `AgentLoopConfig` hooks map closely onto what Cutroom
-needs. pi is mid-rewrite, so forking now is the worst timing. One unresolved research question:
-**what `hermes` is** — installed per `PROMPT_SESSION_00.md:52`, never researched, and the owner
-named it as a candidate.
+**C-11 / O-9 — which harness, if any, is adopted rather than built.** Still parked, and **D-034 was
+deliberately written so it does not depend on the answer.** The forkable layer (session loop, event
+log, tool registry, context assembly) lands in Phase 2; the layer Phase 0 and Phase 1 need — the
+Cut, the scheduler, incremental render, gates, continuity — exists in **no** surveyed harness. **pi**
+is the best candidate (MIT, TypeScript, `packages/agent` knows nothing about files or sessions) and
+may work as a **pinned dependency rather than a fork**. pi is mid-rewrite, so forking now is the
+worst timing. One unresolved research question: **what `hermes` is** — installed per
+`PROMPT_SESSION_00.md:52`, never researched, and the owner named it as a candidate.
 
 ---
 
 ## 7. Things you must fix before ending a session here
 
-**Nothing outstanding.** The previous handoff's two items are both done: the false journal entry
-was rewritten on 2026-09-10, and everything was committed (`9b48aac`, `d410d92`).
-
-Two corrections the previous handoff listed as outstanding are **still outstanding**, and they are
-in the source documents rather than in this directory:
-
-- `video-harness/03-HOW-IT-WORKS.md:427` still reads `~1.15×`. At recorded rates a keyframe is 75%
-  of a clip, not 15%, and the real figure is ~1.43×. The policy's justification is not cost at all
-  — D-030 settled that it is selection. Trap **T-5**.
-- `video-harness/04-FAST.md:36` still uses a 3-shot / 15 s reel with no caveat. D-014 binds 4–6
-  shots and ~40 s. Trap **T-4**.
-
-Both are one-line edits. They were deferred twice; they are not hard, just unglamorous.
+**Nothing outstanding.** Both previously-listed corrections (T-4, T-5) were made on 2026-09-11 after
+three deferrals, and everything is committed through `4a75990`.
 
 ---
 
 ## 8. Environment notes
 
 - **`pnpm` is not on PATH on this machine.** Node 22.14.0 and corepack are installed; pnpm is not.
-  Every ritual command in `CLAUDE.md` (`pnpm state`, `pnpm journey`, `pnpm truth`) fails as
-  written. Workaround used in both sessions: run the scripts directly — `node scripts/state.mjs`,
-  `node scripts/truth.mjs`, `node scripts/journey.mjs`. Permanent fix would be
-  `corepack enable pnpm`; the owner has not been asked.
-- The runtime is **not reachable** at `http://127.0.0.1:8787`. `pnpm truth` reports nothing is
-  proven while it is down. Nothing in either session needed it.
+  Every ritual command in `CLAUDE.md` (`pnpm state`, `pnpm journey`, `pnpm truth`) fails as written.
+  Run the scripts directly: `node scripts/state.mjs`, `node scripts/truth.mjs`,
+  `node scripts/journey.mjs`. Permanent fix would be `corepack enable pnpm`; the owner has not been
+  asked.
+- The runtime is **not reachable** at `http://127.0.0.1:8787`. Nothing in either session needed it.
 - A `SessionStart` hook enables a terse output style. Unrelated to the work.
-- Windows, Git Bash available. A quoted heredoc (`<<'EOF'`) failed on a long markdown document in
-  the first session; heredocs worked for appending `DECISIONS.md` entries in the second. **Prefer
-  `Write` or `Edit` for anything large, and prefer `Edit` over `sed -i` line-number edits** — line
-  numbers shift under you when earlier edits in the same pass add lines, and a mistargeted
-  `sed -i 'Ns|.*|…|'` silently overwrites the wrong line.
+- **Editing large markdown on Windows/Git Bash — three lessons, each learned the hard way:**
+  1. **A quoted heredoc (`<<'EOF'`) fails on long markdown.** It failed twice across the two
+     sessions with `unexpected EOF while looking for matching`. **Write the block to a scratch file
+     with `Write`, then `cat scratch >> target`.** That works reliably.
+  2. **Prefer `Edit` over `sed -i 'Ns|.*|…|'`.** Line numbers shift under you when earlier edits in
+     the same pass add lines, and a mistargeted `sed` **silently overwrites the wrong line** — it
+     happened once and cost a recovery.
+  3. For multi-point replacements in one file, a short `python - <<'PYEOF'` heredoc doing string
+     replacement is safer than chained `sed`, because it matches on content rather than position.
+- `steering/STATE.md` always reports the *previous* commit and "N uncommitted files", because it is
+  generated before the commit that contains it. Every session's STATE has this off-by-one. Harmless.
 
 ---
 
 ## 9. Open questions, consolidated
 
-Everything still unanswered, gathered from all three documents.
-
-### Blocking nothing, but load-bearing
+### Load-bearing but not blocking
 
 | # | Where | Question |
 |---|---|---|
-| **O-18** | flow | **Who runs the planning layer, one structured call or several?** Opened by D-034. |
-| **O-16 · values** | flow | D-031 fixed the **shape** of the selection score. The parameter list and weights are unmeasured and provisional; tuning them needs M-1's data. |
-| **C-7 · default axis** | contentions | D-032 requires a declared `varyOn` axis. **Which axis is the right default is unmeasured** — framing is an expectation, not a finding. |
-| **C-4** | contentions | Max depth 2 in the keyframe tree — proposed, never confirmed. |
-| **T-8** | contentions | The canonical serves two masters — a good opening frame and a good reference. Structural since D-029, never measured. |
-| **T-2** | contentions | The consistency gate will flag *intended* state changes as defects. The manifest must declare intended differences. Needs a schema field, not a decision. |
+| **O-5, O-6** | flow | **The gates cluster.** D-033 consumes "Gate 1's observations" and nothing defines them; D-031's score depends on Gate 1 admitting first. Which gates per tier, what "witness-lite" is, which model runs the witness, frames or full video. |
+| **O-8** | flow | HLS/fMP4 or progressive MP4 — part of L5. |
+| **O-16 · values** | flow | D-031 fixed the score's **shape**; the parameter list and weights are unmeasured and provisional. Needs M-1's data. |
+| **C-7 · default axis** | contentions | D-032 requires a declared `varyOn`; **which axis is the right default is unmeasured** — framing is an expectation, not a finding. |
+| **T-8** | contentions | The canonical serves two masters — a good opening frame *and* a good reference. Structural since D-029, **never measured**. D-031 decided which wins when they conflict; it did not establish that one image can be both. |
+| **T-6** | contentions | Every latency figure descends from **one 7 s sample**. Image-generation latency has never been measured at all. |
+| **C-2** | contentions | One keyframe policy across both phases, or two and switch. Needs latency histograms that do not exist. |
+| **Phase 2** | — | D-027, D-036 and D-038 all scoped themselves to Phase 1 deliberately. Phase 2's keyframe config, join policy and tree depth are open and should be decided against real timing data. |
 
 ### Empirical
 
 | # | Question |
 |---|---|
-| **Q9** | The real fal **video** rate. Owner-only. Gates the seed library. Image rates are now READ. |
-| **M-1** | Gate pass rate. Decides whether twelve seeds fit $40, and decides O-4. Never measured. |
-| **O-4 / C-8** | Which image model is the default. Narrowed by D-028 to a bake-off, ~$1.06. |
+| **Q9** | The real fal **video** rate. Owner-only, dashboard-only. Gates the seed library. |
+| **M-1** | Gate pass rate. Never measured. Decides both the $40 fit and O-4. |
+| **O-4 / C-8** | Which image model is the default. A ~$1.06 bake-off. |
 | **M-2** | fal concurrency and rate limits. |
-| **O-15** | Does `h3-turbo` expose FLF2V? Free schema read. Settles C-6. |
 
 ### Design, open
 
 | # | Question |
 |---|---|
-| **O-1** | Cuts by default, chains by exception — asserted, never confirmed. |
-| **O-5** | Which gates run per lane/tier; what "witness-lite" is. |
-| **O-6** | Which model runs the witness; frames or full video. |
-| **O-8** | HLS/fMP4 or progressive MP4. |
-| **C-6** | Within-shot state change: prompt-driven or FLF2V? Waits on O-15. |
-| **C-9** | "Reel type" — the owner used the phrase; it is undefined in the repo. |
-| **C-10 / O-14** | Who pays for a reference shared across reels. |
+| **C-3** | `reference-to-video` is parked, not dead — reopens if the per-reel cap rises or h3-max pricing moves. |
+| **C-11 / O-9** | Which harness, if any, is adopted rather than built. Parked; **D-034 does not depend on it.** |
 | **M-3** | Does the $10/day cap survive Phase 2? |
 | **M-4** | Is a failed reel salvageable — do passing shots survive a repair? |
 | **M-5** | Are unwatched speculative branches kept as supply? If yes, speculation is far cheaper. |
-| **Phase 2** | D-027 scoped Config A to Phase 1 deliberately. Phase 2's keyframe config is open and should be decided against latency histograms that do not yet exist. |
+| **T-2 · remainder** | Intended difference that is *not* a within-shot state change — a subject legitimately restyled between two distant shots — still has no declaration mechanism. |
+| **horizontal** | The whole branch case. §6.4. |
 
 ---
 
 ## 10. The three numbers to remember
 
-If everything else is forgotten, these three shaped every decision:
-
 1. **7 s wall, 2.5 s inference** — the one real latency measurement (5 s clip, h3-turbo,
-   2026-09-03). Only 2.5 s was the model; ~4.5 s was round-trip. So a sub-5-second reel is below
-   one round trip and cannot be reached by generating faster. Image-generation latency has still
-   never been measured (T-6).
-2. **+$0.60 and +22 s** — what consistency costs against generating with no keyframes at all.
-   That is the entire trade the keyframe design buys. On the cheapest admitted image model it is
-   +$0.14.
-3. **~4 reels per day** — $10/day ÷ $2.52 per reel, across all five users, against a demand of
-   roughly $1,134/hour if five people watched continuously. **The feed cannot be
+   2026-09-03). Only 2.5 s was the model; ~4.5 s was round-trip. A sub-5-second reel is below one
+   round trip and **cannot be reached by generating faster**. Image latency has still never been
+   measured.
+2. **+$0.60 and +22 s** — what consistency costs against no keyframes at all, on the dearest
+   admitted image model. **+$0.14 on the cheapest.** That is the whole trade the keyframe design
+   buys.
+3. **~4 reels per day** — $10/day ÷ $2.52, across all five users, against roughly **$1,134/hour** of
+   demand if five people watched continuously. Three orders of magnitude. **The feed cannot be
    generation-driven.** It has to be a library with generation at the frontier.

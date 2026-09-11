@@ -11,7 +11,7 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 0f7a53a  (7 uncommitted files)
+- **Commit:** 4a75990  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 40 (D-038, D-039, D-040, …)
 - **Last session:** 2026-09-11 — session 02, the pipeline design made binding
