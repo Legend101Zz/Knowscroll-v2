@@ -800,3 +800,274 @@ h3-max endpoint while D-007 stands. A startup capability assertion that the conf
 model advertises reference-image input, refusing to start if it does not — a silent downgrade to
 a model without references would produce plausible-looking reels with drifting identity, which no
 downstream gate reliably catches.
+
+---
+
+## D-027 | 2026-09-11 | Phase 1 keyframes use Config A — one canonical, two derived, two bare shots
+
+**Chose.** For Phase 1 seed generation, a reel's keyframe plan is **Config A**: one **canonical**
+subject generated best-of-2 (2 image calls), **two derived** keyframes composed from it (2 calls)
+— **four image calls planned, $0.60** — with the reel's remaining two shots generated
+`text-to-video` with no keyframe. Two of the six permitted image calls are left unspent at plan
+time and held as reserve: one for a canonical that fails best-of-2, one for a set-consistency
+repair.
+
+**Scoped to Phase 1.** Phase 2 on-demand branches are explicitly left open and this entry does
+not bind them.
+
+**Why.** Phase 1 seeds are generated offline (D-015), so latency has no value there — and latency
+is Config B's entire case. A and B both complete in ~41 s, because extra keyframes sit inside an
+existing wave rather than after it; B's extra $0.30 therefore buys a second independently pinned
+subject at zero time cost. That trade only pays when someone is waiting, which is Phase 2.
+
+Against it, B spends all six permitted image calls before anything has failed. A canonical that
+fails its gate needs a seventh, pre-flight refuses it, and the reel dies with no repair path
+(T-1). A plans four and holds two, which also closes **C-5** — whether a repair call comes out
+of the six — without moving the cap.
+
+Deciding per phase rather than globally: nothing forces one answer now, and Phase 2's answer
+depends on latency histograms that do not exist. Every latency figure in this design descends
+from a single 7 s / 2.5 s sample taken 2026-09-03 (T-6), and image-generation latency has never
+been measured at all.
+
+**Rejected.** **Config B** (2 canonicals, 6 calls, $0.90) — worst case needs 7 calls against a cap
+of 6, leaving a failed reel with nothing to salvage; its only advantage is unpriced until Phase 2
+exists. **Config C** (1 canonical + 1 state keyframe, 5 calls, $0.75) — costs $0.15 more than A to
+retain a single reserve slot instead of two, and the within-shot state-change case it serves is
+C-6, still open. **Config 0** (no keyframes, $1.60, 19 s) — cheapest and by far the fastest, and
+buys no identity consistency, no cheap kill at the keyframe stage, and no blast-radius protection;
+consistency is priced at +$0.60 and +22 s and is worth it. **Raising the image-call cap from 6 to
+8** — the way to make B safe; not needed once A is chosen, and raising a cap to fit a config is
+the wrong direction of fit. **One keyframe config for all phases** — see above.
+
+**Confirmed-by.** No Phase 1 reel's receipts carry more than 6 image calls, and no Phase 1 reel
+*plans* more than 4 — a plan of 5 or 6 means subject-keying or the config has drifted. A journey
+in which the canonical fails best-of-2: the reel still completes having spent a 5th call, and a
+6th remains available to a consistency repair within the same reel. `pnpm cost` exits non-zero on
+any reel whose receipts total over $3.00, which fires if the reserve is spent as plan.
+
+**Depends on.** Config A is stated in the vocabulary of S-2 (best-of-2 keyframes, retry clips) and
+S-5 (keyframes keyed to subjects; canonical and derived tiers), **neither of which is yet a
+decision.** This entry presumes both. If either is later ratified in a different shape, this one
+must be revisited rather than silently reinterpreted.
+
+---
+
+## D-028 | 2026-09-11 | The image model is a registry with a configured default, not one hardcoded model
+
+**Chose.** `ImagePort` resolves its model from a **closed registry of admitted entries** with one
+configured default, overridable per call. No model slug is hardcoded at a call site. Each entry
+declares, as data: the fal slug, its **rate and how the rate is computed** (flat per image, or
+per-megapixel of input *and* output), maximum reference images, supported aspect ratios, and
+resolution tiers with their multipliers.
+
+**Admission has two hard gates**, both asserted before an entry may be configured, not assumed:
+
+1. **Accepts reference images** (D-026) — without it the derive-from-canonical step of D-027 has
+   no mechanism.
+2. **Emits true 9:16.** `image-to-video` has no `aspect_ratio` field, and a non-vertical
+   `image_url` yields a **16:9 video with no error** (D-019's schema notes). This requirement
+   fails silently, so it is checked on the produced frame, not trusted from the entry.
+
+Four entries are admitted at the verified rates in `BUDGET.md` (READ 2026-09-11):
+`nano-banana-pro/edit` $0.15, `nano-banana-2/edit` $0.08, `seedream/v5/lite/edit` $0.035 (9:16
+undocumented — must pass the frame assertion before use), `flux-2-pro/edit` ~$0.03–0.06.
+
+**Scoped to the image layer.** **D-007 stands unchanged**: `fal-ai/minimax-h3-turbo/*` remains
+the only video path, hard-locked. This entry does not make video pluggable and does not supersede
+D-007.
+
+**Why.** Three reasons, in weight order.
+
+**The axis that separates these models has never been measured.** The verified spread is $0.14 to
+$0.60 per reel at D-027's four calls — about 1.4 clip takes. flux beats nano-banana-2 by $0.11 a
+reel, one third of a single clip take ($0.32). Price therefore does not separate three of the four
+candidates; identity retention does, and that is M-1, the gate pass rate, which has never been
+measured on any of them. **Hardcoding a model now would be committing on the one axis with no
+evidence**, and a keyframe that fails costs a $0.32 clip downstream, not $0.08.
+
+**Pre-flight has to price whatever is configured.** D-014's cap is enforced before spend (I-1).
+If the rate is a constant in code, swapping the model silently makes every estimate wrong in the
+direction that overspends. Carrying the rate in the entry is what keeps the cap honest.
+
+**It turns the bake-off into a config switch.** Deciding O-4 / C-8 properly means running the
+same reel under several models and comparing. With a registry that is changing one value; without
+it, a throwaway script whose results describe code that was never shipped.
+
+**This does not pick the default.** O-4 / C-8 stays open and is now narrowed to "which entry is
+the default first", answerable by a bake-off costing about $1.06 across the three plausible
+candidates — authorized as a provider spike by `PROMPT_SESSION_00` §0.2, and not blocked by Q9,
+which blocks the seed library rather than spikes.
+
+**Rejected.** **Hardcoding one model** — the shape every prior document assumed:
+`PROMPT_SESSION_00` names nano-banana-pro in three places and `05-PROVIDERS-AND-ENGINES` defaults
+`"image": {"default": "fal:nano-banana-pro"}`. It locks a 4× rate spread and an unmeasured quality
+ordering at the moment of least information, and nano-banana-pro is the dearest of the four.
+**An open plugin API taking arbitrary user-supplied models** — overbuild for a five-person app,
+and it admits models that fail the silently-failing 9:16 requirement. The registry is closed on
+purpose. **Per-model price constants in code** — breaks pre-flight the first time the default
+moves. **Making the video model pluggable too** — D-007 is binding, the alternatives were priced
+out in D-026, and one provider path is what keeps receipts comparable.
+
+**Confirmed-by.** A contract test that no image call names a slug absent from the registry. Every
+image `generation_receipt` carries the model slug **and the rate applied**, and `pnpm cost`
+recomputes totals from receipts rather than any constant — it exits non-zero if a recomputed reel
+breaches $3.00. A test that changing the configured default changes pre-flight's estimate: an
+unchanged estimate means a rate is hardcoded somewhere. A startup assertion that the configured
+entry advertises reference-image input, refusing to boot otherwise (this is D-026's `Confirmed-by`
+made concrete). A dimension assertion on every produced keyframe — a frame that is not 9:16 fails
+the keyframe gate instead of reaching `image-to-video`, where it would silently produce a
+landscape reel that no downstream gate catches.
+
+---
+
+## D-029 | 2026-09-11 | Keyframes key to subjects, one collapsed tier, selected by rank under a cap
+
+**Chose.** Three things, together, because each is unsafe without the others.
+
+**1 · A keyframe belongs to a subject, not a shot.** Shots showing the same thing share one. The
+pool is built at plan time (L1), **before** shots are allocated — otherwise shot 3 cannot know
+shot 1 already made a usable image of the same subject, and reuse is impossible by construction.
+Props are named in L1's manifest and deduped there, never created at shot time. Scope is **per
+reel, not per world** (owner's ruling 2026-09-10: reels sharing a visual vocabulary go stale, and
+freshness beats the ~3× amortization). Heroes may be an **empty** tier — a coding reel plausibly
+has no character, and the schema must allow zero rather than assume a cast.
+
+**2 · The two tiers collapse into one.** Every generated image is **frame 1 of a real shot**. A
+canonical serves both roles at once: the opening frame of its own shot, *and* the reference that
+derived keyframes are composed from. **No image is generated purely as a reference that the
+viewer never sees.** Solid backgrounds — black, a flat colour, a simple gradient — are an ffmpeg
+`color` source at $0, never a model call, and never occupy a slot.
+
+**3 · Subjects are selected by rank under a cap (this answers O-11).** Deterministic, at plan
+time:
+
+1. Enumerate every subject in L1's manifest — heroes, settings, props **and the reel's topic**,
+   all competing on equal terms.
+2. **Eligibility floor:** a subject must appear in **≥2 shots**. A subject appearing once is
+   never eligible.
+3. Rank eligible subjects by shot count, descending. Ties break by earliest first appearance,
+   then by manifest order — the rule must be reproducible or pre-flight cannot price it.
+4. **Rank 1 becomes the canonical**, generated best-of-2, and is frame 1 of its first shot.
+5. The remaining planned image calls (two, under D-027) buy **derived** keyframes for the
+   next-ranked subjects, one each.
+6. Every shot not covered is `text-to-video` **with an explicit `aspect_ratio: 9:16`**.
+7. Plan budget is 4 calls; hard ceiling 6; two held in reserve (D-027).
+
+**The topic competes like everything else.** It gets no guaranteed slot.
+
+**Why.**
+
+**The collapse resolves a live contradiction, it does not create one.** `VideoGenerationFlow.md`
+§3's worked example and `contentions.md` §4.2's Config A were two different reels both labelled
+S-5 — 6 calls at $2.50 against 4 calls at $2.20. D-027 ratified the 4-call one, and its
+`Confirmed-by` forbids planning more than 4, which §3's example breaches on its face. Collapsing
+makes the ratified number the true one. Independently: paying for an image the viewer never sees
+is waste when that same image can be an opening frame, and §3 already identified this as ViMax's
+own trick. It was filed as "an optimization to measure, not an assumption"; D-027 assumed it, so
+this entry makes it structural and records the cost of doing so as a trap.
+
+**A threshold cannot bound spend; only a rank plus a budget can.** "≥2 shots" is a *filter*. A
+five-shot reel can hold three subjects each appearing twice — all three pass, and three canonicals
+at best-of-2 is 6 image calls before a single derived frame: past the plan budget of 4 and sitting
+on the hard ceiling with no reserve. Ranking always lands on 4 regardless of manifest shape, which
+is what makes it enforceable at pre-flight (I-1). The owner's "≥2 shots" survives as the
+eligibility floor inside the ranking rather than as the rule itself.
+
+**A guaranteed topic slot would spend 25% of the image budget pinning something that cannot
+drift.** Consistency is a property of recurrence. A subject appearing in one shot has nothing to
+be consistent *with*, so a keyframe buys it only composition, which the prompt already supplies.
+
+**Rejected.** **Two live tiers**, references never sent to the video model (§3's worked example:
+6 calls, $0.90, reel $2.50) — contradicts D-027, and buys images no viewer ever sees. **"≥2
+shots" as the selection rule** — a filter, not a cap; cannot bound spend; leaves the §3 ceiling
+unenforceable. **A guaranteed keyframe for the reel's topic** — 25% of the image budget on a
+non-recurring subject. **Keyframes keyed to shots** — the original error, $3.10 against D-014's
+$3.00 before any retry. **Per-world reference scoping** — cheaper by ~3× and rejected on
+staleness (owner's ruling). **Letting the planner decide by taste** — not reproducible, so not
+priceable at pre-flight.
+
+**Confirmed-by.** A plan test that the rule is deterministic: the same manifest yields the same
+keyframe plan and the same call count every time — non-determinism means pre-flight cannot price
+the reel. No plan contains a keyframe for a subject appearing in fewer than two shots. No Phase 1
+plan exceeds four image calls (D-027). **A test that no generated image is an orphan** — every
+image is frame 1 of some shot; an image that reaches no shot means the tiers did not collapse.
+Every keyframeless shot's `text-to-video` call carries an explicit `aspect_ratio: 9:16`; omitting
+it yields a 16:9 clip silently (D-019, D-028). A shot on a solid background produces an ffmpeg
+receipt and no `generation_receipt`.
+
+**Risk accepted, recorded as T-8.** The canonical now serves two masters: it must be a good
+opening frame for its own shot *and* a good reference for the frames derived from it. A
+composition that is strong as a shot opening — tight, off-centre, subject partly occluded — can
+be a poor reference. §3 flagged this as something to measure; collapsing the tiers makes it
+structural, and nothing has measured it.
+
+---
+
+## D-030 | 2026-09-11 | Best-of-2 on the canonical only; single on derived; none on text-to-video shots
+
+**Chose.** The selection policy across the whole keyframe pool:
+
+| | Policy | Calls |
+|---|---|---|
+| **canonical** (rank 1, D-029) | **best-of-2** — two candidates generated, one selected | 2 |
+| **derived** | single call each; regenerated only on gate failure | 2 |
+| shots with no keyframe | `text-to-video`; no candidates, no selection | 0 |
+| clips | generated once; retried only on gate failure, under D-024's three-take cap | — |
+
+Four planned image calls, matching D-027 exactly. This ratifies **S-2 as amended** and answers
+**O-12**.
+
+**Why — not latency, and not blast radius alone.**
+
+The justification S-2 inherited from `03-HOW-IT-WORKS` §7.1 does not survive the rates.
+**Latency** buys nothing: D-015 generates Phase 1 offline, so wall-clock has no value in the seed
+library and the free-parallel-candidates argument is worth $0 here. **Cost** argues the other way
+outright: best-of-2 is always two calls, while single-with-retry is one call plus p(fail) calls,
+which is cheaper for every failure rate below 100%. **On cost alone, best-of-2 loses
+unconditionally.**
+
+What it actually buys is **selection**. Gate 1 is pass/fail, so retry yields the *first passing*
+image whatever its quality above the bar. Best-of-2 yields a *choice between two passing images* —
+the **only point in the pipeline where something is chosen rather than merely accepted**, and the
+last such point before money is committed to clips.
+
+That is worth paying for on the canonical and nowhere else, because of **T-8**. D-029 collapsed
+the tiers, so the canonical must now be both a good opening frame *and* a good reference, and **no
+gate tests reference quality**: Gate 1 covers technical, text and witness-lite, none of which asks
+whether derived frames will compose well from this image. Selection is the only lever that exists
+at that point.
+
+**Blast radius, restated correctly under D-029.** A bad canonical takes its own shot plus both
+derived frames and their shots — **three of five**. A bad derived frame takes one. That 3:1
+asymmetry is why the spend concentrates on the canonical instead of spreading evenly.
+
+**Limits, recorded rather than glossed.** *Selection is not correction.* D-023 rejected best-of-N
+whole reels because "against a wrong brief it picks the best of N wrongs", and the same holds
+here: best-of-2 addresses stochastic variance and never systematic error in the brief or the
+manifest. ViMax's ablation puts k=2 as sufficient with 3–4 adding nothing, so 2 is the ceiling as
+well as the choice.
+
+**Rejected.** **Single everywhere with retry-on-failure** (3 planned calls, 3 held in reserve) —
+cheaper in expectation and the strongest rival; rejected because it surrenders the pipeline's only
+selection point at exactly the place T-8 says a choice is needed, to buy a third reserve slot that
+D-027's two already cover. **Best-of-2 on derived frames as well** (6 calls) — exceeds D-027's
+plan budget of 4, sits on the hard ceiling, leaves no reserve: T-1's failure mode with extra steps.
+**Best-of-2 on every shot's keyframe** — S-2's original shape, $3.10 against D-014's $3.00 before
+any retry; the error D-029 exists to correct. **Best-of-3 or more** — ViMax ablation. **Retrying
+clips speculatively rather than on gate failure** — D-024 binds takes to failures.
+
+**Left open as O-16 — what "better" means.** Nothing in the design defines the selection
+criterion. §3 says "the better is selected" and names no judge. **Best-of-2 without a criterion is
+paying twice for a random draw**, so this is the load-bearing half of the policy and it is *not*
+settled here. Candidates: the witness model; an embedding comparison against the manifest's
+declared subject; a deterministic technical score. It must be answered before any keyframe stage
+is implemented.
+
+**Confirmed-by.** A plan test that exactly one subject per reel is generated best-of-2, and that
+it is always rank 1 (D-029) — two best-of-2 subjects means the policy or the ranking drifted. A
+test that a derived keyframe issues exactly one call unless its gate fails. No image receipt
+precedes a `text-to-video` shot. Every reel's planned image calls total 4 (D-027). **A test that
+the discarded best-of-2 candidate is recorded** — the losing candidate is real spend and must
+appear in receipts and count against the cap, or `pnpm cost` under-reports every reel by one image
+call.

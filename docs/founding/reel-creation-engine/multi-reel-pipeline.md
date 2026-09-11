@@ -1,5 +1,5 @@
 ---
-status: draft — analysis, no decisions taken
+status: draft — analysis; the per-reel figures it rests on are now ratified (D-027…D-030)
 authority: none until ratified
 date: 2026-09-11
 project: KnowScroll reel creation engine
@@ -93,7 +93,15 @@ is:
 cost per shown reel  =  (X / Y) x cost per generated reel
 ```
 
-For the seed library at Config A's average of **$2.52**:
+For the seed library at Config A's average of **$2.52**.
+
+> **Note added 2026-09-11.** Config A is now binding for Phase 1 (**D-027**) and its four-call
+> shape is unchanged, so $2.52 still holds — but it assumes images at **$0.15**, which is
+> `nano-banana-pro`, the **dearest** of the four entries **D-028** admits. The verified rates in
+> `BUDGET.md` put the same reel at **$2.24** on `nano-banana-2` ($0.08) and **$2.06** on
+> `seedream/v5/lite` ($0.035). Budgeting on the dearest is deliberate — `BUDGET.md`'s rule is that
+> where figures disagree the higher one is used — and the default is not chosen yet (O-4). Every
+> row below is therefore a **ceiling**, and the 80% row's "barely" has more room than it shows.
 
 | Gate pass rate | Reels to generate for 12 good | Cost | Fits $40? |
 |---|---|---|---|
@@ -109,8 +117,9 @@ whole design.
 
 Two things soften it, neither quantified:
 
-- **The design fails cheap.** The keyframe gate kills a bad shot at $0.15, before the $0.32
-  clip. A reel that dies early costs far less than $2.52.
+- **The design fails cheap.** The keyframe gate kills a bad shot at **one image call** — $0.15 to
+  $0.035 depending on the configured entry (D-028) — before the $0.32 clip. A reel that dies early
+  costs far less than $2.52, and the cheaper the configured model, the cheaper the kill.
 - **A failed reel is not always a wasted reel.** Shots that passed are gated assets; a repair
   path may reuse them rather than regenerate the whole thing.
 
@@ -122,7 +131,9 @@ Two things soften it, neither quantified:
 $10.00 per day  /  $2.52 per reel  =  ~4 reels per day
 ```
 
-**Four new reels per day. Across all five users combined.**
+**Four new reels per day. Across all five users combined.** On the cheapest admitted image entry
+it is five, not four (D-028) — which changes nothing that follows: the gap being measured here is
+three orders of magnitude, and a 25% move does not touch it.
 
 Now compare that against demand. Five people watching 40-second reels continuously would
 consume:

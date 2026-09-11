@@ -136,6 +136,15 @@ Other model facts (READ: https://huggingface.co/blog/ResterChed/minimax-h3-hailu
 | `fal-ai/flux-2-pro`, `fal-ai/flux-2-pro/edit` | **$0.03 first MP + $0.015/extra MP** (≈$0.045 for 1080p) (READ) | Cheapest high-quality option; multi-reference edit. |
 | `bytedance/seedream/v5/lite/edit` (Seedream 5) | — | Alternative editor. (READ slug only) |
 
+> **Superseded 2026-09-11 — re-read live off fal. `steering/BUDGET.md` "Image models — verified
+> rates" is authoritative; the table above is kept as the 2026-09-03 record.** Three rows were
+> wrong or incomplete. **`nano-banana-2` is $0.08/image** (14 refs, explicit 9:16) — not an
+> unpriced "cheaper tier", and the cheapest candidate clearing both hard requirements.
+> **`seedream/v5/lite/edit` is $0.035/image flat, 10 refs, ≤9MP**, and documents no 9:16
+> anywhere. **flux-2-pro's formula bills input megapixels as well as output**, so "≈$0.045 for
+> 1080p" understates an edit call carrying a reference (~$0.06); its `portrait_16_9` preset is
+> 576×1024, below the 768P clips need. nano-banana-pro's $0.15 is confirmed.
+
 ### Continuity techniques (synthesis; INFERRED unless marked)
 1. **Style bible as text + images**: keep a 5–8 image "bible" (character turnaround, palette board, environment plates) generated once with Nano Banana Pro; pass ≤5 of them (free tier) as `reference_image_urls` to every `reference-to-video` call, or as edit references when making each shot's keyframe.
 2. **Keyframe-then-animate**: for each shot, generate a 9:16 keyframe (Nano Banana Pro edit with bible refs + previous `last.png`), QA it cheaply with the VLM, *then* `image-to-video` with `image_url=keyframe`. Images are ~$0.15 vs ~$0.65–1.30 for a 5–10 s 2K clip, so reject early.

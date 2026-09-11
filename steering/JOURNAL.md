@@ -346,3 +346,88 @@ ratify S-1, S-3, S-4 and S-6, which are ready. Then three cheap checks: does `h3
 FLF2V, what are fal's concurrency limits, and which image model (it must accept reference
 images). The horizontal branch case is the largest undesigned area and the only place the
 owner's 5–10 s target still applies.
+
+---
+
+## 2026-09-11 — session 02, the pipeline design made binding
+
+**Intent.** Recite STATE, read the reel-engine handoff, and take direction. The owner directed it
+into ratification: work the open questions one at a time, explain each in plain language before
+deciding it, and write each answer into `DECISIONS.md` rather than leaving it in the conversation.
+
+**Changed.** Four decisions — **D-027** through **D-030** — plus propagation into six files. No
+code. No paid generation.
+
+- **D-027** · Phase 1 keyframes use **Config A**: 1 canonical best-of-2, 2 derived, 2 bare shots,
+  four image calls planned, two of the six held in reserve. **Scoped to Phase 1**, with Phase 2
+  explicitly left open.
+- **D-028** · The image model is a **registry with a configured default**, not a hardcoded slug.
+  Image layer only; D-007 still hard-locks video.
+- **D-029** (S-5) · Keyframes key to subjects, **the two tiers collapse**, and subjects are chosen
+  by **rank under a cap** rather than by threshold. The reel's topic competes like anything else.
+- **D-030** (S-2) · **Best-of-2 on the canonical only**; single on derived; none on `text-to-video`.
+
+`BUDGET.md` gained a verified image-model table; `building-blocks.md` gained a superseded note;
+`VideoGenerationFlow.md`, `contentions.md`, `multi-reel-pipeline.md` and the directory's
+`handoff.md` were brought in line with the decisions rather than left to contradict them.
+
+**Observed.** Four findings, each of which changed a decision rather than decorating one.
+
+- **One decision killed a fork, a trap and a second contention.** C-1 (Config A or B) was being
+  treated as a global choice and is not one — it is phase-scoped. Deciding A *for Phase 1* closed
+  **T-1** (Config B's 7-calls-against-6 breach has no live path) and closed **C-5** (the
+  "one reserve slot can only cover one thing" problem was an artefact of planning five calls; A
+  plans four, so there are two). Neither needed its own decision.
+- **Two documents described different reels under the same name.** `VideoGenerationFlow.md` §3's
+  worked example of S-5 was six image calls at $2.50; `contentions.md` §4.2's Config A was four at
+  $2.20. Both were labelled S-5, and D-027 had ratified the four-call one the same day — so the
+  design contained a live contradiction with a binding decision on one side of it. D-029 resolves
+  it by collapsing the tiers, which promotes ViMax's trick (a shot's own keyframe serving as the
+  reference for later ones) from "an optimization to measure" — the doc's own words — to
+  structure. The cost of doing that is recorded as **T-8**: the canonical now has to be a good
+  opening frame *and* a good reference, and nothing has measured whether one image can be both.
+- **A threshold cannot bound spend; only a rank can.** O-11's proposed rule was "a subject earns a
+  keyframe if it appears in ≥2 shots". A five-shot reel can hold three such subjects; three
+  canonicals at best-of-2 is six calls before a single derived frame — past the plan budget and
+  sitting on the hard ceiling. Ranking always lands on four whatever the manifest looks like,
+  which is what makes it enforceable at pre-flight. The owner's "≥2 shots" survives as the
+  eligibility floor *inside* the ranking.
+- **Reading fal directly corrected the repo four ways, and one of them reframed a decision.**
+  `nano-banana-2` is **$0.08**, half its Pro sibling, with the same 14 references and the same
+  explicit 9:16 — the repo carried it as an unpriced "cheaper tier (INFERRED)". flux-2-pro bills
+  **input** megapixels as well as output, so its headline rate understates an edit call carrying a
+  reference. Its `portrait_16_9` preset is 576×1024, below the 768P clips need. nano-banana-pro's
+  $0.15 was right and is no longer UNVERIFIED. The reframe: with nano-banana-2 in view, flux's
+  price advantage is **$0.11 a reel — one third of a single clip take** — so price stopped
+  separating three of the four candidates, and O-4 became a gate-pass-rate question (M-1) rather
+  than a price question.
+
+**Why.** Ritual 3: a choice is not a decision until it is an entry with `Rejected` and
+`Confirmed-by`. Eight entries now cover this work, and each names the test that will catch it if
+it is silently violated. Two of those tests are worth restating because they guard arithmetic the
+design gets wrong easily: **the losing best-of-2 candidate must appear in receipts** (it is real
+spend, and omitting it under-reports every reel by one image call), and **no generated image may
+be an orphan** (every image is frame 1 of some shot — an image that reaches no shot means the
+tiers did not actually collapse).
+
+**One thing this session kept demonstrating.** The corrections came from primary sources —
+`BUDGET.md`, D-014, D-027, and fal's own model pages — and never from the design package, which
+remains internally coherent and was wrong in four places. Yesterday's entry said the same thing.
+It is apparently the durable lesson of this directory: **the founding docs describe what was
+intended; only the steering files and the provider describe what is true.**
+
+**Also worth recording as method.** Every decision this session was explained in plain language
+*before* it was made, at the owner's instruction, one at a time. Three of the four findings above
+surfaced during that explanation rather than during the analysis that preceded it — the
+contradiction between the two worked examples, the threshold-versus-rank problem, and the fact
+that best-of-2's stated justification does not survive its own rates. Explaining a decision
+simply is apparently a way of testing it.
+
+**Next.** Q9 remains the owner's, and is now about **video rates alone** — the four image rates
+were read. Then **O-16 paired with C-7**: D-030 ratified best-of-2 and named its own missing half,
+because nothing defines what "better" means when choosing between two *passing* candidates, and a
+criterion that cannot see the axis the prompts vary on selects at random. Free, and the cheapest
+real work available. Then O-15 (does `h3-turbo` expose FLF2V — one free schema read, settles C-6),
+then the image-model bake-off at about $1.06, then the horizontal branch case, which is still the
+largest undesigned area. Two one-line corrections in `video-harness/` (T-4, T-5) have now been
+deferred twice.

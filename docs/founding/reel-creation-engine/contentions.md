@@ -105,6 +105,8 @@ Numbered `C-n`. Each states the fork, both sides, and what would settle it.
 
 ### C-1 · How many canonical keyframes — and does the 6-call cap survive it?
 
+**RESOLVED for Phase 1 by D-027 (2026-09-11): Config A.** Phase 2 remains open. The cap stays at 6.
+
 **The fork.** One canonical (Config A) or two (Config B).
 
 **For one.** Cheapest ($2.20 best case), and the only keyframed config whose worst case leaves
@@ -165,7 +167,9 @@ somewhere. If it comes from the 6, planning all six leaves zero room to repair a
 **Problem with it.** The same single reserve slot has to cover *both* a consistency repair and
 a both-failed canonical. It can only cover one.
 
-**Unresolved.**
+**RESOLVED by D-027 (2026-09-11).** Config A plans 4, not 5, so two slots are held, not one —
+one for a both-failed canonical, one for a consistency repair. The "can only cover one" problem
+was an artefact of a 5-call plan. Reopens if Phase 2 takes a config that plans 5 or 6.
 
 ### C-6 · Within-shot state change: prompt-driven or FLF2V?
 
@@ -176,6 +180,11 @@ FLF2V is **unverified on our endpoint** (D-019 records only `text-to-video` and
 `image-to-video` for h3-turbo). One check settles whether this fork exists at all.
 
 ### C-7 · How much should the two best-of-2 prompts differ?
+
+**Scope narrowed by D-030 (2026-09-11):** best-of-2 now runs on the **canonical only**, so this
+is one decision per reel rather than one per shot. **Paired with O-16** — C-7 asks how the two
+candidates should differ, O-16 asks what picks between them, and neither is answerable alone: a
+criterion that cannot see the axis the prompts vary on selects at random.
 
 Identical prompts risk both candidates failing the same way — which is the failure mode
 best-of-2 cannot rescue. Deliberate variation lowers that risk at zero cost.
@@ -189,6 +198,18 @@ right; "probably" is doing real work in that sentence.
 No decision exists anywhere. `BUDGET.md` pencils nano-banana-pro at $0.15/image and marks it
 UNVERIFIED. S-6 attaches a hard requirement: **it must accept reference images**, or the whole
 derive-from-canonical design collapses.
+
+**NARROWED by D-028 (2026-09-11), not closed.** The model is now a registry with a configured
+default, so this stopped being "which model forever" and became "which default first". All four
+candidate rates are READ off fal and recorded in `BUDGET.md`; nano-banana-pro's $0.15 is
+confirmed, and `nano-banana-2` turns out to be **$0.08** with the same 14 references and the same
+explicit 9:16. D-028 also adds a **second** hard requirement S-6 did not notice: the model must
+emit true 9:16, because `image-to-video` has no `aspect_ratio` field and a non-vertical
+`image_url` yields a 16:9 video **with no error**. Seedream documents no 9:16 at all.
+
+**What still settles it.** A bake-off, ~$1.06 across the three plausible candidates. Price no
+longer separates them — flux beats nano-banana-2 by $0.11 a reel, a third of one clip take — so
+the live question is identity retention, which is **M-1**, never measured.
 
 ### C-9 · "Reel type"
 
@@ -219,6 +240,9 @@ Live hazards. Each is known and currently unfixed.
 Two canonicals is 6 calls at plan time. One of them failing best-of-2 needs a 7th. Pre-flight
 refuses it, and the reel dies with no repair path. See C-1.
 
+**CLOSED by D-027 (2026-09-11).** Config B is rejected for Phase 1, so the breach has no live
+path. It returns as a live hazard only if Phase 2 adopts B.
+
 **T-2 · The consistency gate will flag intended state changes as defects.**
 "The vase differs between keyframe 2 and keyframe 4" is exactly what the set check is built to
 catch — and when the storyboard *asked* for that change, it is correct behaviour producing a
@@ -248,6 +272,15 @@ been measured**. The 8 s-clip figure of ~9 s is extrapolation. No histograms exi
 The real fal charge is unread; fal exposes no billing endpoint (`/billing/user_spending` and
 `/billing/balance` both 404). D-014 blocks the seed library until the owner reads the dashboard.
 If the true rate differs from $0.04/s, every table in §4 moves.
+
+**T-8 · The canonical serves two masters.**
+D-029 collapses the two tiers: every image is frame 1 of a real shot, so the canonical is *both*
+its own shot's opening frame *and* the reference every derived keyframe is composed from. A
+composition that is strong as an opening — tight, off-centre, subject partly occluded — can be a
+poor reference. §3 of `VideoGenerationFlow.md` flagged this as "an optimization to measure, not an
+assumption"; D-027 assumed it and D-029 made it structural. **Nothing has measured it.** If it
+fails, the fix is one extra call to separate the roles, which is what the two held reserve slots
+would have to pay for.
 
 ---
 

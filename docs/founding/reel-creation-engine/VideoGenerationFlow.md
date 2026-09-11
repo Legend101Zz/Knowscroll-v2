@@ -1,5 +1,5 @@
 ---
-status: partly ratified — S-1, S-3, S-4, S-6 are now D-023…D-026; S-2 and S-5 are not
+status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -15,7 +15,9 @@ with `Rejected` and `Confirmed-by`.
 | | Status |
 |---|---|
 | **S-1, S-3, S-4, S-6** | **ratified 2026-09-11 as D-023, D-024, D-025, D-026** — binding |
-| **S-2, S-5** | agreed in conversation only; blocked on O-11 and O-12. **Not binding.** |
+| **S-5** | ratified as **D-029** (2026-09-11), amended: tiers collapsed, selection ranked under a cap |
+| **S-2** | ratified as **D-030** (2026-09-11), amended: best-of-2 on the canonical only, not per shot |
+| also | **D-027** Config A scoped to Phase 1 · **D-028** image model is a registry, not a hardcoded slug |
 
 This file remains the reasoning, not the authority. Where it and `steering/DECISIONS.md`
 disagree, the decision file wins — including where a ratified entry has since been superseded.
@@ -46,23 +48,28 @@ L1  PLAN            structured model call → shot list + KEYFRAME MANIFEST    S
                     shots reference it — props declared here, never later
                     ── briefs are tests: written before generation ──
                     │
-L2  KEYFRAMES       built as a POOL, before shots are allocated              S-5
+L2  KEYFRAMES       built as a POOL, before shots are allocated             D-029
+                    subjects ranked by shot count; floor >= 2 shots;
+                    the topic competes like any other subject
                     │
-                    ├─ Tier A · REFERENCES ── backgrounds · heroes · props
-                    │    never sent to the video model
-                    │    solid/black backgrounds are ffmpeg `color`, $0
+                    ├─ CANONICAL · rank 1, best-of-2                   2 calls
+                    │    IS frame 1 of its own shot, AND the reference
+                    │    the derived frames are composed from   (tiers collapsed)
                     │         │
                     │         ▼  image model composes
-                    └─ Tier B · SHOT KEYFRAMES ── the literal frame 1
-                         one per distinct opening view; shared where
-                         shots open on the same view
+                    ├─ DERIVED · next-ranked subjects, one each        2 calls
+                    │    each IS frame 1 of a real shot
+                    │
+                    └─ everything else · text-to-video, aspect_ratio 9:16  $0
+                         solid/black backgrounds are ffmpeg `color`,       $0
+                    plan 4 calls · ceiling 6 · 2 held in reserve      D-027
                     │
       ╔═ GATE 1 ═══ technical + text + witness-lite ════════════════════════╗
       ║  FAIL → regenerate the KEYFRAME only. Never reaches the clip stage. ║
       ║  (D-014 already mandates "keyframes judged before animating")       ║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
-L3  CLIPS           shots in parallel · i2v from gated Tier B keyframes,
+L3  CLIPS           shots in parallel · i2v from gated keyframes,
                     t2v where no keyframe                                S-1, S-6
                     ║ narration (T2A, D-008) + captions run in parallel ║
                     │
@@ -118,10 +125,24 @@ with none of the parallelism or cheap-kill gains).
 **Consequence.** Most shot-to-shot joins are cuts, not continuations. **NOT yet confirmed by
 the owner** — see O-1 in §4.
 
-### S-2 · Selection policy: best-of-2 keyframes, retry clips
+### S-2 · Selection policy: best-of-2 keyframes, retry clips — ratified, amended, as **D-030**
 
 Two keyframes are generated per shot and the better is selected; clips are generated once and
 retried only on gate failure.
+
+> **Amended by D-030 (2026-09-11).** Best-of-2 applies to the **canonical only** — not "per
+> shot". Derived keyframes get a single call, regenerated only on gate failure; `text-to-video`
+> shots get no candidates at all. Four planned image calls, matching D-027.
+>
+> **The reasoning below is superseded even where the conclusion holds.** Latency is worth $0 in
+> Phase 1 (D-015 generates offline), and on cost best-of-2 loses outright — single-with-retry is
+> one call plus p(fail) calls, cheaper at any failure rate under 100%. What survives is that
+> best-of-2 is the pipeline's **only selection point**: Gate 1 is pass/fail, so a retry yields the
+> first *passing* image, while best-of-2 yields a *choice between two passing images*. That
+> matters on the canonical alone, because **T-8** means no gate tests reference quality.
+>
+> **D-030 opened O-16:** nothing defines what "better" means, and best-of-2 without a criterion is
+> paying twice for a random draw.
 
 **Why. Not cost.** `03-HOW-IT-WORKS` §7.1 justifies this policy as "~1.15×" on the premise that
 "keyframes are cheap and clips are expensive". **At the rates recorded in `steering/BUDGET.md`
@@ -204,10 +225,20 @@ prevent, and `BUDGET.md` states the system "never silently degrades quality".
 receipt, visible in the Cut view. Which seeds contain a held shot must be queryable.
 Degradation that is logged is a decision; degradation that is not is a lie.
 
-### S-5 · Keyframes are keyed to subjects, pooled, and built before shot allocation
+### S-5 · Keyframes are keyed to subjects, pooled, and built before shot allocation — ratified, amended, as **D-029** (tiers collapsed; ranked-and-capped selection)
 
 A keyframe belongs to a **subject**, not to a shot. Shots that show the same thing share one.
 The pool is built before shots are allocated, and it has two tiers.
+
+> **Amended by D-029 (2026-09-11).** The subject-keying, the pool-before-allocation ordering,
+> the per-reel scope, the declared props and the possibly-empty hero tier all survive as written.
+> **Two things changed.** The **two tiers collapse into one** — every generated image is frame 1
+> of a real shot, and the canonical doubles as the reference derived frames compose from; no
+> image is made purely as a reference the viewer never sees. And **which subjects earn a keyframe
+> is now a rank under a cap, not a threshold** (O-11): eligibility floor ≥2 shots, rank by shot
+> count, rank 1 becomes the canonical, remaining planned calls buy derived frames, everything else
+> is `text-to-video`. The reel's topic competes like any other subject. Read the two-tier
+> description below as the reasoning that produced D-029, not as the rule.
 
 **Tier A · references.** Backgrounds and settings, heroes, and shot-specific props. These are
 **never sent to the video model**. They are inputs to the image model.
@@ -312,25 +343,40 @@ At D-014's shape — 5 shots, 40 s, $0.32 per 8 s clip:
 |---|---|---|---|---|
 | S-2 keyed to **shots** (best-of-2 on all 5) | 5 × 2 × $0.15 = $1.50 | $1.60 | **$3.10** | **BREACHES before any retry** |
 | single keyframe on all 5 shots | 5 × $0.15 = $0.75 | $1.60 | $2.35 | fits, $0.65 spare |
-| **S-5 keyed to subjects** — worked example below | $0.90 | $1.60 | **$2.50** | fits, $0.50 spare |
+| S-5 keyed to subjects, **two live tiers** — superseded, see below | $0.90 | $1.60 | $2.50 | fits, $0.50 spare |
+| **D-029 · subjects, tiers collapsed** — worked example below | $0.60 | $1.60 | **$2.20** | fits, $0.80 spare |
 
-**Worked example under S-5.** Five shots; two open on the same view; two need no keyframe:
+> **Superseded by D-027 + D-029 (2026-09-11).** The two-tier worked example below the line
+> ($0.90, 6 image calls) and `contentions.md` §4.2's Config A ($0.60, 4 calls) described two
+> different reels, both labelled S-5. **D-027 ratified the 4-call one and forbids planning more
+> than four.** D-029 collapses the tiers to match: every generated image is frame 1 of a real
+> shot, and the canonical doubles as the reference the derived frames are composed from. The
+> two-tier arithmetic is kept for the record only.
+
+**Worked example under D-029.** Five shots. Subjects ranked by shot count; the top one becomes
+the canonical:
 
 ```
-Tier A  2 background plates + 1 hero          3 x $0.15  =  $0.45
-        (a black/solid background would be $0 — ffmpeg)
-Tier B  1 shared keyframe (2 shots)  best-of-2  2 x $0.15  =  $0.30
-        1 single-use keyframe        single     1 x $0.15  =  $0.15
-        2 shots text-to-video                                $0
-Clips   40 s x $0.04                                       =  $1.60
-                                                             -------
-                                                              $2.50
+canonical   top-ranked subject, best-of-2    2 x $0.15  =  $0.30
+            — and is frame 1 of its own shot
+derived     2 frames composed from it        2 x $0.15  =  $0.30
+            (one per next-ranked subject)
+            2 shots text-to-video, aspect_ratio 9:16      $0
+            (a solid background is ffmpeg, $0)
+Clips       40 s x $0.04                                 =  $1.60
+                                                           -------
+                                                            $2.20
+plan budget 4 calls · hard ceiling 6 · 2 held in reserve
 ```
 
-**Both tiers are paid image calls.** A hero reference is $0.15 *and* the keyframe composed from
-it is another $0.15. One saving is available and is ViMax's own trick: the **first shot's Tier B
-keyframe can serve as the Tier A reference** for later shots, so the reference is not always a
-separate call. Treat that as an optimization to measure, not an assumption.
+**Superseded two-tier arithmetic**, kept for the record: `Tier A` 2 background plates + 1 hero =
+$0.45; `Tier B` 1 shared best-of-2 keyframe $0.30 + 1 single-use $0.15; 2 shots t2v; $0.90 of
+images, reel $2.50. Its structural claim was that **both tiers are paid calls** — a hero
+reference costs $0.15 *and* the keyframe composed from it another $0.15 — with ViMax's trick
+(the first shot's Tier B frame serving as a later Tier A reference) named as an optimization to
+measure rather than assume. **D-029 promotes that trick to structure**, which is where the $0.30
+goes. The cost of doing so is recorded as trap **T-8**: the canonical must now be a good opening
+frame *and* a good reference, and nothing has measured whether one image can be both.
 
 **The per-reel cap binds before the per-shot cap does.** At $0.32 per clip take and ~$0.80 of
 headroom, a reel affords roughly **two clip retries in total across all five shots**. S-3's
@@ -410,12 +456,13 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | O-1 | **Are cuts the default and chains the exception?** Stated in this session, never confirmed. | L1, L4 |
 | O-2 | **Who plans shots** — KnowScroll passes beats and the script and Cutroom plans, or KnowScroll authors shots fully? (`00-TALK` Q8) | L0 → L1 |
 | O-3 | **Who writes the acceptance criteria** (`mustShow` etc.) — the planner model or KnowScroll? | L1 |
-| O-4 | **Which image model for keyframes.** No decision exists. `BUDGET.md` budgets nano-banana-pro at $0.15 and marks it UNVERIFIED; D-006/D-007 cover video only. **S-6 attaches a hard requirement: it must accept reference images.** | L2 |
-| O-11 | **What earns a subject a keyframe?** Proposed and *not* answered: "named in ≥2 shots". Also unanswered: does the reel's topic always get one even when it appears once? Without a countable rule the planner decides by taste and the §3 ceiling is not enforceable. | L1, L2 |
-| O-12 | **Does best-of-2 apply only to shared keyframes?** Proposed and not confirmed: best-of-2 on shared (blast radius scales with reuse), single on single-use, none on t2v shots. §3's worked example assumes it. | L2 |
+| O-4 | **Which image model for keyframes.** **Narrowed by D-028 (2026-09-11):** the model is a registry with a configured default, so the open question is now only *which default first*, and it is answered by a bake-off (~$1.06), not by argument. All four rates are READ and recorded in `BUDGET.md` — `nano-banana-2` is **$0.08**, half of Pro, same 14 refs, same explicit 9:16. **Two** hard requirements now, not one: accepts reference images (D-026), **and emits true 9:16** — `image-to-video` has no `aspect_ratio` field, so a non-vertical frame yields a 16:9 reel silently. Price no longer separates the candidates; M-1 (gate pass rate) does. | L2 |
+| O-11 | **ANSWERED by D-029 (2026-09-11).** Subjects are ranked by shot count under a cap, not filtered by a threshold. Eligibility floor ≥2 shots; rank 1 becomes the canonical (best-of-2, and frame 1 of its own shot); the remaining planned calls buy derived frames for the next-ranked; everything else is t2v. Ties break by earliest first appearance, then manifest order. **The topic competes like any other subject** — no guaranteed slot, since a subject appearing once has nothing to be consistent with. | L1, L2 |
+| O-12 | **ANSWERED by D-030 (2026-09-11).** Best-of-2 on the **canonical only**; single on derived (regenerated only on gate failure); none on t2v shots. Under D-029 "shared" means the canonical, since it is the only image anything derives from — blast radius 3 shots of 5, against 1 for a derived frame. The justification is **not** latency (D-015 puts Phase 1 offline, so it is worth $0) and **not** cost (single-with-retry is cheaper at any failure rate below 100%): it is that best-of-2 is the pipeline's **only selection point**, and T-8 means nothing else tests the canonical's reference quality. | L2 |
 | O-13 | **"Per reel type or per reel"** — the owner's words. *Reel type* is not a defined concept anywhere in the repo. Needs definition or dropping. | L1 |
 | O-14 | **Who pays for a shared reference?** Per-reel scoping (S-5) mostly removes this, but a reference reused across reels within one lineage still needs an owner: D-014's cap is per reel and pre-flight is per job. | budget |
 | O-15 | **Does `h3-turbo` expose FLF2V?** D-019 records only `text-to-video` and `image-to-video`. One check. | L3 |
+| **O-16** | **What does "better" mean?** **Opened by D-030 (2026-09-11)** and load-bearing. Best-of-2 is ratified, but nothing anywhere defines the criterion that picks between two *passing* candidates — §3 says "the better is selected" and names no judge. **Without a criterion, best-of-2 is paying twice for a random draw**, which makes this the half of D-030 that actually does the work. Candidates: the witness model; an embedding comparison against the manifest's declared subject; a deterministic technical score. Must be answered before any keyframe stage is implemented. | L2, Gate 1 |
 | O-5 | **Which gates run per lane/tier**, and what "witness-lite" is. (`07-BUILD` Q10) | Gates 1–8 |
 | O-6 | **Which model runs the witness**, and whether it sees sampled frames or full video. (`07-BUILD` Q9) | Gate 4 |
 | O-7 | **Handover-frame scoring thresholds**; matters less if O-1 lands on cuts. | L4 |
@@ -452,10 +499,19 @@ missing half supplied: *continuity needs them when a subject recurs*. **No super
 is required, and none was taken.** Three earlier options (narrow S-2, supersede D-014, split by
 phase) are all moot.
 
-**What still has to land before S-2 and S-5 can be ratified:** the rule that decides which
-subjects earn a keyframe (O-11) and whether best-of-2 applies only to shared keyframes (O-12).
-Until those are fixed the $2.50 figure is one plausible plan, not a guaranteed ceiling — a
-planner that declares eight subjects on a five-shot reel breaches the cap again.
+**Landed 2026-09-11.** O-11 is answered and S-5 is ratified as **D-029**: subjects are ranked by
+shot count under a cap rather than filtered by a threshold, so the plan lands on four image calls
+whatever the manifest looks like. The "planner declares eight subjects on a five-shot reel" breach
+is closed by construction — a rank cannot exceed its budget, where a threshold can. **O-12 is
+answered too** (D-030): best-of-2 on the canonical only, single on derived, none on t2v — the four
+calls D-027 already assumed. **All six session choices S-1…S-6 are now ratified.**
+
+What replaced them is one new question, **O-16**: nothing defines what "better" means when
+selecting between two passing candidates. That is the half of D-030 that does the work, and it is
+open.
+
+Note the figure moved: D-027 and D-029 put a Phase 1 reel at **$2.20**, not $2.50, because the
+tiers collapsed and two image calls went with them.
 
 ---
 
@@ -470,8 +526,19 @@ decrement, a queryable-degradation test, and a startup assertion that the image 
 reference input. Until they are written the four entries are, in the decision file's own words,
 wishes rather than constraints.
 
-**S-2 and S-5 remain unratified**, blocked on O-11 and O-12 — without a countable rule for what
-earns a keyframe, §3's $2.50 is one plausible plan rather than an enforceable ceiling.
+**S-5 ratified 2026-09-11 as D-029**, amended on two points — the tiers collapse, and O-11's
+countable rule is a rank under a cap rather than a "≥2 shots" threshold. A Phase 1 reel is now an
+enforceable **$2.20** at four image calls, not a plausible $2.50 at six. **C-1 was resolved first
+as D-027** (Config A, scoped to Phase 1), which is what unblocked it, and **D-028** made the image
+model a configurable registry rather than a hardcoded slug.
+
+**S-2 ratified 2026-09-11 as D-030**, amended: best-of-2 on the canonical only, not per shot. O-12
+answered with it. **All six of this session's choices are now binding** — S-1…S-6 as D-023, D-030,
+D-024, D-025, D-029, D-026 — alongside D-027 (Config A, Phase 1) and D-028 (the image-model
+registry).
+
+One new open question came out of it: **O-16**, the selection criterion, which D-030 names as its
+own load-bearing half.
 
 Two corrections are still outstanding, in the source documents rather than here:
 `03-HOW-IT-WORKS` §7.1's "~1.15×" (it is ~1.43× at recorded rates, and the policy's real
