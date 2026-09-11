@@ -18,15 +18,46 @@ the three documents in this directory. `steering/DECISIONS.md` is the only autho
 
 ## 0. Start here — the prompt to resume with
 
-Paste this to continue:
+**The owner chose the next session's work on 2026-09-11: L5 ASSEMBLE.** Paste this:
 
-> Read `docs/founding/reel-creation-engine/handoff.md`, then `VideoGenerationFlow.md`,
-> `contentions.md` and `multi-reel-pipeline.md` in that directory. The reel pipeline is **fully
-> designed and ratified: D-023…D-053** in `steering/DECISIONS.md`, which is the authority. The
-> three documents here are the reasoning, marked where superseded. **Do not re-derive anything in
-> §4 or §5 of the handoff.** Recite the state back, then pick from §6 "Next step" — everything
-> free is done except **L5 ASSEMBLE** and the **horizontal branch case**; everything else costs
-> money or is the owner's to read.
+> Read `steering/STATE.md`, then `docs/founding/reel-creation-engine/handoff.md`, then
+> `VideoGenerationFlow.md`, `contentions.md` and `multi-reel-pipeline.md` in that directory.
+> `steering/DECISIONS.md` is the authority: the reel pipeline is ratified through **D-023…D-053**.
+> **Do not re-derive anything in handoff §4 or §5.**
+>
+> Your one job is **L5 ASSEMBLE** — the only stage the flow diagram still marks `UNDECIDED`, and
+> the last free design area before Phase 1. Decide how a reel becomes a file:
+>
+> - segment render vs. whole-timeline render, and **stream-copy concat vs. re-encode**
+> - **O-8** — HLS/fMP4 manifest, progressive MP4, or both. `07-BUILD` Q22 leans HLS/fMP4 plus a
+>   final MP4 because the Android/Media3 client plays HLS natively; that is a leaning, not a
+>   decision
+> - how **D-008's separate T2A narration track** and the captions are muxed, and what keeps them
+>   in sync when a shot's duration shifts
+> - what the output **manifest** actually contains (L6 says "manifest + final MP4 + receipts +
+>   verdicts with coverage")
+> - where **Gate 7** sits relative to assembly, and what an edit-only repair (trim, retime,
+>   recaption) re-renders
+> - the **seam problem**: `07-BUILD` §1.5 names "seamless assembly from independently encoded
+>   segments" as a hard problem. D-023 makes every reel 4–6 independently generated clips, and
+>   D-036 allows chains where the join must be frame-accurate
+>
+> Constraints that bind you: **D-036** (join mode per reel, `cut` default, Phase 1 chains are
+> sequential last-frame via ffmpeg), **D-050** (a shot may arrive as `text-to-video` with a
+> recorded degradation), **D-015** (Phase 1 is offline, so wall-clock is worth $0 — do not price
+> latency, that error has been made twice), **I-4** (degradation is recorded or it does not
+> happen), **I-6** (coverage recorded on every verdict).
+>
+> Follow the ritual: any choice between alternatives becomes a `DECISIONS.md` entry with
+> `Rejected` and `Confirmed-by`, appended never edited, **one concern per entry**. Sync
+> `VideoGenerationFlow.md`, `contentions.md` and `multi-reel-pipeline.md` as you go, not at the
+> end. `pnpm` is not on PATH — run `node scripts/state.mjs` directly.
+
+**After L5 the design is complete and the engine still cannot start.** `validation-gate.md`'s own
+text binds it: *"Phase 1's Engine does not start until this gate's evidence is in"* (README §17,
+ARCHITECTURE §25). That gate is the product shell on fixture content — it builds **no** schema and
+**no** job queue — and its Gate 1 evidence requires the owner and a friend using it on real phones.
+See §6.6.
 
 ---
 
@@ -233,7 +264,23 @@ signed-out placeholder, and fal exposes no billing endpoint. **The dashboard is 
 D-014 blocks the seed library until it is answered. Image rates are all READ and in `BUDGET.md`;
 this is about **video rates alone**.
 
-### 6.5 The parked question
+### 6.5 What stands between a finished design and a first implementation file
+
+Recorded 2026-09-11 after the owner asked directly. **The remaining distance is not design.**
+
+| Step | Status |
+|---|---|
+| **L5 ASSEMBLE** | one session, free — after it the pipeline spec is complete |
+| **validation-gate evidence** | **hard gate.** `steering/features/validation-gate.md`: *"Phase 1's Engine does not start until this gate's evidence is in."* All four of its gates are `pending`; its Gate 3 says "To be written"; seven slices; and its Gate 1 evidence needs **the owner and a friend using it on real phones** |
+| **a reel-engine feature file** | does not exist. `steering/features/` holds five and none is this. Ritual 6 forbids an implementation file before its Gates 1–4 are approved |
+| **schema (D-001) + job queue (D-002)** | decided, unbuilt — and the validation gate does **not** build them, since its Gate 2 is "fixture content only — no Engine" |
+| **Q9** | blocks the paid seed batch, not the code |
+
+**The correction worth keeping:** the validation gate is the product *shell*, not infrastructure.
+It gives the engine no runtime to land in. That work is Phase 1 Engine and comes after its
+evidence.
+
+### 6.6 The parked question
 
 **C-11 / O-9 — which harness, if any, is adopted rather than built.** Still parked; **D-034 was
 written so it does not depend on the answer.** pi is the best candidate (MIT, TypeScript) and may
