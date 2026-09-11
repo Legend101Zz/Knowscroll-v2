@@ -47,7 +47,7 @@ A 15-second, three-shot vertical reel, keyframe-first, all shots independent:
 ```
 t=0     plan (LLM structured call)                      ~3 s
 t=3     3 keyframes in parallel                         ~6 s
-t=9     keyframe gates (technical + text + witness-lite) ~3 s
+t=9     keyframe gates (technical + text + witness + reconcile) ~3 s
 t=12    3 clips in parallel (i2v, 5 s each)              ~7 s   ← narration + captions run in parallel here
 t=19    per-take gates in parallel                       ~5 s
 t=24    anchors, select takes, ops → version              ~1 s

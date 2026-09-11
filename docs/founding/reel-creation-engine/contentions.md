@@ -85,6 +85,24 @@ The gate between waves is what stops a bad canonical from being multiplied into 
 keyframes that must then be thrown away. It is also why a canonical failure costs one repair
 call rather than a cascade.
 
+**I-15 · One vision call per generated image, and everything downstream cites it.**
+Established by D-045, and the same rule D-033 already applied to prompt composition. The witness
+looks once; the scorer reads that verdict, the reconcile step reads that verdict, the clip prompt
+is composed from that verdict. A second pass over one image produces a second record that can
+disagree with the first, with no rule for which wins. Two consequences that are easy to lose:
+Gate 1's verdict must carry its `WitnessObservation` on **`accept`**, not only on failure (D-041),
+and Gate 1's witness runs at **temperature 0**, because D-031 rule 5 requires the score built from
+it to be replayable.
+
+**I-16 · A gate rejects; a score ranks. Neither does the other's job.**
+Established by D-046. A veto that zeroes a score is a rejection wearing a ranker's costume, and it
+was reachable as a bug: two vetoed candidates both scored 0, 0 vs 0 is a tie, and D-031 rule 4
+resolves ties as *first-generated wins* — so a vetoed image could become the canonical and
+propagate into three of five shots. The score now contains **no term that can reject anything**,
+which is what makes D-031 rule 2 ("the score ranks; it never admits") literally rather than nearly
+true. Any future rule about thresholds or ties inherits this: if it can reject, it belongs in a
+gate.
+
 ### Structure
 
 **I-11 · Provider transient errors never decrement the take cap.**
@@ -191,6 +209,15 @@ a both-failed canonical. It can only cover one.
 one for a both-failed canonical, one for a consistency repair. The "can only cover one" problem
 was an artefact of a 5-call plan. Reopens if Phase 2 takes a config that plans 5 or 6.
 
+**REOPENED IN PHASE 1, AND RESOLVED AGAIN BY D-048 (2026-09-11).** The line above named the wrong
+phase. **D-037 was ratified after D-027** and adds +1 image call to any reel declaring a discrete
+state change, so such a reel plans **5 in Phase 1** and holds **one** slot — exactly the option
+rejected here, with exactly the problem stated against it. Neither decision was wrong alone; their
+interaction was never priced. **D-048 gives the canonical repair first claim on the reserve**, on
+the grounds that a both-failed canonical fails the whole reel (D-047) while an unfunded consistency
+repair degrades one derived frame. What happens to that unfunded consistency repair is the live
+remainder, deliberately left to its own entry.
+
 ### C-6 · Within-shot state change: prompt-driven or FLF2V?
 
 A change across a cut costs a keyframe. A change inside one shot costs a sentence in the motion
@@ -293,6 +320,27 @@ incremental render, gates, continuity — exists in no surveyed harness. pi is t
 candidate (MIT, TypeScript, `packages/agent` knows nothing about files or sessions), and may be
 usable as a pinned dependency rather than a fork.
 
+### C-12 · A subject detector for the clipping veto — parked, not dead
+
+**Parked by D-044 (2026-09-11), which chose the witness for now.** D-031's first veto asks whether
+the subject is clipped by the frame edge. D-044 answers it with a closed yes/no to the witness, on
+the grounds that a detector is also a model and edge-clipping is the same question as occlusion,
+which D-031 already gave to the model.
+
+**What would reopen it.** A detector genuinely good at this — an open-vocabulary grounding model
+(Grounding DINO / OWLv2 class) that takes the manifest's subject description and returns a box —
+gives something the witness cannot: a **number** rather than a boolean. Box-completeness as a
+continuous 0–1 term feeds D-031's weighted sum directly, where a boolean can only veto. That is a
+strictly richer signal for the same veto.
+
+**What it would cost.** A model dependency in the hot path, self-hosted or a second provider, for
+one term. D-006 routes all vision through one port to one model; this is the first thing that would
+put a second vision model in the pipeline.
+
+**What decides it.** **M-1.** If witness edge-clipping disagrees with human judgement often enough
+to matter, the detector earns its dependency. The field name `clippedByEdge` is deliberately
+mechanism-neutral, so swapping the producer changes no consumer.
+
 ---
 
 ## 3. Traps
@@ -311,6 +359,15 @@ path. It returns as a live hazard only if Phase 2 adopts B.
 the gate excludes those pairs. What remains is intended difference that is *not* a within-shot
 state change (a subject legitimately restyled between two distant shots), which still has no
 declaration mechanism.
+
+**The gate this trap is about did not exist until D-049 (2026-09-11).** It was depended on by
+D-027/C-5 (which held a reserve call for its repair), by D-037 (which carries a `Confirmed-by` test
+asserting it excludes FLF2V pairs), by this trap, and by §4.1's cost table — and appeared nowhere
+in the L0→L6 flow. It is now **Gate 1S**, at L2, across the pool. D-049 also blunts a second
+version of this trap: **embeddings rank suspicion and never reject alone**, because two honest
+shots of one subject differ in pose and framing and a bare cosine threshold would flag correct
+frames — the same false-defect failure as T-2, arriving from the sensor rather than from the
+storyboard.
 "The vase differs between keyframe 2 and keyframe 4" is exactly what the set check is built to
 catch — and when the storyboard *asked* for that change, it is correct behaviour producing a
 wrong answer. The manifest must declare intended differences and the gate must check everything
@@ -350,7 +407,9 @@ composition that is strong as an opening — tight, off-centre, subject partly o
 poor reference. §3 of `VideoGenerationFlow.md` flagged this as "an optimization to measure, not an
 assumption"; D-027 assumed it and D-029 made it structural. **Nothing has measured it.** If it
 fails, the fix is one extra call to separate the roles, which is what the two held reserve slots
-would have to pay for.
+would have to pay for. **Narrowed by D-048 (2026-09-11):** a reel declaring a discrete state change
+holds **one** slot, not two, and the canonical repair has first claim on it — so on that class of
+reel there is no slot left to buy the separation this trap would need.
 
 **Which way the conflict resolves is now decided (D-031): reference quality outranks composition**
 — composition affects one shot, reference quality affects three of five. That settles the

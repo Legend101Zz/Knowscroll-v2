@@ -1610,3 +1610,726 @@ the design intends.
 one reel. A test that a reel reusing a lineage reference carries **no** image receipt for it — a
 duplicate receipt means reuse silently became regeneration. Every reel's own receipts total under
 $3.00 (`pnpm cost`), which holds regardless of how the lineage's total is distributed.
+
+---
+
+## D-041 | 2026-09-11 | A witness observation is a structured object, not prose
+
+**Chose.** `WitnessObservation` — named in `03-HOW-IT-WORKS` §6's `Verdict` type and consumed by
+**D-033** as "Gate 1's recorded observations" — is a **schema-validated structured object**. One
+type serves both the still (Gate 1) and the clip (Gate 4); the **temporal block is absent on a
+still**, and that absence is the entire meaning of "witness-lite".
+
+```ts
+type WitnessObservation = {
+  entities: Array<{
+    label: string;              // the witness's own words, never the manifest's
+    count: number;
+    position: 'left' | 'centre' | 'right';
+    prominence: 'foreground' | 'midground' | 'background';
+    faceVisible: 'yes' | 'partial' | 'no' | 'noFace';
+    occluded: boolean;
+  }>;
+  framing: 'closeUp' | 'medium' | 'wide' | 'extremeWide';
+  setting: string;
+  lighting: 'bright' | 'dim' | 'mixed' | 'silhouette';
+  readableTextPresent: boolean;      // the boolean only — OCR owns the strings
+  ambiguities: string[];
+  unsafeDepictions: string[];
+
+  actions?: Array<{ entity: string; verb: string; completes: boolean }>;  // clip only
+  eventOrder?: string[];                                                  // clip only
+};
+```
+
+**Two riders, part of this decision:**
+
+- **`label` is the witness's own vocabulary.** It has never seen the manifest (**I-8**), so it
+  cannot say "the hero"; it says "a woman in a blue coat", and the reconcile step does the
+  matching. A witness emitting manifest vocabulary has, by definition, seen the brief.
+- **Gate 1's verdict carries its observation on `accept`, not only on failure.** A gate that
+  discards detail when it passes leaves **D-033** with nothing to compose from and **D-031** with
+  nothing to rank.
+
+**Why.**
+
+**A score cannot do arithmetic on a paragraph.** D-031 rule 1 requires every term to **normalise
+to 0–1 before weighting**; rule 5 requires **every term's value recorded in the receipt so a score
+can be replayed**. Extracting "her face is turned three-quarters away" into a number needs a second
+model call to read the first model's prose.
+
+**Prose recreates the exact problem D-033 rejected.** D-033 reuses Gate 1 rather than re-looking
+because a fresh pass "can disagree with Gate 1's, leaving two records of one frame and no rule for
+which wins". A prose observation moves the disagreement one step later: the prompt composer now
+*interprets* the essay, and its reading can drift from what the witness meant. A structured object
+has no interpretation step.
+
+**Reconciliation becomes comparison rather than reading.** `mustShow: ["a bicycle"]` against a
+paragraph is a model call; against `entities[].label` it is a lookup with one fuzzy match — and the
+receipt then shows **which entity satisfied which criterion**, which prose cannot.
+
+**The code/model split is D-031's, unchanged.** Sharpness, exposure and OCR strings stay with
+deterministic sensors (**I-7**); the model answers only the closed questions — is the face fully
+visible, is the subject occluded, how many subjects are present.
+
+**Rejected.** **Free prose** — the three reasons above; it is also what every reference
+implementation reaches for first, which is why it is named here rather than left to be discovered.
+**A separate narrow schema per gate** — Gate 1 and Gate 4 would drift apart, and D-033 composes
+clip prompts from Gate 1 while Gate 5 reconciles Gate 4, so a divergence between them is a
+divergence nothing compares. **A prose field alongside the structure** — an unparsed field that
+consumers will read is a prose observation with extra steps.
+
+**Left open deliberately.** D-031's first veto — "the subject is clipped by the frame edge" — is
+assigned to deterministic code, but the repo's specialist-sensor list (`03-HOW-IT-WORKS` §6.2:
+ffprobe, ffmpeg filters, ArcFace-class identity, DINO/CLIP, optical flow, OCR, ASR) contains **no
+object detector**, so the sensor that veto needs does not exist in the design. Whether to add one or
+move that veto to the witness as a closed question is **not decided here**, and the schema above
+takes neither side.
+
+**Confirmed-by.** The type is schema-validated at the gate boundary and a malformed observation
+fails the gate rather than reaching a consumer. Every Gate 1 verdict with `outcome: 'accept'`
+carries a non-empty `evidence.observation` — an accepted verdict without one is the failure this
+decision exists to prevent. No consumer of a verdict performs free-text parsing (`pnpm drift`).
+
+---
+
+## D-042 | 2026-09-11 | Gate 1 is four steps, not three — the keyframe is reconciled against its brief
+
+**Chose.** Gate 1 becomes **technical → text → blind witness → reconcile**, the same four-step
+ladder as Gates 2→5, run on one still instead of many frames. The flow diagram's
+`technical + text + witness-lite` is amended: it had no step comparing the observation to the
+manifest entry.
+
+Ordering is unchanged and binding: **the gate filters, then the score ranks the survivors**
+(D-031 rule 2). Both best-of-2 candidates are gated; only survivors are scored.
+
+**Why.**
+
+**Without it, a keyframe of the wrong subject passes.** Technical passes, text passes, the blind
+witness truthfully observes "a red car" — and nothing holds that against a manifest entry reading
+"a blue bicycle". The mismatch then surfaces at **the $0.32 clip instead of the $0.15 image**,
+which is the precise inversion of the cheap-kill principle **D-023**, **D-014** and **D-033** are
+all built on. D-014 already mandates "keyframes judged before animating"; judged against what was
+never stated.
+
+**The cost objection is dead.** Reconciliation is an LLM call over structured inputs, 1–3 s, and
+**D-006 routes it to `MiniMax-M3`, which the token plan covers** (`minimax-h3.md:880` — the plan
+covers M3/M2.7/image/speech; only H3 video is excluded). Gate model calls carry **no marginal
+cost** in Phase 1, so gating both candidates instead of one saves nothing by being skipped.
+
+**Filter-then-rank, never rank-then-filter.** Checking only the winner after selection is the
+tempting order and it is wrong: a sharp, well-composed picture of the **motorcycle** outranks a
+softer picture of the correct **bicycle**, wins, then fails the check — and the valid candidate has
+already been discarded. Selection among invalid options is meaningless. This is D-031 rule 2's
+rationale ("a score that could admit lets a very sharp picture of the wrong subject win") applied
+to the checklist rather than to the score.
+
+**Rejected.** **Three steps, reconciling only at Gate 5 on the clip** — the status quo; it pays
+$0.32 to learn something a free structured comparison knew at $0.15. **Reconciling only the
+best-of-2 winner** — the owner's proposed order; rejected on filter-then-rank above, and the cost
+argument that would have justified it does not hold under a plan-covered model. **Folding
+reconciliation into the witness call** — it would hand the witness the brief and break **I-8**,
+which is the one thing the blind witness exists to protect.
+
+**Confirmed-by.** A Gate 1 verdict records four step outcomes, not three. A keyframe whose witness
+observation contains no entity matching a `presence` criterion (D-043) fails Gate 1 and never
+reaches a clip call — a fixture with a deliberately wrong subject must fail at the image stage, and
+a green clip receipt for it is the regression. The witness call's inputs contain no manifest field
+(**I-8**, enforced at the port).
+
+---
+
+## D-043 | 2026-09-11 | Acceptance criteria are typed `presence` or `event`, and the type decides where they are checked
+
+**Chose.** Every acceptance criterion carries one of two structural types, and the type — not an
+author — decides which gates run it:
+
+| Type | Asserts | Checked at |
+|---|---|---|
+| `presence` | a thing is, or is not, in frame ("a bicycle", "no readable text") | **keyframe and clip** |
+| `event` | something happens over time ("the hero turns to face the door") | **clip only** |
+
+`mustNotShow` is always `presence`. Gate 5 still runs **every** criterion on the clip regardless of
+type, so the keyframe check is pure addition (`CLAUDE.md` ritual 7) and no criterion can become
+unchecked.
+
+**Why.**
+
+**A still cannot satisfy a motion criterion, ever.** Without the partition, D-042's reconcile step
+runs the full checklist against one frame, and every shot whose brief contains a verb fails a test
+it was structurally incapable of passing — the pipeline then regenerates keyframes forever chasing
+an impossible check. The partition is what makes D-042 implementable rather than a doom-loop
+generator.
+
+**The type is structural, so nothing computes and nothing judges.** It falls out of the criterion's
+own shape at authoring time, which is why it is neither a model call nor a heuristic.
+
+**Rejected.** **A freely declared `checkAt` field** — anything a layer writes, a layer can weaken;
+tagging every epistemic criterion "clip only" would gut the early check while technically violating
+no rule, which is weakening by routing and is what **D-034** forbids. This is the same reasoning
+that made claim-derived `mustShow` **computed from the script by code** rather than hand-authored.
+**Inferring the type from the criterion's wording** — "the hero turns to face the door" and "the
+hero faces the door" differ by one verb and need opposite answers; far too fragile for something
+that gates spend. **No partition at all, keyframe checks everything** — the doom loop above.
+**No partition, keyframe checks nothing** — the status quo D-042 exists to fix.
+
+**Confirmed-by.** Every criterion in a validated manifest carries a type; an untyped criterion fails
+schema validation. No `event` criterion appears in any Gate 1 verdict's checked set, and every
+`presence` criterion appears in both a Gate 1 and a Gate 5 verdict — a `presence` criterion absent
+from Gate 5 means the partition became a subtraction rather than an addition, which is the failure
+this decision guards.
+
+---
+
+## D-044 | 2026-09-11 | The frame-edge clipping veto is a closed question to the witness, not a deterministic sensor
+
+**Chose.** D-031's first veto — *the subject is clipped by the frame edge* — is answered by the
+**witness**, as a closed yes/no, and not by deterministic code. `WitnessObservation.entities[]`
+gains one field, **amending D-041's schema**:
+
+```ts
+clippedByEdge: boolean;   // "is any part of this subject cut off by the edge of the frame?"
+```
+
+The veto itself is unchanged: `veto(c) = 0` if any subject the manifest requires has
+`clippedByEdge: true`. Only its producer moves.
+
+**Why.**
+
+**As written, the veto had no mechanism and was silently off.** D-031 assigns it to deterministic
+code. Detecting it in code requires knowing **where the subject is** — a bounding box — and the
+repo's specialist-sensor list (`03-HOW-IT-WORKS` §6.2: ffprobe, ffmpeg filters, ArcFace-class
+identity, DINO/CLIP similarity, optical flow, OCR, ASR) contains nothing that locates an arbitrary
+subject. A veto that cannot run is worse than one that was never written, because the design reads
+as though the hazard is covered.
+
+**The hazard it covers has a 3:1 blast radius.** Under D-029 the canonical is both its own opening
+frame and the reference every derived keyframe composes from. A clipped canonical propagates the
+clipping into **three of five shots** — the same asymmetry that put best-of-2 on the canonical
+(D-030) and that ordered D-031's weights (T-8).
+
+**D-031 split two identical questions across the line.** *Occluded* is the subject cut off by
+another object, and D-031 gives it to the model. *Clipped* is the subject cut off by the frame edge.
+Same question, different occluder; there is no principle that separates them.
+
+**A detector would not buy determinism, only a second model.** I-7's rule is that **pixel
+measurements** belong to sensors — sharpness, exposure, loudness, black frames, frozen stretches.
+"Where does this subject end" is semantics wearing a measurement costume: it cannot be answered
+without knowing what the subject *is*. Option A replaces one model call with two.
+
+**It is free.** The witness call already happens on every candidate, and D-006 routes it to
+`MiniMax-M3`, which the token plan covers. One more closed field costs nothing.
+
+**Rejected — for now, explicitly not forever.** **An object detector producing a bounding box**
+(Grounding DINO / OWLv2 class). It is the better signal in one real respect: box completeness is a
+**continuous 0–1 term** that feeds D-031's weighted sum directly, where a boolean can only veto. It
+is rejected on dependency cost — a second vision model in the hot path, against D-006's single
+vision port, for one term — not on quality. **Parked as C-12 and decided by M-1**: if witness
+edge-clipping disagrees with human judgement often enough to matter, the detector earns its
+dependency. The field name is deliberately **mechanism-neutral**, so swapping the producer changes
+no consumer.
+
+**Also rejected.** **Leaving the veto assigned to code and building the detector now** — it makes a
+measurement question into an architecture commitment before anything is measured. **Dropping the
+veto** — D-031 established that a clipped subject is not a worse picture of the right thing but a
+picture of the wrong thing, and that reasoning is untouched by who detects it.
+
+**Confirmed-by.** Every `entities[]` entry in a Gate 1 verdict carries `clippedByEdge`. A fixture
+keyframe with a deliberately half-out-of-frame subject scores **0** and never wins best-of-2 — a
+non-zero score for it is the regression this decision exists to prevent. No second vision provider
+appears in the provider registry (`pnpm drift`); if one ever does, C-12 was reopened deliberately
+and says so.
+
+---
+
+## D-045 | 2026-09-11 | The score makes no vision call of its own; it reads Gate 1's verdict
+
+**Chose.** D-031's model terms — *is the face fully visible*, *is the subject occluded*, *how many
+subjects are present*, and now `clippedByEdge` (D-044) — are read from **Gate 1's recorded
+observation** (D-041). The scorer issues **no vision call**. Combined with D-033, which composes
+clip prompts from the same verdict, this makes **one witness call per image the only vision call
+anywhere in the pipeline**.
+
+**Consequence, and it lands on the gate rather than the scorer:** D-031 rule 5 requires model terms
+to run at **temperature 0**. Since those terms are now produced by Gate 1's witness, **Gate 1's
+witness call runs at temperature 0**. A verdict produced at any other temperature is not replayable,
+and D-031 rule 5 requires the score to be replayable.
+
+**Why.**
+
+**A second pass over one image can disagree with the first, and this is settled law in the repo.**
+D-033 refused a fresh vision call at L3 for exactly this reason: it "can disagree with Gate 1's,
+leaving two records of one frame and no rule for which wins". A scorer's own call is the same
+pattern one stage earlier — Gate 1 admits a candidate whose witness saw two subjects, the scorer's
+call sees three, and a veto fires on an image the gate just passed.
+
+**At temperature 0 a duplicate call returns a duplicate answer.** Same model, same image, same
+question. Where the two calls *would* differ, they differ because the questions differ — which is
+two standards for one frame, not a second opinion.
+
+**Call count.** Best-of-2 with a separate scorer call is four vision passes on the canonical instead
+of two. Not a money argument — D-006 routes vision to `MiniMax-M3` and the token plan covers it
+(`minimax-h3.md:880`) — but it is two more chances to produce a conflicting record.
+
+**Rejected.** **A dedicated scoring call per candidate** — the disagreement problem above; its one
+genuine merit is that scoring questions could be asked more precisely than a blind witness's, and
+that merit is better taken by improving the witness schema, which every consumer then shares.
+**Both calls holding a veto, conservative on disagreement** (any no means no) — the owner's
+proposal, and the reading of "veto" is correct; it fails on mechanism, because temperature 0 makes
+the second call redundant, and because AND-ing two calls with false-reject rate `r` gives
+`1 − (1 − r)²` — roughly doubling false rejects on the canonical. That rate **is M-1**, the number
+that decides whether twelve seeds fit the $40 budget, so the guard would be paid for out of the seed
+library. **The concern behind it is real and is answered by D-046 instead**, which puts the vetoes
+in the one place that can already reject.
+
+**Confirmed-by.** Exactly one vision call appears in the receipts per generated image — a second
+receipt against the same asset means a scorer or composer started re-looking. Gate 1's witness call
+records `temperature: 0`. Replaying a recorded score from its verdict reproduces the recorded
+winner.
+
+---
+
+## D-046 | 2026-09-11 | The vetoes move into Gate 1; the score contains no rejecting term
+
+**Supersedes** the placement of the vetoes in **D-031**, and only their placement. The veto
+*conditions* are unchanged, the reasoning for them is unchanged, and the rest of D-031 stands.
+
+**Chose.** D-031's two veto conditions — **a required subject clipped by the frame edge** (D-044),
+and **the wrong number of subjects present** — become **failure conditions of Gate 1's reconcile
+step** (D-042). They are removed from the score. The formula loses its veto factor:
+
+```
+was:   score(c) = veto(c) × Σ wᵢ · normalise(paramᵢ(c))
+now:   score(c) =            Σ wᵢ · normalise(paramᵢ(c))      over survivors only
+```
+
+A candidate meeting a veto condition **fails Gate 1** and is never scored.
+
+**Why.**
+
+**As ratified, a vetoed candidate could win.** If both best-of-2 candidates are vetoed, both score
+**0**, and 0 versus 0 is a **tie** — which D-031 rule 4 resolves as *first-generated wins*. So a
+clipped or miscounted image becomes the canonical, and under D-029 the canonical is the reference
+every derived frame composes from: **the error propagates into three of five shots**, which is the
+exact harm D-031 wrote the vetoes to prevent. Nothing in D-031 says a zero score is disqualifying —
+it says the score never *admits*, which forbids rescuing a Gate 1 failure and says nothing about a
+zero winning a tie. That gap is the **T-3 failure mode**: a rule whose intent everyone agrees on,
+left implicit, behaving differently from how it reads.
+
+**A veto is a rejection wearing a score's costume.** Zeroing a score is not ranking. Gates admit and
+reject; scores order survivors. Putting the only rejecting term inside the ranker is what made the
+tie reachable, and moving it makes **D-031 rule 2 — "the score ranks; it never admits" — literally
+true** rather than nearly true, because the score then contains no term that can reject anything.
+
+**One place says no, and it is the place that already says no.** Gate 1 is binary, runs first, and
+under D-042 already reconciles the observation against the brief. The veto conditions are checks of
+exactly that kind. This is the owner's "if any says no, it is no" made structural instead of
+procedural.
+
+**No new work, no new call.** Both conditions read fields D-041 and D-044 already put in the
+observation, and D-045 has the scorer reading that same verdict. Nothing is generated or measured
+that was not already.
+
+**Consequence, deliberately surfaced rather than hidden.** Zero survivors is now **reachable**:
+both candidates vetoed means both fail Gate 1, where previously one silently won on a tiebreak. That
+is correct behaviour and it exposes a policy that has never been written — what happens when
+best-of-2 yields no survivor. D-027 holds two image calls in reserve, enough for exactly one more
+pair; beyond that nothing is specified. **This decision does not answer it**, and records it as the
+open question it has been since D-030.
+
+**Rejected.** **Keeping the vetoes in the score and adding "a zero score can never win"** — the
+minimal patch; it works, and it leaves the ranker holding a rejecting term, so the next rule written
+about ties or thresholds has to remember the exception. Fixing the symptom where the design is wrong
+about which component owns a decision. **Keeping the vetoes in the score and forbidding ties at
+zero** — same objection, plus it makes rule 4's tiebreak conditional on a value, which is a second
+implicit rule of the kind that produced this bug. **Leaving it** — a vetoed canonical reaching three
+of five shots is not a tolerable failure.
+
+**Confirmed-by.** The score function contains no multiplicative or conditional zeroing term
+(readable in one place, checked by review of the scorer). A fixture pair where **both** candidates
+have a clipped subject produces **zero Gate 1 survivors** and no canonical — the regression is any
+run in which such a pair yields a winner. Every recorded score is strictly greater than zero, since
+a candidate that would have scored zero never reaches the scorer.
+
+---
+
+## D-047 | 2026-09-11 | When best-of-2 yields no survivor: one informed repair call, then fail the reel
+
+**Chose.** The policy for the case **D-046** made reachable — both canonical candidates fail Gate 1,
+so nothing reaches the scorer.
+
+1. **One informed repair call.** A single image call, not another best-of-2 pair. Its prompt
+   consumes **both** failure verdicts.
+2. **If it passes, it is the canonical outright** — a sole survivor, nothing to rank.
+3. **If it also fails, the reel fails.** No canonical is generated, no derived keyframes are
+   attempted, no clip is submitted.
+
+**Why.**
+
+**The slot was already budgeted; only the call was never specified.** C-5, resolved by D-027,
+allocates the two reserve calls in its own words: *"one for a both-failed canonical, one for a
+consistency repair."* This decision writes down what that call is.
+
+**Single, because repair is correction and best-of-2 is selection.** D-030 bought two candidates to
+create the pipeline's **only selection point**. A third and fourth candidate would not select
+better; they would re-roll. Spending both reserve slots here also strands the consistency repair
+C-5 allocated the other one to.
+
+**Informed, because D-033 already settled the principle** for clip retries: *a retry that cannot see
+why the previous take failed is a re-roll, not a retry.* The same applies one layer up, and the
+verdicts are already recorded (D-041).
+
+**Failing is right because three failures is a signal, not bad luck.** Three Gate 1 failures on one
+manifest entry points at the entry — a subject the image model will not render as described —
+rather than at variance. Further calls are money spent against a broken brief.
+
+**Failing is cheap, and that is the cheap-kill design working.** The reel dies at roughly **$0.45 of
+images with $0 of video**, against $2.20 for a completed reel. D-023 and D-014 exist to make
+failures land here.
+
+**Shipping the reel anyway is not degradation, it is a different product.** Derived keyframes
+compose *from* the canonical, so no canonical means no derived frames either: the reel collapses to
+all-`text-to-video` with no identity consistency in the subject that, by D-029's ranking, appears in
+more shots than any other. That is the outcome the entire keyframe spend exists to prevent, and
+shipping it silently violates **I-4** — degradation is recorded or it does not happen.
+
+**Rejected.** **A second best-of-2 pair** — spends both reserve slots, strands the consistency
+repair, and buys selection where the problem is correction. **Retry until it passes** — the surveyed
+evidence is that retry-until-pass mostly burns money (D-024's reasoning, same shape). **Falling back
+to an all-t2v reel** — above; it is a different product wearing the same name. **Promoting the
+next-ranked subject to canonical** — the ranking is by shot count (D-029), so the substitute is by
+construction the *less* load-bearing subject, and the shots that most needed consistency are exactly
+the ones that lose it. **Holding the failed keyframe as a still** — D-025's fallback and it does not
+transfer: that one holds a keyframe that **passed** Gate 1, and here nothing has.
+
+**Confirmed-by.** A fixture manifest entry that cannot pass Gate 1 produces exactly **three** image
+receipts and **zero** video receipts, and the reel is marked failed with all three verdicts
+attached. No run produces four image calls against one canonical entry. No reel ships with a failed
+canonical recorded in its receipts.
+
+---
+
+## D-048 | 2026-09-11 | A declared state change spends a reserve slot, and the canonical repair has first claim
+
+**Chose.** Two things, both about the reserve D-027 holds.
+
+1. **D-037's `end_image_url` pin is a planned call, not a reserve call.** A reel declaring one
+   discrete state change plans **5**, leaving **one** reserve slot rather than two.
+2. **The canonical repair (D-047) has first claim on the reserve.** Where one slot must cover both a
+   both-failed canonical and a consistency repair, the canonical takes it.
+
+**Why.**
+
+**C-5's resolution is already broken in Phase 1, and the note on it says the wrong phase.** C-5
+recorded that its resolution *"reopens if Phase 2 takes a config that plans 5 or 6."* **D-037 was
+ratified after D-027** and adds +1 image call to any reel declaring a state change, so the config
+plans 5 **in Phase 1**. That is precisely the option C-5 rejected, with precisely the problem C-5
+stated against it: *"The same single reserve slot has to cover both a consistency repair and a
+both-failed canonical. It can only cover one."* Nothing was wrong with either decision alone; their
+interaction was never priced.
+
+**The priority is not close.** A both-failed canonical **fails the reel** (D-047) — it is the
+reference for three of five shots. A consistency repair that cannot be funded degrades **one**
+derived frame. Same 3:1 asymmetry that produced D-030, D-031's weighting and D-044.
+
+**Pre-flight can see this before spending, so it should say so.** I-1 requires the cap enforced
+before spend, never reported after; the reserve size is a function of the declared plan, so a reel
+that declares a state change **knows at plan time** that it has one repair, not two. That is a
+number pre-flight reports, not a surprise discovered mid-run.
+
+**Rejected.** **Raising the ceiling 6 → 7 for state-change reels** — the repo already closed this
+shape: *"raising a cap to fit a config is the wrong direction"* (Config B, image-call cap 6 → 8).
+**Taking D-037's pin out of the reserve instead of the plan** — it makes the pin invisible to
+pre-flight, so a reel's real call count is only knowable after it runs, which is I-1 inverted.
+**Forbidding a declared state change while any reserve is held** — D-037 exists because a
+state-changing reel cannot be expressed otherwise; this would delete the capability to protect the
+budget for it. **Giving the consistency repair first claim** — it protects one frame at the cost of
+the whole reel.
+
+**The remainder, recorded rather than invented.** What happens when a consistency repair is needed
+and the reserve is already spent on the canonical is **not decided here**. The options are a failed
+derived keyframe falling back to `text-to-video` for that shot, or the reel failing as in D-047;
+both have consequences that deserve their own entry rather than a clause in this one.
+
+**Confirmed-by.** Pre-flight's reported plan for a reel declaring a state change shows **5 planned,
+1 reserve** — a reel reporting 4 planned with a declared state change has lost the pin from its
+estimate. No reel's image receipts exceed **6**. A fixture reel that declares a state change **and**
+suffers a both-failed canonical spends its one reserve slot on the canonical repair, and any
+consistency repair in that run is refused rather than silently funded.
+
+---
+
+## D-049 | 2026-09-11 | The set-consistency gate is specified, named Gate 1S, and runs across the pool at L2
+
+**Chose.** The gate that four ratified decisions already depend on is written down.
+
+**Where.** At **L2**, after every keyframe has passed Gate 1 individually, before any clip is
+submitted. Gate 1 judges one image; **Gate 1S is the first check across the set**.
+
+**Named `1S`, deliberately not renumbered.** D-031, D-033 and D-037 cite gates by number.
+Inserting an integer would shift the meaning of numbers inside already-ratified entries, which
+append-only forbids in substance even where it permits it in form.
+
+**What it compares.** Each **derived** keyframe against the **canonical**, for identity of the
+subject they share. Under D-029 the canonical is the reference every derived frame was composed
+from, so it is the reference drift is measured against — there is no separate ideal to compare to.
+
+**Mechanism, two stages.**
+
+1. **Embeddings rank suspicion.** DINO/CLIP cosine between each derived frame and the canonical,
+   over the shared subject. Already in the specialist-sensor list (`03-HOW-IT-WORKS` §6.2).
+2. **One grid model call adjudicates.** A contact sheet of the pool, closed questions only — *"is
+   the subject in image 2 the same individual as in image 1?"* Its answer is what passes or fails.
+
+**The embeddings never reject on their own, and that is the point.** Two legitimate shots of one
+subject differ in pose, framing and lighting, so cosine is **honestly lower** between them without
+anything being wrong. A bare threshold would fail correct frames at a rate nobody has measured.
+Embeddings route attention; the model decides. This is the coarse-then-zoom recipe of
+`03-HOW-IT-WORKS` §6.2, and it keeps **I-16** intact — the thing that ranks is not the thing that
+rejects.
+
+**Excludes declared FLF2V pairs** (D-037) — without that exclusion every state-changing reel fails
+its own gate, which is T-2.
+
+**The suspicion threshold lives in config, provisional and unmeasured**, exactly as D-031's weights
+do, and for the same reason: tuning it needs M-1's data. It sets how many pairs reach the model
+call, never what passes.
+
+**Why.**
+
+**It was load-bearing and absent.** D-027/C-5 hold a reserve image call for its repair; D-037
+requires it to exclude FLF2V pairs and carries a `Confirmed-by` test asserting it does; T-2 warns
+about its behaviour; §4.1's cost table prices it at `~$0, ~4 s, local embeddings + one grid model
+call`. It appeared in **no** part of the L0→L6 flow. A gate with a budget line, a test and a trap,
+and no specification, is the shape of something that gets implemented four different ways.
+
+**Cost is not a reason to skip it.** Embeddings are local; the grid call runs on `MiniMax-M3`, which
+the token plan covers (`minimax-h3.md:880`). **~$0** — and it protects up to three image calls and
+five clips.
+
+**Rejected.** **Threshold-only, no model call** — fails correct frames whenever a subject
+legitimately changes pose between shots, and the threshold that would not is one nobody has
+measured. **Model-only over every pair, no embeddings** — quadratic in pool size for a pool that
+D-038 caps at depth 1 anyway, and it discards a free signal. **Per-image, folded into Gate 1** —
+Gate 1 runs before the pool exists; a set check cannot be a per-image check by construction.
+**Giving it an integer gate number** — renumbering references inside ratified decisions.
+
+**Confirmed-by.** A fixture pool whose derived frame shows a visibly different individual fails
+Gate 1S and no clip is submitted from it. A fixture pool containing a **declared** FLF2V pair
+(D-037) passes — the pair is excluded from the drift comparison, and a failure there is T-2
+reappearing. Gate 1S appears in the receipts of every reel with at least one derived keyframe, and
+in none with zero. No embedding score alone produces a fail verdict without an accompanying model
+adjudication (**I-16**).
+
+---
+
+## D-050 | 2026-09-11 | A derived keyframe that fails Gate 1S and cannot be repaired falls back to text-to-video
+
+**Chose.** When a derived keyframe fails **D-049**'s Gate 1S:
+
+1. **Repair it, if a reserve slot is free** — one informed image call, consuming the verdict.
+2. **If no slot is free** — because the reel plans 5 (D-048) or the canonical repair already took
+   it (D-047/D-048) — **discard the frame.** Its shot falls back to `text-to-video` with an
+   explicit `aspect_ratio: 9:16`, and the reel **records the degradation**.
+3. **The reel does not fail**, and the shot is never cut.
+
+**Why.**
+
+**The blast radius is one shot.** A derived frame is frame 1 of a single shot (D-029). Failing a
+whole reel over it is the disproportion D-025's ladder exists to prevent, and **I-12** forbids
+cutting the shot outright.
+
+**It trades down from nothing.** The discarded frame failed *because its identity was wrong*. A t2v
+shot has no identity anchor; the failed frame had an **incorrect** one. There is no consistency
+being surrendered that the frame actually possessed.
+
+**It is free.** `t2v` and `i2v` cost the same $0.32 in §4.1's unit table, so the fallback spends
+nothing and the budget is unaffected.
+
+**It is not unguarded, and this is the load-bearing part.** **Gate 5 still runs on the clip.** If
+the t2v shot fails to show what the brief requires, `mustShow` catches it there and D-024's take
+ladder applies as normal. The check is not dropped — it moves downstream to a gate that already
+exists and already runs on every shot.
+
+**Recording it is mandatory, not a nicety.** **I-4**: degradation is recorded or it does not happen.
+A reel that quietly ships a shot with no identity anchor, where the plan bought one, is exactly the
+silent lowering of standard the gate system exists to make impossible.
+
+**Rejected.** **Failing the reel** — D-047's answer for the canonical, and it does not transfer:
+the canonical is the reference for three of five shots, a derived frame is one. **Accepting the
+inconsistent frame with a label** — `accept_with_label` fixes framing, not substance (**I-5**), and
+a subject that reads as a different individual is substance. **Cutting the shot** — I-12; narration
+is a separate T2A track (D-008) and removing picture desynchronises every beat after it.
+**Promoting an unrelated spare subject into the slot** — the shot's content is the epistemic
+layer's, not a resource-allocation outcome.
+
+**Confirmed-by.** A fixture reel with no free reserve and one Gate 1S failure produces a shot with
+**no image receipt**, a `text-to-video` video receipt carrying an explicit `aspect_ratio: 9:16`, and
+a recorded degradation naming the shot and the gate. The reel completes rather than failing. No run
+produces a clip generated **from** a keyframe that failed Gate 1S — a fallback that silently used
+the bad frame is the regression this decision exists to prevent.
+
+---
+
+## D-051 | 2026-09-11 | Gate 4's witness sees the whole clip, not sampled frames
+
+**Chose.** The witness at **Gate 4** receives the **full clip as video input**. Sampled frames
+remain implemented and are the recorded fallback. The mode is recorded in every verdict's
+`coverage.strategy` — `'full'` for video, `'uniform'` or `'scene'` for frames — which the `Verdict`
+type already admits.
+
+**Scope: Gate 4 only.** Gate 1 takes a still because its subject is a still. **Gate 7** (the cut
+gate) keeps its specified frame strip over the assembled sequence; nothing here requires changing
+it and it has not been analysed.
+
+**Answers the remaining half of O-6.** The other half was never open: **D-006 (2026-09-03) already
+routes "Visual Witness, Encounter Reconciler, keyframe judge" to `MiniMax-M3`**, and this design
+did not notice for eight days.
+
+**Why.**
+
+**D-043 made this decisive, and it is an argument that did not exist before today.** D-043 splits
+acceptance criteria into `presence` (checkable on a still) and `event` (only checkable on the clip),
+and defers `event` criteria to Gate 4 **precisely because motion is required**. A witness given only
+sampled frames checks those criteria on stills again — more of them, but stills. Eight uniform
+frames across an 8-second clip is one per second, and a half-second action can fall entirely between
+samples. **D-041's schema carries `actions[].completes`**, which is a temporal property by
+construction and cannot be observed from independent frames at all.
+
+**The capability is READ, not assumed, and the old leaning predates the read.** `07-BUILD` Q9 leans
+"frames as the portable baseline; experiment on M3's video input". `building-blocks.md:165` and
+`harness-sdks.md:21` then recorded the spec: M3 accepts `video_url`, inline ≤50 MB, MP4/AVI/MOV/MKV,
+with a Files API path (`mm_file://`) to 512 MB beyond that — and building-blocks' own note reads
+*"send the whole clip as a blind witness — no frame sampling needed."* An 8-second 768P clip is far
+under the inline limit.
+
+**Both arguments for frames are gone.** *Portability* — D-006 locks vision to one model, so there is
+no second vendor to stay portable for in Phase 1. *Cost* — the token plan covers M3
+(`minimax-h3.md:880`), so neither mode has a marginal cost.
+
+**The accuracy counterweight is narrower than it looks.** Every figure the design cites —
+Artifact-Bench, VideoWeaver's coarse-then-zoom — measured **frames**, so video input is the less
+evidenced path. But **I-7 already gives motion artifacts to ffmpeg** (`freezedetect`, `blackdetect`,
+optical flow). Video input is not being asked to detect artifacts, which is the task judges are
+documented as poor at. It is being asked closed semantic questions about events over time, which is
+the task they are documented as good at.
+
+**The fallback costs almost nothing to keep.** The image-input path is not a second implementation
+built for this decision — **Gate 1 needs it for stills and Gate 7 needs it for frame strips**, so it
+exists regardless. Keeping it wired for Gate 4 is configuration, not new work, and it is the path
+taken when a clip exceeds the inline limit or the provider refuses the format.
+
+**One honesty constraint, from I-6.** `coverage.strategy: 'full'` means **the whole clip was
+supplied**, never that the model attended to every frame — M3's internal sampling is undocumented.
+That limitation is recorded in `coverage.limitations` rather than implied away. A coverage field
+that overclaims is worse than a smaller one that does not.
+
+**Rejected.** **Sampled frames as the default** — the pre-read leaning; it cannot check the `event`
+criteria D-043 exists to defer to this gate, which makes the partition pointless. **Video with the
+frames path dropped** — leaves no route for a clip over the inline limit and removes the
+comparison M-1 needs. **Deciding it by measurement first** — the measurement is M-1, which does not
+run until a seed batch runs, and the pipeline cannot be built with the input mode undefined; the
+mode is config and recorded per verdict, so M-1 measures it as a variable rather than being blocked
+by it. **Both modes on every clip, reconciled** — two records of one clip with no rule for which
+wins, which is **I-15**.
+
+**Confirmed-by.** Every Gate 4 verdict records `coverage.strategy`, and a run with the default
+config records `'full'`. A clip exceeding the inline limit produces a verdict recording a frames
+strategy and a stated limitation, not a failed gate. `coverage.limitations` on a `'full'` verdict
+names the undocumented internal sampling — a `'full'` verdict claiming complete attention is the I-6
+violation this guards. No verdict carries two observations of one clip (**I-15**).
+
+---
+
+## D-052 | 2026-09-11 | Phase 1 runs one gate profile, in full; the tiered set is parked with the horizontal case
+
+**Chose.** Phase 1 has **one lane and one gate profile**, and every gate in it runs: Gate 1, Gate 1S,
+Gates 2–5 per take, Gate 6 per join, Gates 7–8 on the cut. The **profile is a config object** and
+**what ran is recorded on every verdict** (I-6), per `07-BUILD` Q10's leaning. **No lighter set is
+defined**, and the question of one is parked with the horizontal branch case. This answers the
+remaining half of **O-5**.
+
+**Why.**
+
+**The question's motivation does not survive contact with the billing.** `07-BUILD` Q10 asks for
+"a lighter set for explicitly fictional speculative content" — a cost-saving question. **D-006**
+routes all vision and reconciliation to `MiniMax-M3`, and the token plan covers it
+(`minimax-h3.md:880` — the plan covers M3/M2.7/image/speech; only H3 video is excluded). §4.1's own
+table prices every gate at **~$0** and ends "Gates are effectively free in money. **Only images and
+video cost.**" Running fewer gates in Phase 1 saves nothing.
+
+**The other thing a lighter set buys is latency, and Phase 1 has no use for it.** **D-015** generates
+the seed library **offline**, which makes wall-clock worth $0 — the error this design has now made
+twice and named as such. Gate latency matters at the **horizontal branch**, where a person is
+waiting and the 5–10 s target still applies. That is where the question belongs.
+
+**I-7 is untouched and must not be read as supporting a lighter set.** Cheapest-first gate ordering
+is a **correctness** rule — deterministic sensors own pixels because judges score under 10% on
+fine-grained artifact detection — not an economy. Ordering gates cheapest-first and *omitting* gates
+are unrelated.
+
+**Defining a tier for a lane that has no design is inventing policy for imaginary traffic.** The
+horizontal case is the largest genuinely open design area in this work and has never been specified.
+A gate profile written for it now would be written against assumptions nothing has tested.
+
+**Rejected.** **Defining a witness-lite tier for speculative content now** — above; and the name it
+would have used is removed by D-053. **Making the profile a hardcoded constant rather than config** —
+the profile is the thing that must differ by lane once a second lane exists, and I-6 requires
+recording what ran, which presumes it can vary. **Dropping Gate 8 (`ks:epistemic`) in Phase 1** — it
+is the only gate that checks the thing KnowScroll exists to get right.
+
+**Confirmed-by.** Every reel's receipts name the profile that ran and list each gate's verdict; a
+reel with a missing gate verdict and no recorded profile change is the failure. Exactly one profile
+is defined in Phase 1 config. `pnpm cost` attributes $0 to gates and non-zero only to image and
+video receipts — a gate with a marginal cost means something is no longer on the token plan and the
+reasoning above needs re-reading.
+
+---
+
+## D-053 | 2026-09-11 | "Witness-lite" is dropped; there is one witness, and the input differs
+
+**Chose.** The term **"witness-lite" is removed** from the design. There is **one witness** — one
+contract, one model (D-006), one blindness rule (I-8), one temperature (D-045). What differs between
+Gate 1 and Gate 4 is **the input**: a still, or the whole clip (D-051). D-041's single
+`WitnessObservation` type already expresses the difference — the temporal block is populated for a
+clip and absent for a still.
+
+Where the term appears, it is replaced by naming the input: *"the witness, on the keyframe"*.
+Affected: `VideoGenerationFlow.md` §1, `03-HOW-IT-WORKS.md` §7.1, `04-FAST.md` §2.
+
+**Why.**
+
+**The name is an affordance for a violation the design has already forbidden.** "Lite" describes a
+*weaker gate*. What is actually smaller is the **input**, not the standard. A term implying two
+witnesses with two standards invites someone later to make it genuinely lighter — a cheaper model,
+fewer questions, a laxer threshold — which is **D-034**'s weakening-by-routing with a different
+mechanism, and **I-9**'s "add, never subtract" inverted. Names that make the wrong change feel
+natural are how a forbidden thing gets done by someone acting in good faith.
+
+**It was never defined, and by the time it was, it had no work left to do.** The word appeared in
+`03-HOW-IT-WORKS` §7.1's diagram and `04-FAST` §2's timeline and nowhere else — never in a
+definition. **D-041 and D-042** then specified what Gate 1's witness is, and once "same contract,
+same model, same blindness, one still, temporal block absent" is written down, the adjective adds
+nothing a reader could not get from "on the keyframe".
+
+**Precedent, with its limit stated.** **D-039** dropped "reel type" rather than defining it, because
+inventing a meaning after the fact to keep an old sentence true is how an undefined concept becomes
+load-bearing. This is *not* that case — "witness-lite" now **has** a definition, so it is dropped for
+a different reason: the definition it received makes the name inaccurate.
+
+**Rejected.** **Keeping the term with D-041's definition attached** — the cheapest option, and it
+leaves a name that contradicts its own definition on every reading; a reader who meets the word
+before the definition learns the wrong thing first. **Renaming it — "witness-still", "keyframe
+witness"** — a new noun for a thing that is not a separate thing; the fix is removing the need for a
+term, not choosing a better one. **Leaving the harness docs and changing only this design** — the
+divergence is the drift the term itself would cause, now split across two repositories' worth of
+documents.
+
+**Confirmed-by.** The string `witness-lite` appears in no **live design document** — nothing under
+`docs/founding/reel-creation-engine/` or `docs/founding/video-harness/`, and in no schema or field
+name. A grep-level check that fails if it returns, the same mechanism D-039 uses. **The append-only
+records are deliberately exempt**: `steering/DECISIONS.md` and `steering/JOURNAL.md` keep every
+earlier use, including D-030's and D-033's, because editing them to satisfy a later decision is the
+history-rewriting the append-only rule exists to prevent. One witness role is configured, not two
+(`05-PROVIDERS` `"witness"`), and no gate configures a different model or temperature for a still
+than for a clip.

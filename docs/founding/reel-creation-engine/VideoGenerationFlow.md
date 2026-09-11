@@ -1,5 +1,9 @@
 ---
-status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-040
+status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-053
+note: the gates cluster was specified on 2026-09-11 — D-041…D-053. D-046 moved D-031's vetoes out
+  of the score into Gate 1, so §1's L2 block and O-16 below are amended in place; the score formula
+  no longer carries a veto factor. D-049 adds **Gate 1S**, the set-consistency gate, which four
+  ratified decisions already depended on and which appeared nowhere in this flow.
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -51,6 +55,13 @@ L1  PLAN            structured model call → shot list + KEYFRAME MANIFEST    S
                     each shot carries acceptance criteria written NOW:
                       mustShow · mustNotShow · textPolicy · audioPolicy
                       duration · camera (MiniMax's closed enum)        D-033
+                    every criterion is typed by its own SHAPE          D-043
+                      `presence` — a thing is/is not in frame → checked
+                        at the KEYFRAME and the clip
+                      `event`    — something happens over time → clip only
+                      mustNotShow is always `presence`
+                      not a field anyone authors: a free `checkAt` flag
+                      would let a layer weaken the early check by routing
                     the manifest names every distinct subject and which
                     shots reference it — props declared here, never later
                     JSON, schema-validated; the canonical entry declares
@@ -64,10 +75,16 @@ L2  KEYFRAMES       built as a POOL, before shots are allocated             D-02
                     ├─ CANONICAL · rank 1, best-of-2                   2 calls
                     │    two renderings of ONE manifest entry, differing
                     │    only on the declared `varyOn` axis            D-032
+                    │    BOTH candidates go through GATE 1 first; the
+                    │    score ranks SURVIVORS ONLY and never admits
                     │    winner picked by score, higher wins           D-031
-                    │      veto x SUM(w_i * normalise(param_i))
-                    │      vetoes: subject clipped · wrong subject count
+                    │      SUM(w_i * normalise(param_i))   — no veto factor:
+                    │      the vetoes are GATE 1 conditions now        D-046
+                    │      terms are READ from Gate 1's verdict; the
+                    │      scorer makes no vision call of its own      D-045
                     │      reference quality outranks composition (T-8)
+                    │    zero survivors → ONE informed repair call (not a
+                    │      pair) → if that fails too, the reel fails    D-047
                     │    IS frame 1 of its own shot, AND the reference
                     │    the derived frames are composed from   (tiers collapsed)
                     │         │
@@ -78,13 +95,56 @@ L2  KEYFRAMES       built as a POOL, before shots are allocated             D-02
                     └─ everything else · text-to-video, aspect_ratio 9:16  $0
                          solid/black backgrounds are ffmpeg `color`,       $0
                     plan 4 calls · ceiling 6 · 2 held in reserve      D-027
+                    a declared state change PLANS 5, holding only 1;
+                    the canonical repair has first claim on it        D-048
                     max tree depth 1 — no grandchildren               D-038
                     a lineage reference is paid for by the reel that
                     generated it; reuse downstream is $0              D-040
                     │
-      ╔═ GATE 1 ═══ technical + text + witness-lite ════════════════════════╗
+      ╔═ GATE 1 ═══ FOUR steps, not three — same ladder as Gates 2→5,  D-042 ╗
+      ║   run on ONE still instead of many frames:                          ║
+      ║     technical → text → blind witness → RECONCILE vs the brief       ║
+      ║   the reconcile step is what was missing: nothing compared the      ║
+      ║   observation to the manifest entry, so a keyframe of the WRONG     ║
+      ║   subject passed and died at the $0.32 clip, not the $0.15 image    ║
+      ║   it checks the `presence` criteria only — an `event` criterion     ║
+      ║   cannot be satisfied by a still at all                       D-043 ║
+      ║   the two vetoes are FAILURE CONDITIONS here, not score terms D-046 ║
+      ║   witness runs at temperature 0, so the score it feeds replays D-045║
       ║  FAIL → regenerate the KEYFRAME only. Never reaches the clip stage. ║
       ║  (D-014 already mandates "keyframes judged before animating")       ║
+      ╚═════════════════════════════════════════════════════════════════════╝
+                    │
+      ── the verdict carries a STRUCTURED `WitnessObservation`, not prose,
+         and carries it on `accept`, not only on failure               D-041
+         ONE witness, not two — same contract, model, blindness and
+         temperature; only the INPUT differs, a still here and the
+         whole clip at Gate 4. No separate name for the still case:
+         a "lighter" name would describe a weaker gate, and what is
+         smaller is the input                                          D-053
+         one type for still and clip; the temporal block (`actions`,
+         `eventOrder`) is simply absent on a still
+         entities[]: label (the witness's OWN words — it is blind, I-8) ·
+           count · position · prominence · faceVisible · occluded ·
+           clippedByEdge (the witness answers this, not a detector) D-044
+         plus framing · setting · lighting · readableTextPresent ·
+           ambiguities · unsafeDepictions
+                    │
+      ╔═ GATE 1S ═ SET CONSISTENCY — the first check ACROSS the pool  D-049 ╗
+      ║   runs at L2 once every frame has passed Gate 1 individually        ║
+      ║   compares each DERIVED frame to the CANONICAL, for identity        ║
+      ║   of the subject they share — the canonical is the reference        ║
+      ║   they were composed from, so it is what drift is measured against  ║
+      ║     stage 1  DINO/CLIP cosine RANKS SUSPICION — never rejects       ║
+      ║     stage 2  one grid model call ADJUDICATES, closed questions      ║
+      ║   embeddings cannot reject alone: two honest shots of one subject   ║
+      ║   differ in pose and framing, so cosine drops with nothing wrong    ║
+      ║   EXCLUDES declared FLF2V pairs — without it every state-changing   ║
+      ║   reel fails its own gate (T-2)                                D-037║
+      ║   suspicion threshold in config, provisional, needs M-1             ║
+      ║  FAIL → repair from reserve if free; else DISCARD the frame and     ║
+      ║         that shot falls back to t2v, degradation recorded     D-050 ║
+      ║         the reel does not fail · Gate 5 remains the backstop        ║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
       ── compose clip prompts HERE, not at L1                        D-033
@@ -109,7 +169,13 @@ L3  CLIPS           join mode declared per reel: `cut` (default) or    D-036
       ║             silencedetect, ebur128 ─────────────── <1 s, FREE       ║
       ╠═ GATE 3 ═══ text (OCR) · audio (ASR + music/speech) ──── 1–5 s      ║
       ╠═ GATE 4 ═══ witness — vision model, BLIND to the brief ── 2–10 s    ║
+      ║             sees the WHOLE CLIP as video, not sampled frames  D-051 ║
+      ║             M3 takes video_url inline <=50 MB · frames stay the     ║
+      ║             recorded fallback · coverage.strategy says which ran    ║
+      ║             `full` means the clip was SUPPLIED whole, never that    ║
+      ║             the model attended to every frame — I-6                 ║
       ╠═ GATE 5 ═══ brief — reconcile witness observations vs L1 ─ 1–3 s    ║
+      ║             runs EVERY criterion — `presence` and `event`      D-043║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │  FAIL → S-3 retry ladder, then S-4 fallback
                     │
@@ -399,6 +465,8 @@ Clips       40 s x $0.04                                 =  $1.60
                                                            -------
                                                             $2.20
 plan budget 4 calls · hard ceiling 6 · 2 held in reserve
+  but a reel declaring a discrete state change (D-037) PLANS 5 and holds
+  only 1, and the canonical repair takes it first              D-048
 ```
 
 **Superseded two-tier arithmetic**, kept for the record: `Tier A` 2 background plates + 1 hero =
@@ -494,11 +562,11 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | O-13 | **CLOSED by D-039 (2026-09-11): the term is dropped.** "Reel type" entered once in conversation while scoping keyframes, and **D-029 then scoped keyframes per reel** — the only job the phrase had. Defining it after the fact so the sentence containing it stays true is how an undefined concept becomes load-bearing without anyone deciding it should. A format-preset concept may be designed later on its own terms; D-036's join mode and D-033's camera enum are the kind of fields it would carry. | L1 |
 | O-14 | **ANSWERED by D-040 (2026-09-11).** The reel whose job **generated** the reference pays in full; later reels in the same branch lineage reuse it at **$0** with no image receipt. Amortising would need pre-flight to price a reel against reels that do not exist yet, which it structurally cannot do. Accepted consequence: the **first reel in a lineage is the most expensive**, and is refused if it alone breaches $3.00 — correct under a per-reel cap. No conflict with D-029: per-reel scoping exists because *unrelated* reels go stale, while a branch **is** derived from its parent by construction. | budget |
 | O-15 | **ANSWERED 2026-09-11 — yes.** `fal-ai/minimax-h3-turbo/image-to-video` exposes `end_image_url`. Full schema read: `prompt`, `duration`, `resolution`, `seed`, `enable_safety_checker`, `sync_mode`, `prompt_expansion_mode`, `image_url`, `end_image_url`. **D-019 recorded only t2v and i2v and was incomplete.** Riders: `end_image_url` may be given **alone** (end-only, "the output canvas follows this image"); **both omitted yields text-to-video** — the silent-16:9 path D-029 guards, now confirmed from schema rather than inferred; resolution enum is `480P, 768P, 1080P`, not the 2K/4K of the non-turbo path. Settles C-6 (D-037) and prices the chain option in D-036. | L3 |
-| **O-16** | **ANSWERED in shape by D-031 (2026-09-11); values still open.** Candidates are ranked by a **score** — `veto × Σ wᵢ·normalise(paramᵢ)`, **higher wins** (a score, not a cost: an `argmin` would silently keep the worse candidate every time, which is T-3's bug in a different unit). Deterministic sensors own pixels; the model gets **only closed yes/no questions**; no open "which is better" call exists. Two **vetoes** zero the score outright — subject clipped by the frame edge, wrong number of subjects — because a reference derived from either propagates the error into every frame composed from it. **Reference quality outranks shot composition** (T-8): composition affects one shot, reference quality affects three of five, the same 3:1 asymmetry that produced D-030. The score ranks, never admits — Gate 1 stays binary and runs first. **Still open:** the parameter list and the weights are unmeasured and provisional, which is why D-031 puts them in config; tuning them needs M-1's data. | L2, Gate 1 |
+| **O-16** | **ANSWERED in shape by D-031 (2026-09-11); values still open.** Candidates are ranked by a **score** — `veto × Σ wᵢ·normalise(paramᵢ)`, **higher wins** (a score, not a cost: an `argmin` would silently keep the worse candidate every time, which is T-3's bug in a different unit). Deterministic sensors own pixels; the model gets **only closed yes/no questions**; no open "which is better" call exists. Two **vetoes** zero the score outright — subject clipped by the frame edge, wrong number of subjects — because a reference derived from either propagates the error into every frame composed from it. **Reference quality outranks shot composition** (T-8): composition affects one shot, reference quality affects three of five, the same 3:1 asymmetry that produced D-030. The score ranks, never admits — Gate 1 stays binary and runs first. **Still open:** the parameter list and the weights are unmeasured and provisional, which is why D-031 puts them in config; tuning them needs M-1's data. **AMENDED by D-046 (2026-09-11): the vetoes are no longer in the score.** As ratified, two vetoed candidates both scored 0, and 0 vs 0 is a **tie** — which D-031 rule 4 resolves as *first-generated wins*, so a clipped or miscounted image could become the canonical and propagate into three of five shots. The formula is now `Σ wᵢ·normalise(paramᵢ)` with no veto factor, both conditions are Gate 1 failure conditions, and rule 2 ("the score ranks; it never admits") is literally true rather than nearly true. **Also amended by D-045:** the score's model terms are read from Gate 1's verdict — the scorer makes no vision call — which pushes D-031 rule 5's temperature-0 requirement onto Gate 1's witness. | L2, Gate 1 |
 | **O-17** | **ANSWERED by D-033 (2026-09-11).** *Where does the clip's text prompt come from?* Nothing specified it — L3 named the endpoint and the image and never the prose. Composed **at L3, after the keyframe is gated**, from the manifest entry × **Gate 1's recorded observations**, with **no second vision call** (a fresh pass can disagree with Gate 1, leaving two records of one frame). Acceptance criteria stay at L1 — the criteria are the test, the prompt is an instruction. Riders: `camera` is MiniMax's closed enum; `expanded_prompt` is recorded in every video receipt; a retry prompt also consumes the failed take's verdict. **Still open:** *who* composes it — O-2/O-3. | L3 |
 | **O-18** | **ANSWERED by D-035 (2026-09-11).** One structured model call produces the whole manifest. **D-029's ranking needs a view across all shots at once**, so a per-shot call cannot produce it by construction; staging into two calls buys a checkpoint schema validation already gives, at the cost of a second schema to keep in sync. Plan calls are ~$0, so splitting saves nothing. Risk accepted and blunted: the manifest is schema-validated before any paid call, and D-034 already moves ranking, `varyOn` and claim-derived `mustShow` out of the model. | L1 |
-| O-5 | **Which gates run per lane/tier**, and what "witness-lite" is. (`07-BUILD` Q10) | Gates 1–8 |
-| O-6 | **Which model runs the witness**, and whether it sees sampled frames or full video. (`07-BUILD` Q9) | Gate 4 |
+| O-5 | **Which gates run per lane/tier.** **The naming half is ANSWERED by D-041/D-042/D-053 (2026-09-11)** — Gate 1's witness is the same contract, model and blindness applied to one still, with the temporal block absent, plus the reconcile step D-042 added. It is a narrower *subject*, never a lower *standard*, and D-053 removes the separate name it used to carry, since that name described a weaker gate. **The tier half is still open, but its motivation is weaker than it looks:** D-006 routes vision to `MiniMax-M3`, which the token plan covers (`minimax-h3.md:880` — only H3 video is excluded), so gate model calls carry **no marginal cost** in Phase 1 and "run fewer gates to save money" buys nothing. I-7's cheapest-first ordering is a **correctness** rule and is untouched by that. Phase 1 has one lane; the speculative-tier question belongs to the horizontal branch case, which has no design yet. **ANSWERED by D-052 (2026-09-11): one lane, one profile, every gate runs**, the profile is config and what ran is recorded (I-6). The lighter set is parked with the horizontal case, because the other thing it buys is **latency** — and D-015 puts Phase 1 offline, where wall-clock is worth $0. Latency matters at the horizontal branch, where a person is waiting. (`07-BUILD` Q10) | Gates 1–8, 1S |
+| O-6 | **Frames or full video — still open. The model half was never open:** **D-006 (2026-09-03) already routes "Visual Witness, Encounter Reconciler, keyframe judge" to `MiniMax-M3`**, and this file did not notice for eight days. What remains is input mode, and **`07-BUILD` Q9's "frames as the portable baseline" leaning predates the capability being READ**: `building-blocks.md:165` records M3 accepting `video_url` (inline ≤50 MB, MP4/AVI/MOV/MKV) with its own note "send the whole clip as a blind witness — no frame sampling needed". An 8 s 768P clip is far under 50 MB, and both the portability and cost arguments for frames are gone. **The real counterweight is narrower than it looks:** every accuracy figure the design cites (Artifact-Bench, VideoWeaver's coarse-then-zoom) measured *frames*, and **I-7 already gives motion artifacts to ffmpeg**, so video input's genuine gain is temporal *semantics* — whether a `mustShow` event actually happens, and in what order — not artifact detection. **ANSWERED by D-051 (2026-09-11): video, with frames as the recorded fallback.** The decisive argument did not exist until the same day: **D-043** defers `event` criteria to Gate 4 *because motion is required*, so a frames-only witness checks them on stills again — and **D-041's `actions[].completes`** is temporal by construction. Frames stay implemented because Gate 1 and Gate 7 need the image path anyway, so the fallback is configuration rather than new work. `coverage.strategy` records which ran; `'full'` claims only that the clip was supplied whole (I-6). (`07-BUILD` Q9) | Gate 4 |
 | O-7 | **Handover-frame scoring thresholds**; matters less if O-1 lands on cuts. | L4 |
 | O-8 | **HLS/fMP4 or progressive MP4** as the playable form. (`07-BUILD` Q22) | L5 |
 | O-9 | **Which harness**, if any, is adopted rather than built. Parked earlier this session. | whole runtime |

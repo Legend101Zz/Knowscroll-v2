@@ -462,7 +462,7 @@ sequenceDiagram
   W->>P: cut.apply [settings.set, style.set, shot.create ×N, clips]
   par keyframes in parallel
     W->>S: generate.image ×N (priority: deadline, needBy)
-    S-->>G: keyframe gate (technical, text, witness-lite)
+    S-->>G: keyframe gate (technical, text, witness on the still, reconcile)
   end
   par clips in parallel (i2v from accepted keyframes)
     W->>S: generate.video ×N

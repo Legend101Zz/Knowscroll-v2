@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 4a75990  (1 uncommitted files)
+- **Commit:** df1efcc  (8 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 40 (D-038, D-039, D-040, …)
-- **Last session:** 2026-09-11 — session 02, the pipeline design made binding
+- **Decisions:** 53 (D-051, D-052, D-053, …)
+- **Last session:** 2026-09-11 — session 03, the gates cluster specified
 
 ## Ready — work that is not waiting on anyone
 

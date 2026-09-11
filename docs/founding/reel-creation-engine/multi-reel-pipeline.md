@@ -117,9 +117,13 @@ whole design.
 
 Two things soften it, neither quantified:
 
-- **The design fails cheap.** The keyframe gate kills a bad shot at **one image call** — $0.15 to
-  $0.035 depending on the configured entry (D-028) — before the $0.32 clip. A reel that dies early
-  costs far less than $2.52, and the cheaper the configured model, the cheaper the kill.
+- **The design fails cheap, and D-047 put a floor under how cheap.** The keyframe gate kills a bad
+  shot at **one image call** — $0.15 to $0.035 depending on the configured entry (D-028) — before
+  the $0.32 clip. The **worst** early death is now specified: a canonical that fails best-of-2 and
+  then fails its one informed repair call ends the reel at **three image calls and zero video** —
+  about **$0.45** at the dearest admitted model, against $2.52 for a completed one. D-042's added
+  reconcile step is what makes that kill reachable at all; without it a keyframe of the wrong
+  subject passed Gate 1 and died at the clip.
 - **A failed reel is not always a wasted reel.** Shots that passed are gated assets; a repair
   path may reuse them rather than regenerate the whole thing.
 

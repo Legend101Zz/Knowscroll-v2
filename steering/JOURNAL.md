@@ -568,3 +568,92 @@ load-bearing because D-031 and D-033 depend on Gate 1 and Gate 4 outputs that no
 the **horizontal branch case**, still the largest hole; and the checks that cost money — **M-1**
 (gate pass rate), **M-2** (fal concurrency), and the **image-model bake-off** at ~$1.06. **Q9**
 stays the owner's, and is now about video rates alone.
+
+---
+
+## 2026-09-11 — session 03, the gates cluster specified
+
+**Intent.** Take the first item from `handoff.md` §6 — the gates cluster, O-5 and O-6. It was listed
+as "unspecified"; the real state was worse. Design only. No implementation, no paid generation.
+
+**Changed.** Thirteen decisions, **D-041…D-053**, and the three reel-engine documents plus two
+harness documents brought into line with them.
+
+- **D-041** · `WitnessObservation` is a **structured object, not prose** — one type for still and
+  clip, temporal block absent on a still, carried on `accept` and not only on failure.
+- **D-042** · **Gate 1 is four steps, not three.** The reconcile step was missing entirely.
+- **D-043** · Criteria are typed **`presence`** or **`event`** by their own shape; presence is
+  checked at keyframe *and* clip, event at clip only.
+- **D-044** · The frame-edge clipping veto is answered by the **witness**, not a detector.
+- **D-045** · The score **makes no vision call**; it reads Gate 1's verdict.
+- **D-046** · The **vetoes move out of the score into Gate 1**. Supersedes D-031's placement only.
+- **D-047** · Zero survivors → **one informed repair call**, then the reel fails.
+- **D-048** · A declared state change **plans 5, holds 1**; the canonical repair has first claim.
+- **D-049** · **Gate 1S**, the set-consistency gate, specified and named.
+- **D-050** · An unrepairable derived keyframe **falls back to `text-to-video`**, degradation
+  recorded, reel completes.
+- **D-051** · Gate 4's witness sees **the whole clip as video**; frames stay the recorded fallback.
+- **D-052** · Phase 1 runs **one profile, every gate**; the tiered set parks with the horizontal case.
+- **D-053** · **"Witness-lite" is dropped.** One witness; only the input differs.
+
+Two new invariants — **I-15** (one vision call per image, everything downstream cites it) and
+**I-16** (a gate rejects, a score ranks, neither does the other's job) — and one new contention,
+**C-12**, parking the subject detector against M-1.
+
+**Observed — five findings, and two of them were holes in already-ratified work.**
+
+- **A gate that four decisions depended on did not exist.** The **set-consistency gate** had a
+  reserve image call held for its repair (D-027/C-5), a `Confirmed-by` test in D-037 asserting it
+  excludes FLF2V pairs, a trap written about its behaviour (T-2), and a line in the cost model
+  pricing it at `~$0, ~4 s`. It appeared **nowhere in the L0→L6 flow** — no number, no trigger, no
+  comparison, no failure condition. It is now D-049's **Gate 1S**. A gate with a budget, a test and
+  a trap, and no specification, is the shape of something that gets built four different ways.
+- **D-031's vetoes could let a vetoed image win.** Two vetoed candidates both score **0**, and 0
+  against 0 is a **tie** — which rule 4 resolves as *first-generated wins*. So a clipped or
+  miscounted keyframe could become the canonical and propagate into three of five shots, which is
+  the precise harm the vetoes were written to prevent. Nothing said a zero was disqualifying; the
+  rule said the score never *admits*, which is a different claim. **T-3's failure mode exactly** — a
+  rule everyone agrees on, left implicit, behaving differently from how it reads. D-046 moves the
+  vetoes into Gate 1, which makes "the score ranks; it never admits" literally rather than nearly
+  true.
+- **C-5's resolution blamed the wrong phase, and was already broken.** It recorded that it
+  *"reopens if Phase 2 takes a config that plans 5 or 6."* **D-037 was ratified after D-027** and
+  adds +1 image call to any reel declaring a state change — so the config plans 5 **in Phase 1**,
+  reserve drops to 1, and C-5's own stated objection returns verbatim. Neither decision was wrong
+  alone; their interaction was never priced. D-048 gives the canonical repair first claim.
+- **Half of O-6 had been answered eight days earlier and nobody noticed.** O-6 asks *which model
+  runs the witness*. **D-006, 2026-09-03**, routes "Visual Witness, Encounter Reconciler, keyframe
+  judge" to `MiniMax-M3`. The reel-engine documents carried it as open for eight days.
+- **The economics of the whole cluster turn on one line nobody had connected.**
+  `minimax-h3.md:880` records that the token plan covers **M3/M2.7/image/speech** and excludes only
+  H3 video. So **every gate model call has no marginal cost in Phase 1** — which kills the
+  cost motivation behind O-5's lighter gate set, kills the cost objection to D-042's added reconcile
+  step, and kills the cost argument for sampled frames over video input. Three questions, one
+  billing fact.
+
+**Why.** The handoff called this cluster "unspecified", which understated it: **D-033 composes every
+clip prompt from "Gate 1's recorded observations" and nothing said what those were**, and D-031's
+score ranked survivors of a gate whose output had no shape. Two ratified decisions were consuming an
+object that did not exist. Everything else followed from typing it.
+
+**The method note, for the third session running: the owner's interruption was again the most
+valuable input.** Asked to confirm G-2, the owner instead pushed back — *"lets give them both veto,
+isnt that what veto is, that is if any says no then its no"*. The mechanism does not work (temperature
+0 makes a duplicate call redundant, and AND-ing two calls with false-reject rate `r` gives
+`1 − (1 − r)²`, roughly doubling false rejects on the number M-1 measures). But taking it seriously
+is what surfaced the tie-at-zero bug, which is the most serious defect found all session. The owner
+also set the **slicing rule** — one concern per entry, so components stay independently testable —
+which is why D-047/D-048 and D-049/D-050 are four entries rather than two.
+
+**One correction made in-session and named rather than quietly fixed.** D-053's `Confirmed-by` was
+first written as "the string appears in no file under `docs/` or `steering/`" — a test that can never
+pass, because `DECISIONS.md` and `JOURNAL.md` are append-only and legitimately record every earlier
+use. Scoped to live design documents, with the append-only records explicitly exempt.
+
+**Next.** The gates cluster is closed. What remains of `handoff.md` §6 is unchanged in character and
+is now the whole of what is left: **L5 ASSEMBLE**, still `UNDECIDED` in the flow diagram, with
+**O-8** (HLS/fMP4 or progressive MP4) inside it; the **horizontal branch case**, still never
+designed and still the largest genuinely open area; and the checks that cost money — **M-1** (gate
+pass rate, now load-bearing for D-049's threshold and D-051's input mode as well as the $40 fit),
+**O-4/C-8**'s image-model bake-off at ~$1.06, and **M-2**. **Q9** stays the owner's, dashboard-only.
+Nothing in this session spent money or wrote an implementation file.
