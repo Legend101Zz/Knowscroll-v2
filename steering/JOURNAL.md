@@ -657,3 +657,33 @@ designed and still the largest genuinely open area; and the checks that cost mon
 pass rate, now load-bearing for D-049's threshold and D-051's input mode as well as the $40 fit),
 **O-4/C-8**'s image-model bake-off at ~$1.06, and **M-2**. **Q9** stays the owner's, dashboard-only.
 Nothing in this session spent money or wrote an implementation file.
+
+## 2026-09-12 — session 04, orientation only
+
+**Intent.** Read `steering/STATE.md` and `docs/founding/reel-creation-engine/handoff.md` and recite
+the state back, per ritual step 1. The owner asked for the read and nothing further; L5 ASSEMBLE was
+named as the next work but not started.
+
+**Changed.** Nothing. No decision, no design document, no source file, no paid call. This entry is
+the only write.
+
+**Observed.**
+
+- The repo is one commit ahead of the STATE it carries — STATE reports `df1efcc` with 8 uncommitted
+  files, the tree is clean at `52b1485`. That is the off-by-one `handoff.md` §8 already records:
+  STATE is generated before the commit that contains it. Nothing to fix.
+- Smoke journeys are not red, so ritual step 1's forced-repair branch does not apply and the session
+  was free to take other work.
+- `validation-gate` (planned, 0/7) is still the only entry under "Ready". The reel-engine design has
+  no feature file, so ritual 6 still forbids an implementation file for it.
+
+**Why.** A session that ends without a JOURNAL entry is indistinguishable from one that never
+happened, and the next session reading only STATE would not know the handoff had been re-read
+against a clean tree. The entry records that the design state was verified unchanged, not that work
+was done.
+
+**Next.** **L5 ASSEMBLE**, unchanged from session 03's `Next` and from `handoff.md` §0 — the prompt
+to resume with is already written there verbatim. Segment versus whole-timeline render, stream-copy
+concat versus re-encode, **O-8** inside it, the T2A and caption mux, the output manifest, Gate 7's
+placement, and the seam problem across independently encoded clips. Binding on it: **D-036**,
+**D-050**, **D-015** (offline, so latency is worth $0 — the error made twice), **I-4**, **I-6**.

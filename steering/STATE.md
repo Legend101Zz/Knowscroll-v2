@@ -1,7 +1,7 @@
 ---
 status: current
 authority: reference
-generated: 2026-09-11
+generated: 2026-09-12
 ---
 
 # STATE — read this first
@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** df1efcc  (8 uncommitted files)
+- **Commit:** 52b1485  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 53 (D-051, D-052, D-053, …)
-- **Last session:** 2026-09-11 — session 03, the gates cluster specified
+- **Last session:** 2026-09-12 — session 04, orientation only
 
 ## Ready — work that is not waiting on anyone
 
