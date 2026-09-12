@@ -1239,3 +1239,32 @@ Then the reviewer's structural findings, none of which need a decision: Gate 0 a
 owned list, L4 and Gate 6 claimed but unbuilt, `pipeline → domain` and `pipeline → providers` absent
 from `drift.mjs`, assertion 1 asserting duration where D-054 says frame count **exactly**, assertion
 13 unpassable as the runtime path is drawn, and Gate 4's slices 2–10 carrying no proof of their own.
+
+## 2026-09-12 — session 06 end, the engine is cut in two
+
+**Intent.** The owner read the review and chose the split the reviewer and Gate 3 had both pointed
+at, and asked for plainer writing.
+
+**Changed.** **D-080** in `DECISIONS.md`. New `steering/features/reel-render.md`, a stub — its gates
+belong to its own session under ritual 2. `reel-engine.md` trimmed to its half: new title, new Gate 1
+outcome with no video in it, slices 8 to 10 moved out, eight slices left, outcome list rewritten.
+
+**Observed.**
+
+- **`reel-engine` ends at the approved stills now.** The cut is at L2/L3 because **I-10** already
+  forbids making clips from unchecked stills, so the boundary was in the design rather than invented
+  for convenience. Gate 3's own least-confident note had named this seam as the fallback if the
+  feature proved too big; the reviewer found it too big without having read that note.
+- **The first half still ends in something worth having** — a plan and one approved picture per shot,
+  with the record of what passed and failed. That is the part that answers whether the rules are
+  followable at all, which is the feature's stated reason to exist.
+- **`reel-render` inherits five known problems rather than discovering them** — the missing narration
+  fake, the silent stand-in videos, L4 and Gate 6, and D-076's second money envelope. They are written
+  into the stub so its gate session starts from them.
+
+**Why.** Eleven slices with one proof at the end meant a mistake in slice 4 would surface in slice 11,
+after six slices were built on it. Eight slices ending in a checkable result is a shorter loop, and
+the second half gets built against a first half that already runs.
+
+**Next.** **Q17** — the owner picks how the code talks to the model. Then the review's mechanical
+fixes, then a second review pass. `reel-render`'s gates come after `reel-engine` is built, not before.

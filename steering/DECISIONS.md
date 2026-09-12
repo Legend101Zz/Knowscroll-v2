@@ -3660,3 +3660,52 @@ decision, so the test is the pair, not either half. A file under `docs/` with `s
 path, asserted over live source.
 
 ---
+
+## D-080 | 2026-09-12 | The engine is built as two features, cut between the stills and the clips
+
+**Chose.** `reel-engine` keeps everything up to and including the approved still images: the script
+split into narration units, the epistemic layer, the two storyboards and their filter and score, the
+keyframes, Gate 1 and Gate 1S. A second feature, **`reel-render`**, takes everything after: the
+clips, Gates 2 to 5, the take ladder, the narration audio, the assembly pass, and Gates 7 and 8.
+`reel-render` gets its own gates, written in its own session, not here.
+
+**Why.**
+
+**The reviewer found that only the last slice proved anything.** Slice 11 was *"the journey: every
+assertion"*, so slices 2 through 10 shipped with no proof of their own. That is the shape where a
+mistake in slice 4 is found in slice 11, after six more slices are built on top of it. Eleven slices
+is too many to carry on one proof.
+
+**The design already cuts here.** **I-10** forbids sending an ungated wave of clips after the stills,
+so the stills must be approved before any clip is made. That is a real boundary in the pipeline, not
+a convenience — the second feature starts exactly where the first one's output has been checked.
+
+**Gate 3 of `reel-engine` named this seam itself** as its own least confident point, and said the
+split at L3 was the fallback if one feature proved too big. The reviewer independently found it too
+big. Two arrivals at the same seam is enough.
+
+**The first half is worth having on its own.** It ends with a plan, approved still images, and a
+written record of what passed and what failed — which is the part that tests whether the rules are
+followable at all. The expensive, slow half can then be built against something that already works.
+
+**Rejected.**
+
+**One feature, eleven slices, one journey at the end** — what exists today. It is what the reviewer
+objected to, and it hides mistakes until they are costly to fix.
+
+**Five features, one per stage** — runtime, plan, keyframes, clips, assembly. Five sets of gates to
+write and have reviewed before any code. The gate process is already the slow part.
+
+**Cutting somewhere else, such as after the plan** — the plan is cheap and fast and does not stand on
+its own; nothing has been checked yet at that point. The stills are the first place where the work
+has been judged.
+
+**A consequence worth stating.** `reel-engine` no longer produces a video, so its Gate 1 outcome
+changes: there is no file to watch at the end of it. Its measure stays what it was — whether a reel
+that should pass passes, and one that should fail fails at the step the design names.
+
+**Confirmed-by.** `steering/features/reel-render.md` exists and `pnpm state` lists it. No slice in
+`reel-engine` names L3, an assembly step, or Gates 2, 3, 4, 5, 7 or 8. `reel-engine`'s journey
+passes without producing an MP4. Each is a file state or a test result, not a claim about prose.
+
+---

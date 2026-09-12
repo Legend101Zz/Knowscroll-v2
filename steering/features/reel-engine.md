@@ -3,17 +3,23 @@ status: current
 authority: plan
 ---
 
-# reel-engine — a reel is made end to end, through every gate, for $0
+# reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-008, D-014, D-015, D-023…D-073, D-077, D-078 (scope: D-060)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080 (scope: D-060, D-080)
 Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture CHANGES REQUIRED 2026-09-12 adversarial-reviewer · program-design CHANGES REQUIRED 2026-09-12 adversarial-reviewer · slices CHANGES REQUIRED 2026-09-12 adversarial-reviewer
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
-> `steering/DECISIONS.md` binds it in thirty-seven entries. **Nothing of it exists as code.**
-> This feature builds the runtime those decisions describe and runs a whole reel through it
-> **against a fake provider**, so every stage, every gate, every failure ladder and the assembly
-> are executed before one cent is spent.
+> `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
+>
+> **Cut in two on 2026-09-12 by D-080.** This feature now stops at the approved still pictures.
+> Everything after them — the clips, their gates, the narration audio, the assembly — is
+> **`reel-render`**, a separate feature with its own gates. The split happened because a reviewer
+> found that only the last of eleven slices proved anything, and because the design already refuses
+> to make clips from unchecked stills (I-10).
+>
+> What is left here runs **against a fake provider**, so every stage and every gate in this half is
+> executed before one cent is spent.
 >
 > **The paid path is a separate, later feature.** It is gated on Q9 and on this one's proof.
 > Scope note: the owner scoped this repo's current work to the reel creation engine, its pipeline
@@ -25,13 +31,15 @@ Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture 
 none of it runs. I cannot tell whether the rules I wrote are rules a machine can actually follow,
 and the only way I have been offered to find out is to start paying for clips."
 
-**The visible outcome.** The owner asks for a reel about something. A little later there is a
-finished vertical video file, about forty seconds long, with narration and captions burned in and a
-sources card at the end. Alongside it is a plain record of how it was made: what each shot was meant
-to show, which checks it passed, which ones it failed and what happened next, what was made worse on
-purpose and why, and what it cost. **On this feature the cost is always zero**, because nothing real
-is generated — the pictures are stand-ins. What is being tested is not the pictures. It is whether
-the rules run.
+**The visible outcome.** The owner asks for a reel about something. A little later there is a plan
+for it — what it will say, broken into the pieces a shot each — and one approved picture for each
+shot. Beside them is a plain record of how they were chosen: what each shot was meant to show, which
+checks it passed, which ones it failed and what happened next, and what it cost. **The cost is
+always nothing**, because no picture is really made — they are stand-ins. What is being tested is
+not the pictures. It is whether the rules can be followed.
+
+**There is no video at the end of this, and that is on purpose** (D-080). Turning approved pictures
+into a video is `reel-render`.
 
 And when a reel cannot be made, the owner is told **which rule stopped it and at which step**,
 before anything downstream is attempted.
@@ -289,10 +297,15 @@ D-020.
       mode configured and recorded (D-072)
 - [ ] Slice 7 — L2, Gate 1's four steps, Gate 1S, best-of-2 and the score; the zero-survivor and
       t2v-fallback ladders
-- [ ] Slice 8 — L3, Gates 2–5, the take ladder and the still-hold
-- [ ] Slice 9 — narration per shot and captions from word timings (D-057)
-- [ ] Slice 10 — L5 assembly in one pass, the conform, the render manifest, Gates 7 and 8
-- [ ] Slice 11 — the journey: every assertion, run with every provider key unset
+- [ ] Slice 8 — the journey: every assertion in this half, run with every provider key unset
+
+**Moved to `reel-render` by D-080.** What used to be slices 8, 9 and 10 — L3 and Gates 2 to 5, the
+take ladder and the still-hold, the narration audio and captions, and the one-pass assembly with
+Gates 7 and 8 — are that feature's, and are not built here.
+
+**Still to fix in these slices before they are approved.** The reviewer's findings are listed under
+*Gate review* below and none of them is done: no slice but the last one proves anything, D-073's
+splitter has no slice at all, and slice 1 is a layer rather than a slice.
 
 **Six assertions added to Gate 3's list by D-061…D-072**, and they belong with the fourteen there:
 
@@ -315,13 +328,14 @@ D-020.
 
 ## Outcome
 
-- [ ] A whole reel is produced end to end against the fake provider, and the ledger says $0.00
+- [ ] A brief becomes a plan and one approved picture per shot, against the fake provider, and the
+      ledger says $0.00
 - [ ] Every verdict carries coverage, and every degradation is queryable in words
-- [ ] Each failure ladder lands at the step the design names, and the receipts prove nothing
-      downstream was attempted
-- [ ] The assembler is a pure function of its render manifest
+- [ ] Each failure ladder in this half lands at the step the design names, and the receipts prove
+      nothing downstream was attempted — in particular **no clip was ever asked for** (I-10)
 - [ ] The run passes on a machine with no provider credentials at all — **including no language
-      model key**, because every structured call goes through one faked port (D-077)
+      model key**. How that is done depends on **Q17**, which is unanswered
+- [ ] No video file is produced, and no slice here tries to make one (D-080)
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
 

@@ -11,13 +11,14 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 6570bef  (3 uncommitted files)
+- **Commit:** 9e7eb9f  (4 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 79 (D-077, D-078, D-079, …)
-- **Last session:** 2026-09-12 — session 06 continued, the reviewer finds the decision this session ratified
+- **Decisions:** 80 (D-078, D-079, D-080, …)
+- **Last session:** 2026-09-12 — session 06 end, the engine is cut in two
 
 ## Ready — work that is not waiting on anyone
 
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-render** — planned, slice 1 of ?
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-script** — planned, slice 1 of 9
 
 ## Blocked on the owner
@@ -35,7 +36,8 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | blocked-on-human | 0/11 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | blocked-on-human | 0/8 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-render | planned | 0/0 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\reel-script | planned | 0/9 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi | blocked-on-human | 0/0 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-facts | verified | 1/1 | — |   ⚠ claims verified with no passing proof |
