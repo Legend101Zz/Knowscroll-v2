@@ -99,7 +99,7 @@ enforce it.
 
 **Tables added.** `reel`, `shot`, `take`, `keyframe`, `narration_unit`, `verdict`, `generation_receipt`,
 `render_manifest`, `degradation`, `storyboard` (two rows per reel, one marked selected — D-061,
-D-065), `style_contract` (versioned, per world — D-069), `depiction_policy` (versioned — D-068). `degradation` is its own table rather than a column because I-4
+D-065), `style_contract` (versioned, per world — D-069; **authored by `reel-script`, read here**), `depiction_policy` (versioned — D-068). `degradation` is its own table rather than a column because I-4
 requires it to be **queryable** — "every reel with a held shot" must be a query, not a scan of JSON.
 
 **Provider calls.** In this feature, **none that cost money.** `packages/providers` gains a

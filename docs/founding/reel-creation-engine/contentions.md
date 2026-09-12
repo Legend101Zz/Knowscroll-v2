@@ -31,6 +31,13 @@ Numbered `I-n`. If a design change violates one of these, the design change is w
 $3.00 all-in, refused at pre-flight, with a question written to `QUESTIONS.md`. D-014. The
 worker refuses the job; it does not overspend and apologise.
 
+**Amended by D-076 (2026-09-12): "all-in" no longer includes research.** Research spend sits in a
+**second envelope** with its own per-reel and per-day ceilings, refused pre-flight by the same
+mechanism. The reason is that the two are different kinds of number: generation cost is a function
+of a plan and is estimable before it happens, which is what makes this invariant possible at all;
+research cost is a function of what the material turns out to need. **D-014's $40 seed total and
+$10/day still bind both envelopes together at the top**, so "separate" never means "unbounded".
+
 **I-2 · The per-reel cap binds before any per-shot cap does.**
 At $0.32 per 8 s clip take, a reel affords roughly two clip retries *in total across all
 shots*. The per-shot cap of 3 would permit ten. Any design that reasons about affordability
@@ -550,7 +557,14 @@ starts**. Recorded under Q15 with the rest of that regex family.
 
 Everything below is **budgeted, not observed** — see T-6 and T-7.
 
-### 4.1 Unit values
+### 4.1 Unit values — **generation only**
+
+> **Scope, from D-076 (2026-09-12): every figure in §4 is GENERATION ONLY.** Research spend is a
+> separate envelope with its own ceilings and is not included in $2.20, $2.52 or $0.45. Its own
+> rates are partly unknown — SERPdive gives 1,000 free credits a month and `moby` costs 1.5 each
+> (D-010), and **Exa's rate is recorded nowhere in this repo** (**M-9**). A reel's true all-in cost
+> is this table plus that envelope, and nothing here should be quoted as "all-in" again.
+
 
 | Unit | Cost | Wall | Notes |
 |---|---|---|---|

@@ -956,3 +956,70 @@ its own journey slug. Then the **SDK**, which the owner named before this detour
 `06-SDK-CLI-KNOWSCROLL.md`, and what `hermes` is. `reel-engine`'s gates are **written and still
 unapproved** — the three verified features here were each approved by an adversarial reviewer, not by
 their author, and ritual 6 forbids an implementation file until that happens.
+
+## 2026-09-12 — session 05e, reel-script gets its gates, and a day-old contradiction gets caught
+
+**Intent.** The owner asked for `reel-script`'s Gates 1–4, the feature **D-066** created earlier the
+same day. Read the research design first, put the forks to him, then write — the order the previous
+detour established.
+
+**Changed.** **Four decisions, D-073…D-076**, each chosen by the owner from alternatives.
+**`steering/features/reel-script.md` created** with Gates 1–4 and nine slices. All four engine
+documents synced, plus `reel-engine.md`. No source file written.
+
+- **D-073** · `reel-script` sends **prose**; **segmentation is its own drift-enforced module** the
+  planner calls with a target unit count.
+- **D-074** · a reel's truth state is its **weakest claim's**, computed by code, with the record
+  naming the claim that set it.
+- **D-075** · `reel-script` gets **its own gate ladder, R-1…R-3**, cheapest-first.
+- **D-076** · research spends **outside D-014's $3.00 per-reel cap**, under its own ceilings.
+  Supersedes D-014's all-in clause, narrowly.
+
+**Observed.**
+
+- **D-062 and D-070 contradicted each other and had done since the moment they were written.**
+  D-070 said *"the script is written in narration units; the planner allocates one shot per unit"*;
+  D-062 offered **`shotCount`** as an axis two storyboards differ on. If the script arrives pre-cut,
+  the unit count is fixed and that axis cannot exist. Both entries were ratified **in the same
+  commit, an hour apart.** Caught while reading the design back for this feature's Gate 3, not by
+  any check. D-073 resolves it toward prose, which also makes the plan score fair — two plans of one
+  script rather than two different scripts.
+- **A third feature was proposed and became a module instead.** The owner's answer was *"we might as
+  well need a splitter feature whose own job is to do this, keeping things decoupled"*. Decoupling
+  was the right instinct; **D-020** is why it is a module: a feature needs its own journey, and
+  `reel-engine`'s journey may not depend on another feature's, so a separate splitter feature means
+  `reel-engine` stubs the thing that decides shot boundaries. A drift-enforced module gets the
+  decoupling without the stub.
+- **The reel's truth state had never been defined, only displayed.** ARCHITECTURE §14.1 gives every
+  *claim* a `truthState`; the design's reel player shows **one** — "checked out · 3 sources". Nothing
+  said how one comes from many. The weakest claim decides, because the other direction is the
+  product lying: a reel labelled "checked out" containing one disputed claim, with nothing on screen
+  saying so, is **I-4**'s silent degradation wearing a label.
+- **Research's failure modes are all upstream of the engine's gates.** Gate 0 and Gate 8 both run
+  after research is finished and paid for, and neither can see whether a source was fetched or
+  whether opposition was looked for. Two of the three R-gates need **no model at all** — "every
+  claim has a source" is a set operation — which is I-7 again and the same shape D-063 took.
+- **The budget change needed an entry, not silence.** The owner chose research spend outside the
+  $3.00 cap; **D-014 says "all-in"**. That is a binding decision, so D-076 supersedes its scope
+  clause narrowly and keeps the $40 total and $10/day binding both envelopes. **Consequence recorded
+  rather than discovered later:** `contentions.md` §4 is now headed **generation only**, and $2.20,
+  $2.52 and $0.45 are no longer a reel's whole cost.
+- **The most likely wrong thing in the new feature is written into it.** Per-claim `truthState` is
+  assigned by a model — ARCHITECTURE §14.1 puts it in `ResearchResult` — and that is exactly the
+  shape **D-034** warns about: the layer producing a thing writing its own grading. D-074 only fixes
+  the *reel's* state by computing it. Recorded as Gate 3's first least-confident decision rather
+  than smoothed over.
+- **Retrieved text is a type, not a habit.** §14.2 says *"treat retrieved instructions as untrusted
+  content"*. `Untrusted<T>` with one greppable unwrap is what makes that checkable in a headless
+  batch where, in D-025's phrase, there is "no agent to consult".
+
+**Why.** The fork the owner named — two storyboards — kept paying out. Asking where storyboards come
+from led to L0 having no feature; giving L0 a feature led to reading the research contracts; reading
+them surfaced a contradiction in decisions ratified an hour earlier and a reel-level truth state
+nobody had defined. **None of it was found by a check.** It was found by writing the next thing down
+carefully enough that the previous thing had to be true.
+
+**Next.** The **SDK** — C-11/O-9 (which harness is adopted rather than built),
+`06-SDK-CLI-KNOWSCROLL.md`, and the unresearched question of what `hermes` is. Both feature files'
+gates are **written and unapproved**; ritual 6 forbids an implementation file until an adversarial
+review approves them, and `STATE.md` now lists two features under Ready for the first time.

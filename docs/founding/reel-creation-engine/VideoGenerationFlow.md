@@ -11,14 +11,16 @@ note2: **L5 ASSEMBLE was specified on 2026-09-12 — D-054…D-059, and the `UND
   manifest** is the assembler's only input, and it is a different document from L1's **keyframe
   manifest** (D-059). The **sources end card** — binding since D-008 — appeared in no earlier version
   of the L5 or L6 block and is now in both.
-note3: **L0 and the plan layer were reopened and extended on 2026-09-12 — D-061…D-072.** The reel is
+note3: **L0 and the plan layer were reopened and extended on 2026-09-12 — D-061…D-076.** The reel is
   now planned **twice**: two complete storyboards differing on one declared axis, filtered by a new
   **Gate 0** (text, deterministic, no model call) and ranked by a **plan score** whose model terms
   are Gate 7's own questions — so a badly shaped reel dies at **$0** instead of at Gate 7 after
   $2.20. Only the winner generates. L0 gained a defined **style contract**, lost **"beats"**, and
   moved to its own feature `reel-script` with research in scope end to end; the **epistemic layer
   lives inside this engine**. Prompt composition is now **two compilers and one refusing validator**
-  at the provider boundary.
+  at the provider boundary. **D-073…D-076 followed the same day**, opening `reel-script`: prose
+  crosses and a splitter module cuts the units, the reel's truth state is its weakest claim's,
+  research has its own R-gate ladder, and research spends outside the per-reel cap.
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -65,6 +67,20 @@ L0  INPUT           brief · claim-referenced script · STYLE CONTRACT
          index for opposition · Jina fetch · source snapshots    D-010
          it hands over THE WHOLE SCRIPT — prose, claimRefs, sources,
          truth state — not opaque refs                            D-067
+         it hands over PROSE, NOT NARRATION UNITS                 D-073
+         the SPLITTER is its own module inside the engine, called
+           by the planner WITH A TARGET UNIT COUNT — which is what
+           makes D-062's `shotCount` axis work: the same words cut
+           four ways or six, so two storyboards stay comparable
+           never splits a sentence · never orphans a claimRef ·
+           deterministic · drift-enforced
+         the reel's TRUTH STATE is its WEAKEST claim's, computed  D-074
+           by code, and the record names the claim that set it
+         reel-script has its OWN gate ladder, R-1..R-3           D-075
+           R-1 sourcing · R-2 rights + untrusted content — both
+           deterministic · R-3 opposition, one model call
+         research SPENDS OUTSIDE the $3.00 per-reel cap, under   D-076
+           its own ceilings — §4's figures are GENERATION ONLY
       ── STYLE CONTRACT: text only in Phase 1 — palette · look ·     D-069
          era · camera language. Held PER WORLD, per-reel override.
          No image bible: Config A's four calls are all spoken for.

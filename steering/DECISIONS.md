@@ -3290,3 +3290,198 @@ one batch used the same configured mode. **O-20** is closed by reading the endpo
 recording the enum, not by inference.
 
 ---
+
+## D-073 | 2026-09-12 | `reel-script` sends prose; segmentation is a separate module the planner calls
+
+**Chose.** `reel-script` hands over **claim-referenced prose** — not narration units. **Segmentation
+into narration units is its own module**, `packages/pipeline/src/split/`, with its own contract and
+a `pnpm drift` edge: the planner may **call** it and may not reach inside it, and it may not import
+the cinematic types.
+
+The planner calls it **with a target unit count**. The same prose segmented into 4 units and into 6
+is what makes **D-062's `shotCount` axis** work — two storyboards carrying **the same words**, cut
+differently.
+
+Rules the splitter may not break, and each is a test:
+
+- **never split a sentence** across two units — D-057's sync unit depends on it;
+- **never orphan a `claimRef`** — a claim's supporting text stays in one unit, so Gate 0's coverage
+  check has something to match;
+- **deterministic** — the same prose and the same target produce the same units twice.
+
+**Amends D-070**, whose last line reads *"the script is written in narration units; the planner
+allocates one shot per unit."* **The first half was wrong** — the script is written as prose, and
+the units are cut from it. D-070's substance is untouched: "beats" is still dropped, and a narration
+unit is still a shot, 1:1.
+
+**Why.**
+
+**D-062 and D-070 could not both be true, and nobody noticed for an hour.** If the script arrives
+pre-cut, the unit count is fixed before planning and `shotCount` cannot be an axis two storyboards
+differ on. Prose plus a splitter resolves it in the direction that keeps both entries: the words are
+the same in both storyboards, which is also what makes the plan score's comparison fair — two plans
+of one script, not two different scripts.
+
+**A module and not a feature, because a feature would need its own journey.** **D-020** gives each
+feature exactly one journey and forbids proving one feature with another's. A splitter as a separate
+feature means `reel-engine`'s journey either depends on it — which D-020 forbids — or stubs it, and
+a stub of the thing that decides shot boundaries is a stub of the hardest part. As a module it is
+independently testable, swappable, and drift-enforced, and `reel-engine` stays provable end to end
+on its own.
+
+**Its shape is not knowable before the planner exists.** What the splitter must offer — a target
+count, a minimum unit length, a claim-preserving guarantee — is decided by what L1 asks of it.
+Building it first would be designing an interface against a caller nobody has written.
+
+**Rejected.** **`reel-script` emits the units** — fixes shot count before planning, and D-062's axis
+has to be dropped; the fork would move into `reel-script` as two scripts, which then are not
+comparable, because the plan score would be ranking two different texts. **Both propose and the
+planner may re-cut** — two authorities over one boundary with no rule for which wins, the shape D-045
+removed from the keyframe scorer. **A separate feature** — a third gate-writing pass and a stub at
+the seam that matters most.
+
+**Confirmed-by.** A `pnpm drift` edge: the split module imports no cinematic type, and no module
+other than the planner imports it. A determinism test — same prose, same target, same units, twice.
+A test that no unit contains a sentence boundary from another unit, run over a fixture with
+abbreviations and quoted speech. A test that every `claimRef` in the prose appears in exactly one
+unit. A test that the two storyboards of one reel carry **identical prose** and may carry different
+unit counts.
+
+---
+
+## D-074 | 2026-09-12 | A reel's truth state is the weakest of its claims', computed by code
+
+**Chose.** Every claim carries its own `truthState` (ARCHITECTURE §14.1). The **reel** carries one,
+and it is the **weakest** of them, under a fixed ordering of D-013's eight states. It is **computed
+by code, never chosen by a model**, and the reel's record names **which claim set it**.
+
+**Why.**
+
+**Rounding the other way is the product lying.** A reel labelled "checked out · 3 sources" that
+contains one disputed claim tells the viewer something false, and nothing on screen would say
+otherwise. **I-4**'s rule is that degradation is recorded or it did not happen; a weaker claim inside
+a stronger label is degradation with no record. README Law 9 points the same way.
+
+**Computed, because the input is already there.** Each claim's state comes from research. Taking the
+minimum is arithmetic over a fixed ordering — no judgment to make, and **D-034**'s rule applies: the
+layer that produced a thing does not write its own grading.
+
+**Naming the claim that set it is what makes the label usable.** "This reel is 'still argued' because
+of claim 4" is answerable; "this reel is 'still argued'" is not, and the difference decides whether
+a failing label can ever be repaired.
+
+**Rejected.** **The dominant claim decides** — makes the label a vote, so one fabricated or disputed
+claim hides inside a majority with nothing surfacing it. **`reel-script` assigns it explicitly** — a
+judgment where a computation will do, and it puts grading in the layer that wrote the thing.
+**Showing every claim's state instead of one** — the design shows one pill; changing that is a
+product decision nobody made, and D-013's card shapes are built around a single state per card.
+
+**Confirmed-by.** A test that a reel containing one claim of a weaker state carries that state, for
+each of the eight. A test that the reel's record names the claim that set its state. A determinism
+test — the same claim set yields the same reel state twice, with no model call in that path. A test
+that the ordering of the eight states is declared as data in one place, not inferred from a chain of
+comparisons.
+
+---
+
+## D-075 | 2026-09-12 | `reel-script` has its own gate ladder, named R-1…R-3, cheapest-first
+
+**Chose.** Research is gated by its own small ladder, in its own series — **R-1, R-2, R-3** — **not**
+numbered into the engine's 0–8, because they run in a different feature on a different artifact.
+Cheapest-first, per **I-7**:
+
+- **R-1 · sourcing — deterministic.** Every claim has at least one source, each with a **retrieval
+  date and locator** (§14.2). A claim with none fails.
+- **R-2 · rights and untrusted content — deterministic.** No source body is stored where rights
+  forbid it — the snapshot keeps **hash and locator**, not the text (§14.2, D-010's own `Rejected`
+  line). And **retrieved text is marked untrusted at the port** and never reaches a prompt in an
+  instruction position.
+- **R-3 · opposition — one model call, closed questions.** Was credible opposition looked for, and
+  does each `disagreements` entry cite **at least two distinct sources** — which is already D-010's
+  `Confirmed-by`, so the countable half of R-3 is deterministic too and only the "is this the
+  strongest credible counterargument" half is asked of a model (§15.3).
+
+**Why.**
+
+**The engine's gates are all downstream of the money.** Gate 0 rejects a storyboard whose claim has
+no shot, and Gate 8 is `ks:epistemic` — but both run **after research is finished and paid for**, and
+neither can see whether a source was ever fetched or whether opposition was looked for. The cheap
+kill has to be where the cheap failure is.
+
+**Two of the three are countable, so two of the three take no model.** "Every claim has a source" is
+a set operation. Rights and untrusted-marking are properties of the port. Only the quality of an
+opposing argument needs judgment — which is exactly **I-7**'s ordering and exactly the shape
+**D-063** took for Gate 0.
+
+**Its own series, because numbering it into 0–8 would be a lie about where it runs.** D-049 named
+`1S` rather than renumbering, for a check on the same artifacts as Gate 1. These are neither on the
+engine's artifacts nor in the engine's feature.
+
+**Prompt injection is a gate condition and not only an invariant.** §14.2 says *"treat retrieved
+instructions as untrusted content"*. In a headless batch (D-025's phrase: "no agent to consult")
+nobody reviews, so a rule that is only written down is a rule nobody checks.
+
+**Rejected.** **No gates; rely on Gate 0 and Gate 8** — both are downstream of the spend and blind
+to how a claim was obtained. **Only an injection defence, enforced at the port and nothing else** —
+leaves "every claim has a source" to a review that never happens in a batch. **Numbering them into
+the engine's ladder** — puts a different feature's checks in one `GATE_ORDER` and couples two
+journeys.
+
+**Confirmed-by.** `R_GATE_ORDER` is declared as data and a test asserts R-1 and R-2 run before R-3.
+A grep-level check that R-1 and R-2 import no model client. A test for each: a claim with no source
+fails R-1; a snapshot carrying a stored body fails R-2; retrieved text containing an imperative is
+carried as untrusted and a test asserts it never appears in an instruction position in any composed
+prompt. A test that a `disagreements` entry citing one source fails R-3.
+
+---
+
+## D-076 | 2026-09-12 | Research spends outside the per-reel cap, under its own ceilings
+
+**Chose.** Research spend is **outside D-014's $3.00 per-reel cap** and has **its own ceilings**,
+enforced pre-flight the way I-1 enforces the generation cap: a **per-reel research ceiling** and a
+**per-day research ceiling**, both config.
+
+**D-014's $40 seed total and $10/day still bind everything together at the top.** "Separate" means a
+second envelope, never an unbounded one.
+
+**Supersedes:** D-014, on the **"all-in" scope of the $3.00 per-reel cap only**, and only for
+research spend. D-014's other figures — $40 seed, $10/day, and the $3.00 cap over generation — are
+untouched.
+
+**Consequence, recorded rather than discovered later.** `contentions.md` §4's **$2.20**, **$2.52**
+and **$0.45** become **generation-only** figures. They gain a research row beside them, and every
+statement that a reel "costs $2.52 all-in" is now false and must read "of generation".
+
+**Why.**
+
+**The owner chose it and the reason is legible: the two are different kinds of spend.** Generation
+cost is a function of a plan — image calls, clip takes — and is estimable before it happens, which
+is what makes I-1's pre-flight refusal possible at all. Research cost is a function of what the
+material turns out to need: how many searches before credible opposition appears, how many fetches
+survive a paywall. Folding an open-ended figure into a pre-flight estimate would make the estimate
+the weaker of the two.
+
+**Its own ceiling is the part that makes it safe.** The failure this prevents is not overspending on
+one reel; it is **reel three quietly consuming what reels eight through twelve needed**. A per-day
+research ceiling refuses that at the time it happens rather than in the accounting afterwards.
+
+**The numbers are unmeasured and stay in config.** SERPdive gives 1,000 free credits a month and
+`moby` costs 1.5 each (D-010), which covers the seed library on the documented rates — but Exa's rate
+is not recorded anywhere in this repo, and nobody has measured how many searches a reel actually
+takes. **M-9.** The ceiling's shape is decided here; its value is not.
+
+**Rejected.** **Inside the $3.00, as D-014 wrote it** — the literal reading, and it makes the
+pre-flight estimate depend on an open-ended figure. **Separate with no ceiling, bounded only by the
+$40 seed total** — one runaway run eats a later reel's budget and nothing refuses it in the moment.
+**Research first, then admit the reel against what is left** — the most accurate, and it spends money
+*before* admission, which inverts the refusal I-1 exists to guarantee.
+
+**Confirmed-by.** A research run that would breach either research ceiling is refused before the
+first search, with a question written to `QUESTIONS.md` — the same mechanism D-014 requires. A test
+that the two ledgers are recorded separately and that a reel's record shows both. A test that the
+sum of all ledgers is still refused at $10/day and $40 total. **`contentions.md` §4's cost table is headed "generation only"** and **I-1 carries an amendment
+note naming this entry** — both are document states a reader can check, rather than a claim about
+how a figure is "described", which is the unrunnable kind of `Confirmed-by` that D-053 and D-070
+each had to be rewritten for.
+
+---
