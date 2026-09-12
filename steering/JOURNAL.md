@@ -817,3 +817,61 @@ not approving them — and slice 1 follows approval. Nothing else in the repo is
 now reads *"Nothing ready. Every open item is blocked or verified."* which is, for the first time,
 accurate. Q9 and Q13–Q15 remain open on their own terms; the reel pipeline is specified and
 untouched by this session.
+
+## 2026-09-12 — session 05c, the engine gets a feature file and the scope is recorded
+
+**Intent.** The owner scoped the repo's current work — *"our concern is just the reel creation
+engine and pipeline and sdk, everything else is out of scope"* — and then chose the order: *"go with
+Gate 1-4 first then we move to sdk"*. So: write Gates 1–4 for the reel engine, and record the scope
+change as a decision rather than carrying it in chat.
+
+**Changed.** **D-060** appended, and **`steering/features/reel-engine.md` created** with Gates 1–4
+and nine slices. Q16 annotated as no longer urgent. No source file written.
+
+**Observed.**
+
+- **The scope change collided with a binding decision, and needed an entry rather than silence.**
+  **D-017** names the order literally — *"validation gate → Phase 1 → Phase 2 → Phase 3"* — with a
+  `Confirmed-by` that *"a phase cannot be marked started until the prior phase's deliverable has a
+  proof manifest"*, and **D-015** puts the whole reel pipeline in Phase 1. Building the engine now
+  goes against it. D-060 supersedes **the ordering clause only**, and only for the reel engine;
+  D-017's other three commitments are untouched and nothing is cut.
+- **The gate protects a risk the engine does not carry.** ARCHITECTURE §25's sentence is about not
+  building a large backend for a navigation grammar that may not work. The engine's output is a 9:16
+  MP4 with narration and captions, consumed identically by a PWA, a Compose client, or a file on
+  disk. **Q16 is the live proof of that**: the client is genuinely undecided and **D-056 answered
+  its own question anyway**, because MP4 plays natively on both candidates.
+- **The feature is "a whole reel for $0", not "the engine".** The first feature runs every stage,
+  every gate and every failure ladder **against a fake provider**, and the paid path is a separate
+  later feature gated on Q9. The fake provider emits **real ffmpeg MP4s** rather than fixture files,
+  because D-055 exists entirely to handle output geometry nobody documented — a fixture whose
+  geometry we chose would only assert that our assumption agrees with itself, which is the failure
+  **I-17** is about.
+- **`packages/pipeline` cannot import `domain`, and that decides the shape.** The dependency is
+  already absent and `pnpm drift` already forbids `pipeline → apps/*`. So a stage takes inputs and
+  returns a record and the worker persists it — which is what makes every gate runnable in a test
+  with no server and no database, and therefore what makes the failure ladders assertable at all.
+- **D-034 claims an enforcement mechanism that does not exist.** Its `Confirmed-by` requires *"a
+  `pnpm drift` rule that the planning layer's module cannot import or write the epistemic fields"*.
+  `scripts/drift.mjs` has five edges and that is not one of them. A decision with a confirmation
+  clause nothing implements is, in the decision file's own words, a wish. Slice 4 adds the edge.
+- **`degradation` is a table, not a column.** I-4 requires degradation to be **queryable** — "every
+  reel that held a shot" has to be a query, not a scan of JSON blobs. The invariant's own wording
+  decided the schema.
+- **One feature, one journey, fourteen assertions.** D-020 gives a feature exactly one journey whose
+  slug is the feature's name, so the whole ladder lands in `reel-engine.spec.ts`. Recorded as the
+  least confident of the three, **with the seam named in advance**: if it proves too big it splits
+  at L3, because I-10 already forbids crossing that boundary with an ungated wave, so the design
+  defends it anyway.
+
+**Why.** Two things were true at once: the design was finished and unblocked, and the only thing
+between it and code was a ritual artefact that did not exist. Writing the feature file is what turns
+thirty-seven ratified decisions into nine slices and fourteen assertions — and writing it is what
+surfaced D-034's missing drift edge, which reading the decisions alone had not.
+
+**Next.** **Gates 1–4 need approval, and writing them is not approving them** — the three verified
+features in this repo were each approved by an adversarial reviewer, not by their author, and ritual
+6 forbids an implementation file until that happens. Then **the SDK**, which the owner named as the
+next subject: C-11/O-9 (which harness is adopted rather than built), `06-SDK-CLI-KNOWSCROLL.md`'s
+sketch, and the unresearched question of what `hermes` is. `STATE.md` now shows `reel-engine` as the
+one item under "Ready", slice 1 of 9.

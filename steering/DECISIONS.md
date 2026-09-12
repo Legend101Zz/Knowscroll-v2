@@ -2690,3 +2690,70 @@ checked by a grep over live source and schemas; the append-only records and the 
 `Confirmed-by` D-053 had to rewrite.
 
 ---
+
+## D-060 | 2026-09-12 | The reel engine is built without waiting on the validation gate's evidence
+
+**Chose.** The repo's current work is the **reel creation engine, its pipeline, and its SDK**. The
+engine is built now, and **D-017's ordering no longer holds it behind the validation gate's
+evidence.** Everything else — the app shell, the survey-sheet renderer, gesture arbitration, the
+zoom ladder — is out of scope for this stretch of work.
+
+**Nothing is cut.** `steering/features/validation-gate.md` stays, keeps its written gates, keeps
+Q16, and keeps its own text about what it must prove. D-017's *"nothing is deferred, only queued"*
+is unchanged; what changes is **which of the two is queued behind the other.**
+
+**Supersedes:** D-017, on the ordering clause only — *"built in the README's own order: validation
+gate → Phase 1"* — and only as it applies to the reel engine. D-017's other three commitments stand
+untouched: the whole README is still the target, no phase is cut, and Phase 2 and Phase 3 schemas
+are still designed from the start so nothing is reshaped when they arrive.
+
+**Why.**
+
+**The owner scoped it, twice, in his own words.** 2026-09-12: *"our concern is just the reel
+creation engine and pipeline and sdk, everything else is out of scope"*, and then *"go with Gate 1-4
+first then we move to sdk"*. Under `CLAUDE.md` that is not something to route around silently — a
+binding decision is changed by appending, so it is appended.
+
+**The gate's evidence cannot be gathered by this work at all.** `validation-gate`'s Gate 1 needs
+*"the owner and a friend using it on real phones"*, and its Gate 2 is fixture content with **no
+Engine**. So it is not an earlier stage of the engine's construction; it is a parallel, human,
+calendar-bound activity that the engine's code neither produces nor consumes. Keeping the engine
+behind it converts a scheduling dependency into a technical one that never existed.
+
+**What the gate protects is not what the engine risks.** ARCHITECTURE §25's sentence is *"no
+backend architecture beyond a disposable prototype is justified until universe ↔ Reel ↔ Scroll
+transitions and gesture arbitration test well"*. The risk it names is **building a large backend for
+a navigation grammar that turns out not to work.** The reel engine is not that backend: its output
+is a 9:16 MP4 with narration and captions, which is consumed identically by a PWA, a Compose client,
+or a file on disk. **Q16 is the live proof** — the client is genuinely undecided, and D-056 still
+answered its own question without needing it, because MP4 plays natively on both candidates.
+
+**And the gate is currently the more blocked of the two.** It is `blocked-on-human` on Q16 and its
+own gates are unapproved; the engine's design is complete in thirty-seven ratified decisions and is
+blocked on nothing but a feature file. Holding finished, unblocked work behind blocked work is the
+ordering doing harm rather than good.
+
+**The honest cost, stated rather than argued away.** If the navigation grammar fails on real phones,
+the engine will have been built for a product whose shape changes. Two things bound that. The reel
+is a **file**, not a screen — a changed shell re-plays the same MP4. And the engine's own gates are
+what make a reel worth keeping regardless of what plays it. What would genuinely be wasted by a
+failed validation gate is the *app*, and the app is exactly what this decision declines to build
+first.
+
+**Rejected.** **Building the validation gate first, as written** — its evidence is two people on
+two phones and it is blocked on Q16, so it converts a finished design into calendar time for no
+technical reason. **Declaring the validation gate cancelled** — D-017 forbids cutting, the owner did
+not ask for it, and the gate's question is real and still unanswered. **Proceeding without an entry**
+— `CLAUDE.md` makes DECISIONS hard constraints and says to supersede by appending; a scope change
+carried only in chat is the drift the whole steering system exists to prevent, and the next session
+would read D-017 and correctly conclude the engine was built out of order by accident.
+
+**Confirmed-by.** `steering/features/reel-engine.md` exists with its own gates and its own journey
+slug (D-020), and `pnpm state` shows it as work in progress while `validation-gate` remains a live
+feature file with its status unchanged by this entry — a cancelled feature would be `abandoned`, and
+it is not. A test that no reel-engine slice imports anything from `apps/web` or `packages/ui`, since
+the engine's independence from the client is the argument this entry rests on. This entry names
+D-017 in its `Supersedes` line, so a future session reading D-017's ordering finds the narrowing
+rather than a contradiction.
+
+---

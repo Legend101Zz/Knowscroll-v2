@@ -439,4 +439,11 @@ state machine, "the grid is the tell" — is evidence about the *design*, not ab
 > accessibility requirements. Only its technology bindings assume the web. **No slice starts until
 > you answer.**
 
+**No longer urgent, as of the same day (D-060).** The owner scoped the repo's current work to
+the reel engine, its pipeline and its SDK, and **D-060 removes the validation gate from in front of
+the engine**. So this question no longer blocks anything that is being built — it blocks only the
+validation gate's own slices, whenever they are taken up. The reasoning above is unchanged and so
+is the cost argument: `apps/web` and `packages/ui` still contain no source file, so answering stays
+free until someone writes the first one.
+
 **Answer:**

@@ -11,14 +11,14 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 14a4a70  (9 uncommitted files)
+- **Commit:** 7c27b5e  (5 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 59 (D-057, D-058, D-059, …)
-- **Last session:** 2026-09-12 — session 05b, the validation gate opened and immediately blocked
+- **Decisions:** 60 (D-058, D-059, D-060, …)
+- **Last session:** 2026-09-12 — session 05c, the engine gets a feature file and the scope is recorded
 
 ## Ready — work that is not waiting on anyone
 
-_Nothing ready._ Every open item is blocked or verified. See below.
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine** — planned, slice 1 of 9
 
 ## Blocked on the owner
 
@@ -34,6 +34,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
+| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | planned | 0/9 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi | blocked-on-human | 0/0 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-facts | verified | 1/1 | — |   ⚠ claims verified with no passing proof |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-truth | verified | 4/4 | — |   ⚠ claims verified with no passing proof |
