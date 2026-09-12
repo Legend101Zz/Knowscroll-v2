@@ -7,7 +7,7 @@ authority: plan
 
 Status: blocked-on-human
 Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-088 (scope: D-060, D-080, D-088)
-Gates: product REVISED 2026-09-12, awaiting re-review · architecture REVISED 2026-09-12, awaiting re-review · program-design REVISED 2026-09-12, awaiting re-review · slices REVISED 2026-09-12, awaiting re-review
+Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES REQUIRED 2026-09-12 (2nd review) · program-design CHANGES REQUIRED 2026-09-12 (2nd review) · slices CHANGES REQUIRED 2026-09-12 (2nd review)
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
 > `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
@@ -529,6 +529,83 @@ so `reel-engine` stays provable without another feature*, and D-062's `shotCount
 `.dependency-cruiser.cjs` (so the five-edge count is exact for the fast pre-check only), `_lib.mjs`,
 `QUESTIONS.md`, `07-BUILD`, `SYSTEM.md`, the package manifests and the live `JOB_KINDS`, `BUDGET.md`,
 and the L0–L6 documents beyond the two supplied.
+
+
+## Gate review 2 — 2026-09-12, second pass, evidence pack only
+
+**Verdict: CHANGES REQUIRED on all four gates. Bars (a) and (c) again — different instances.**
+Twenty findings. The pack this time included `_lib.mjs`, `QUESTIONS.md` and the fixed `drift.mjs`,
+which the first reviewer had flagged as missing, plus `reel-render.md` so the split could be checked
+for gaps as well as overlaps.
+
+**What the first review's findings actually did.** Most were genuinely fixed and the reviewer
+verified rather than accepted them: the two-port contradiction, `model_receipt`, the job chain,
+`admit(pot, …)`, D-063 made reachable, Gate 0 present, L4/Gate 6 handed over, the corrected
+"nothing leaves this machine" claim, D-073's splitter given a home, Gate 1's three banned phrases,
+and all 33 checks owned by exactly one slice — mapped and confirmed, nothing unassigned, nothing
+double-assigned.
+
+**Three findings are against the rewrite itself, and all three were verified directly.**
+
+1. **`PlanVaryOn` was fabricated.** Gate 3 wrote `'shotCount' | 'openingShot' | 'pacing' |
+   'framing'` and labelled it *"closed, D-062"*. **D-062's ratified enum is `shotCount | order |
+   canonicalSubject | angle`.** Three values invented, and the deleted one — **`canonicalSubject`** —
+   is the one D-062 exists to protect: it decides *"which subject carries the reel, and therefore
+   what the canonical keyframe is"*, which feeds D-029's ranking and therefore Gate 0's cost reject.
+   Check 14 would have passed against the wrong enum.
+2. **Check 22 states the opposite of D-050.** It read *"a set-consistency failure is recorded and
+   the reel stops here"*. **D-050 step 3: "The reel does not fail, and the shot is never cut."** And
+   step 1 is *"one informed image call"* — this feature's half, not the sibling's. As written the
+   check would fail a correct implementation and pass a wrong one.
+3. **`ModelRole` carries `'splitter'` and nothing can use it.** D-073 requires the splitter
+   deterministic and Gate 3's own signature `split(prose, targetUnits)` takes no port. Either the
+   role is dead or the splitter makes a model call, contradicting D-073.
+
+**The sharpest structural finding, and it is new.** Gate 2 rests its whole *"no stage touches the
+database"* argument on two `drift` edges that Slice 7 adds. **Those edges cannot work where the code
+is going.** `drift.mjs` walks `ROOT/<edge.from>` and `_lib.mjs`'s `walk` opens with
+`if (!existsSync(dir)) return acc;` — verified by running it against a missing directory: it returns
+`[]` with no error and no warning. **D-088 and D-089 put `packages/pipeline` in another repository,
+so both edges would walk nothing and pass silently, forever.** That is the same shape as the D-034
+rule this document congratulates itself for retiring, and the sentence describing the failure is on
+the gate's own line 95.
+
+**D-073's own drift edge has the same impossibility** — split and planner both live under
+`packages/pipeline`, so their imports are relative and the specifier-prefix matcher can never fire.
+D-085 retired that shape for D-034 only; D-073's edge has no replacement and no superseding entry.
+
+**D-089 is absent from the document entirely**, while the Pending section says the owner's answer
+*"should be written up as a decision"* — it already is, as the newest entry. Its consequences are
+unabsorbed: `pnpm journey reel-engine` cannot run here, so Gate 3's journey and the Evidence section
+are dead machinery; check 28 writes to a `QUESTIONS.md` in the other repository; and D-089's own
+`Confirmed-by` requires this file to stop existing here.
+
+**Bar (a):** `PlanVaryOn` vs D-062; check 22 vs D-050; Gate 1's *"nothing here can reach anything
+that charges"* against Gate 2 line 79, which builds the image and model adapters in this feature and
+selects the stand-in *"by configuration"*. The first reviewer called this *"a property asserted of a
+setting"*; the rewrite asserted it **harder** without changing the architecture that makes it false.
+
+**Bar (c):** **Q18 point 1 is open in its own words** — how the engine repository reads
+`DECISIONS.md` — and the gate depends on it in four places. Worse, the document states Q18's open
+part **backwards**, saying the journey's result gets recorded here, which D-089 answered in the
+negative.
+
+**Eleven ratified `Confirmed-by` clauses have no home** in either feature: D-062's temperature-0
+replay; D-064's I-16 no-rejecting-term test, its replay, and *"never given the two storyboards in one
+request"*; D-073's *"every `claimRef` appears in exactly one unit"* and its determinism; D-070/D-057's
+*"a narration unit referenced by two shots fails validation"*; D-069's two contract tests; D-068's
+version-isolation test; D-049's FLF2V-pair exclusion and I-16 clause; D-027's *"no Phase 1 reel plans
+more than 4"*; and **D-064's zero-survivor path, which appears in no slice and no check at all**.
+
+**Also:** Slice 2 is assigned checks 26 and 27 it cannot produce — 27 needs plans that do not exist
+until Slice 6, and computing the estimate from the brief instead is *the alternative D-083 explicitly
+rejects*; 26 needs two rows in a chain and Slice 2 enqueues one. Slice 6 needs `rank.ts`, whose proof
+sits in Slice 8. Slice 1 is still a horizontal layer. Both feature files' `Decisions:` fields
+overlap in ranges their own prose disclaims, and D-050's repair image call sits in neither.
+
+**Not checkable from the pack, and still not supplied:** `.dependency-cruiser.cjs`, which `drift.mjs`
+delegates to when installed — so the five-edge count is exact for the fast pre-check only, and
+`pipeline → domain` may already be covered there. **This is the second review to ask for it.**
 
 ## Session notes
 

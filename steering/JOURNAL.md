@@ -1398,3 +1398,54 @@ prevent it. Worth recording that it took an outside reader to see it.
 approves, building starts in the new repository. If it does not, the findings are the next session's.
 **Q18's remaining point** — how the engine repository reads the decisions — needs answering before
 that repository's first file, and a submodule is the standing default.
+
+## 2026-09-12 — session 06, the second review, and three defects I wrote myself this afternoon
+
+**Changed.** `reel-engine.md` — gates back to CHANGES REQUIRED, second review recorded in full.
+Status stays `blocked-on-human`.
+
+**Observed.**
+
+- **Most of the first review's findings were genuinely fixed, and the reviewer verified rather than
+  believed them.** All 33 checks map to exactly one slice — nothing unassigned, nothing doubled. The
+  port, the job chain, the pots, Gate 0, the splitter's home, D-063 made reachable, Gate 1's banned
+  phrases: all confirmed.
+- **Three defects are in the rewrite itself, and I verified all three against the record before
+  reporting.**
+  1. **`PlanVaryOn` was fabricated.** I wrote `'shotCount' | 'openingShot' | 'pacing' | 'framing'`
+     and labelled it *"closed, D-062"*. **D-062's table is `shotCount | order | canonicalSubject |
+     angle`** — a four-row table I had read in this same session. Three values invented, and the one
+     deleted is the one the decision exists to protect: `canonicalSubject` decides which subject
+     carries the reel and therefore what the canonical keyframe is, which feeds the ranking and
+     therefore Gate 0's cost reject.
+  2. **Check 22 inverted D-050.** I wrote *"the reel stops here"*; D-050 step 3 is *"The reel does
+     not fail, and the shot is never cut."* The check would have failed a correct implementation.
+  3. **`ModelRole` carries `'splitter'`** while D-073 requires the splitter deterministic and my own
+     signature gives it no port.
+- **The sharpest finding is one nobody had seen, and it is verifiable in one command.** Gate 2 rests
+  *"no stage touches the database"* on two `drift` edges Slice 7 adds. `drift.mjs` walks
+  `ROOT/<edge.from>`; `_lib.mjs`'s `walk` opens `if (!existsSync(dir)) return acc;`. **Run against a
+  missing directory it returns `[]` with no error** — I ran it. D-088 and D-089 move
+  `packages/pipeline` to another repository, so both edges would pass silently forever. **That is the
+  same shape as the D-034 rule this document congratulates itself for retiring**, and the sentence
+  naming the failure is on the gate's own line.
+- **Eleven ratified `Confirmed-by` clauses have no home in either feature**, including D-064's
+  zero-survivor path, which appears in no slice and no check at all.
+- **Both feature files claim overlapping decision ranges** their own prose disclaims, and D-050's
+  repair image call sits in neither. A gap is worse than an overlap and nobody had looked for one.
+
+**Why this one matters more than the finding count.** I predicted, before the verdict arrived, that
+findings against D-078–D-089 were more likely true than not, because I had been writing decisions
+faster than I was reading the ones already there. That is exactly what happened, and it is the second
+time today: D-077 claimed ground D-006 already held, and now a signature contradicted a table I had
+open hours earlier. **The failure is not carelessness about detail. It is writing the new thing
+without re-reading the ratified thing it stands on** — and it survives self-review, because I check
+what I wrote against what I remember rather than against the file.
+
+**Next.** Twenty findings. Three are corrections to ratified ground and must be fixed exactly, from
+the decision text, not from memory: the enum, check 22, the model role. One is structural and needs
+the owner: the `drift` edges cannot run where the code is going, so either the boundary check moves
+to the engine repository or the purity argument loses its enforcement. Eleven orphaned clauses need
+homes across the two features. **And `.dependency-cruiser.cjs` must be in the next pack** — two
+reviews have now asked for it and been unable to rule out that one of the missing edges already
+exists there.
