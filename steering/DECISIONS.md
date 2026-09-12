@@ -3709,3 +3709,148 @@ that should pass passes, and one that should fail fails at the step the design n
 passes without producing an MP4. Each is a file state or a test result, not a claim about prose.
 
 ---
+
+## D-081 | 2026-09-12 | Making a reel is a chain of jobs, and the per-reel cap follows the `correlation_id`
+
+**Chose.** A reel is **several job rows**, not one. Each stage that can fail on its own, take minutes,
+or need to survive a restart gets its own row, linked by `parent_id` and `correlation_id`. **The
+$3.00 per-reel cap (I-1) is enforced against the sum of `cost_cents` across one `correlation_id`**,
+checked before each job in the chain is enqueued — never against a single row.
+
+**Why.**
+
+**D-002 already said so, and the gate doc had drifted from it.** D-002's `Confirmed-by` is *"Journey
+S-4 (job chain `reel.brief → … → reel.publish` visible in `/ops`)"*, and **D-015** names S-4 too. Its
+table carries `parent_id` and `correlation_id`, columns that exist for nothing else. `reel-engine`'s
+Gate 2 proposed one `reel.generate` job and called D-002 a *"closed vocabulary"* it does not contain.
+Between a ratified decision and a gate written last week, the decision wins.
+
+**The one argument for a single job was the cap, and it does not hold.** The worry was that splitting
+would put the per-reel ceiling across job boundaries *"where nothing can enforce it"*. But
+`correlation_id` is exactly the thing that makes a group of rows one reel, and `cost_cents` is already
+on the row. Summing a column over a group is not a weaker check than reading one row — it is the same
+check with a `GROUP BY`.
+
+**And the split made it the natural shape anyway.** D-080 cut the engine at the stills, so planning
+and pictures are already two separable pieces of work with a checkpoint between them. Forcing them
+into one row would mean a crash after the pictures redoes the plan.
+
+**Rejected.** **One `reel.generate` job** — what Gate 2 proposed. It contradicts D-002's own
+confirmation, wastes `parent_id` and `correlation_id`, and makes a restart mid-reel throw away work
+that was already paid for. **A job per stage, with a cap per job** — the failure D-002's critics
+would expect: six ceilings of $3.00 is a ceiling of $18.00.
+
+**Confirmed-by.** A test that a reel's rows share one `correlation_id` and that the admission check
+reads `SUM(cost_cents)` over that group, not a single row. A test that a chain whose accumulated cost
+would pass $3.00 refuses the *next* job rather than the first. `/__system` reports more than one job
+kind for a reel. Worker restart between two jobs in a chain resumes at the next one and does not redo
+the previous.
+
+---
+
+## D-082 | 2026-09-12 | The admission check names which pot it is spending from
+
+**Chose.** `admit(pot, estimateUsd, now)`, where `pot` is `generation` or `research`. Two ledgers,
+two ceilings, one function. Every receipt records its pot.
+
+**Why.** **D-076 split research spend out of the $3.00 cap into its own envelope with its own per-reel
+and per-day ceilings, and the admission check still takes one number.** A check that cannot say which
+budget it is spending from cannot enforce two of them; it would either refuse research against the
+generation ceiling or let it through unchecked. D-076's `Confirmed-by` requires *"the two ledgers are
+recorded separately"*, which is unprovable while one function with one number serves both.
+
+**Rejected.** **Two functions, `admitGeneration` and `admitResearch`** — same thing with the pot in
+the name, and every new pot becomes a new function and a new call site to find. **Infer the pot from
+the job kind** — works until one job spends from both, and hides the ceiling being charged inside a
+lookup table rather than at the call.
+
+**Confirmed-by.** `admit`'s signature names the pot, asserted over live source. A test that a research
+spend at the generation ceiling is refused, and the same amount is admitted against the research
+ceiling. A test that the two ledgers total separately and that both are still refused at the $10/day
+and $40 total lines.
+
+---
+
+## D-083 | 2026-09-12 | A plan job runs first, and the reel's job row is only created if the plan survives
+
+**Chose.** `reel.plan` is its own job, costing ~$0. It makes the two storyboards, runs Gate 0 and the
+plan score, and estimates what the reel would cost to generate. **Only if that estimate is admitted
+does the next job in the chain get a row.** A reel whose plans all breach the cap ends with a
+`reel.plan` row recording why, and **no generation row at all**.
+
+**Why.**
+
+**D-063 requires exactly this and the drawn runtime path could not deliver it.** Its `Confirmed-by`
+is *"a test that a reel whose both storyboards breach $3.00 creates no job row (I-1)"*. Storyboards
+exist only after planning, and planning happened inside the worker, after the row was already
+written. As drawn, that test could never pass.
+
+**Planning cannot move into the API, so it moves into its own job.** `CLAUDE.md` forbids the API
+calling a provider, and **D-005** puts every model call in the worker. Running L1 before enqueue
+would break both. A `reel.plan` job keeps the model call in the worker and still puts the estimate
+*before* the row that D-063 cares about.
+
+**It is free, which is what makes it worth a whole job.** A plan call is ~$0 — the token plan covers
+M3, and Gate 0 makes no model call at all. So the chain gains a step that costs nothing and can
+refuse a reel before anything expensive has a row.
+
+**Rejected.** **Estimate from the brief before planning** — a guess made before the thing that
+determines the cost exists, and I-1's refusal would rest on it. **Create the generation row, then
+cancel it** — a row exists, so D-063's test still fails, and `/ops` fills with rows for reels that
+never began. **Plan in the API** — breaks the provider boundary `pnpm drift` is meant to enforce.
+
+**Confirmed-by.** A test that a reel whose storyboards both breach $3.00 leaves exactly one row, of
+kind `reel.plan`, and no generation row. A test that the estimate is computed from the winning
+storyboard rather than the brief. `GATE_ORDER` still starts at Gate 0, inside the plan job.
+
+---
+
+## D-084 | 2026-09-12 | `StructuredCall` is a call shape on the one `LanguageModelPort`, not a port of its own
+
+**Chose.** There is **one** port for model calls, and D-006 already named it: `LanguageModelPort`.
+`StructuredCall` is the **shape of one call on that port** — prompt, schema and **role** in, the
+parsed value out — not a separate port and not a separate type that stands alone. The port keeps the
+obligations D-006 and D-005 put on it: **the model id is recorded in every receipt**, and every call
+writes a `model_receipt` row.
+
+**Supersedes:** **D-077**, on its central claim only — that `StructuredCall` is *"the one port"*
+declared in `packages/contracts` in its own file. It is not a port. D-077's *reasoning* stands and is
+why this entry exists: every structured call should go through one named thing, no stage should build
+its own model client, and a single seam is what makes a run with no credentials fakeable at all.
+
+**Why.**
+
+**D-077 claimed ground that was already taken, and nobody noticed for two hours.** D-006, ratified
+2026-09-03, reads *"All **text and vision** through one `LanguageModelPort`; the model id is recorded
+in every receipt."* D-077 declared a second port over the same ground with no `Supersedes`, which made
+its own confirmation — *declared in exactly one file* — impossible to satisfy no matter what the
+source looked like, because the fork was in the decision record rather than in the code.
+
+**The narrow signature could not carry what three decisions require.** `(prompt, schema) => Promise<T>`
+has no **model id** (D-006), no **role** (D-064 requires a test that the plan score's call is the
+*reconciler* and never the *witness*), and no **receipt** (D-005's `model_receipt` per call). Worse,
+adapters may write no durable state, so a port returning only `T` has no way to emit a receipt at
+all — while the gate doc promised that structured calls get one. Putting the call on
+`LanguageModelPort` fixes all four at once, because that is where D-006 and D-005 already placed the
+model id and the receipt.
+
+**D-005 was the live decision about this wire the whole time.** *"Vercel AI SDK v7 is the
+language-model layer; the job table is the harness"* names `generateText` + `Output.object(schema)`
+for the shot list, script, judge verdict and reconciliation — exactly these call sites — and is
+unsuperseded. D-077's framing, *written before the harness is chosen*, was wrong: the language-model
+layer was chosen nine days earlier. **C-11 concerns Phase 2's interactive shell and does not reopen
+this.**
+
+**Rejected.** **Widen `StructuredCall` into the single port and supersede D-006's naming** — it would
+have worked, and it rewrites a nine-day-old decision to accommodate a two-hour-old one. **Drop the
+named call entirely and use `Output.object` at each site** — fewest types, and it removes the one seam
+that makes a credential-free run cheap to fake, which was D-077's good reason.
+
+**Confirmed-by.** No type named `StructuredCall` is exported as a standalone port; it appears only as
+part of `LanguageModelPort`'s interface, asserted over live source. A test that every structured call
+writes a `model_receipt` carrying a model id and a role. A test that the plan score's call is made
+with the `reconciler` role and never `witness` (D-064). A grep that no module outside
+`packages/providers` constructs a model client. All are scoped to type names, field names and live
+source, and **exempt `steering/DECISIONS.md`, `steering/JOURNAL.md` and `docs/`**.
+
+---

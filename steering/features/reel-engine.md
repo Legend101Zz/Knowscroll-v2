@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080 (scope: D-060, D-080)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-084 (scope: D-060, D-080)
 Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture CHANGES REQUIRED 2026-09-12 adversarial-reviewer · program-design CHANGES REQUIRED 2026-09-12 adversarial-reviewer · slices CHANGES REQUIRED 2026-09-12 adversarial-reviewer
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -99,11 +99,16 @@ write the epistemic fields"*. **That edge does not exist in `scripts/drift.mjs`.
 there are the web/api/providers/pipeline ones. A decision that claims an enforcement mechanism it
 does not have is a wish, in the decision file's own words — this feature adds the edge.
 
-**Job kinds.** One added to D-002's closed vocabulary: `reel.generate`. It carries the brief, the
-join mode (D-036), and the budget ceiling it was admitted under. Sub-stages are **not** separate
-jobs in Phase 1 — D-015 generates offline in batches, so a reel is one unit of work with one cost
-ceiling, and splitting it would put the per-reel cap (I-1) across job boundaries where nothing can
-enforce it.
+**Job kinds.** A reel is a **chain** of rows sharing one `correlation_id`, not one row (**D-081**),
+and the $3.00 cap is the **sum of `cost_cents` over that group**. **`reel.plan` runs first and is
+free** (**D-083**); the next row is created only if its estimate is admitted, which is what D-063's
+*"creates no job row"* always required. The kinds here are `reel.plan` and `reel.keyframes`.
+
+**Superseded, kept because it is what the review caught.** This gate said one job kind,
+`reel.generate`, on the grounds that splitting *"would put the per-reel cap (I-1) across job
+boundaries where nothing can enforce it"*. D-081 shows that argument was wrong: `correlation_id`
+is what makes a group of rows one reel, and summing a column over a group is the same check with a
+`GROUP BY`. D-002's own `Confirmed-by` had named a chain all along.
 
 **Tables added.** `reel`, `shot`, `take`, `keyframe`, `narration_unit`, `verdict`, `generation_receipt`,
 `render_manifest`, `degradation`, `storyboard` (two rows per reel, one marked selected — D-061,
@@ -133,17 +138,17 @@ with. `packages/providers` gains a `FakeProvider` selected by configuration, whi
   mistaken later for a paid one. A structured call gets a receipt too: **$0 is a cost, not an
   absence**, and a run that made four plan calls must say so.
 
-**One port for every structured model call, and it is written before the harness is chosen**
-(**D-077**). `StructuredCall` — prompt and schema in, a validated object of that schema out — is
-declared once in `packages/contracts` and **injected** into every stage that needs a model to answer
-in a shape. `planReel(brief, call: StructuredCall)` below is the rule, not an example: **no stage
-constructs a model client and no stage names a provider.** This is D-006's one-port-for-vision move
-applied to the language model, and it is the only place in this feature the **C-11** harness question
-touches. It is settled here deliberately: C-11 records that *"pi gives the shell; it never gives the
-core"* and that it *"does not block L5 and it is not due until Phase 2"*, so whichever harness wins
-arrives as an adapter inside `packages/providers`. D-077 records the cost accepted — pi has no
-first-class schema output, so under pi the adapter is the inferred `submit_result` workaround, and
-nobody has measured it.
+**One port for model calls, and D-006 named it nine days before this gate was written**
+(**D-084**, superseding D-077 on this point). The port is **`LanguageModelPort`**. `StructuredCall`
+is the **shape of one call on it** — prompt, schema and **role** in, the parsed value out — not a
+port of its own. The port carries what D-006 and D-005 put there: the **model id in every receipt**,
+and a **`model_receipt` row per call**. Stages take the port as an argument: **no stage builds a
+model client and no stage names a provider.**
+
+**The wire is not open and never was.** D-005 (2026-09-03, unsuperseded) is *"Vercel AI SDK v7 is the
+language-model layer; the job table is the harness"*, naming `generateText` + `Output.object(schema)`
+for the shot list, script, judge verdict and reconciliation — these exact call sites. **C-11 is about
+Phase 2's interactive shell and does not reopen it.**
 
 **Env keys.** None read — **not for video, not for images, and not for the language model.** The
 fake provider needs no credential, and that is an assertion: a journey run with every key unset must
@@ -183,10 +188,9 @@ sequenceDiagram
   spread across `if` statements cannot be asserted.
 - `packages/pipeline/src/rank.ts` — D-029's subject ranking and D-032's `varyOn`. Separate file,
   **no model call reachable from it**, because D-034's determinism test has to point at something.
-- `packages/contracts/src/call.ts` — **`StructuredCall`, declared exactly once** (D-077). Its own
-  file rather than a line in `reel.ts`, because D-077's confirmation counts declarations across live
-  source and a one-file rule is the cheapest thing to assert. It names no provider and imports no
-  client; it is a function type.
+- `packages/contracts/src/model.ts` — **`LanguageModelPort`** (D-006) with `StructuredCall` as one
+  call shape on it (**D-084**), plus the `model_receipt` record D-005 requires. It names no provider
+  and imports no client.
 - `packages/providers/src/fake/*.ts` — the fake provider, including the **scripted `StructuredCall`
   implementation** that lets L1, Gate 0's inputs and D-064's reconciler run with no credential.
 - `packages/domain/src/budget.ts` — admission. Called **before** enqueue, never after.
@@ -201,8 +205,12 @@ export const RenderManifest:   z.ZodObject</* … */>;   // L5's document, D-059
 export const WitnessObservation: z.ZodObject</* … */>; // D-041, one type for still and clip
 export const Verdict:          z.ZodObject</* … */>;   // carries coverage, I-6
 
-// packages/contracts/src/call.ts — the one port, D-077. Declared here and nowhere else.
-export type StructuredCall = <T>(prompt: string, schema: z.ZodType<T>) => Promise<T>;
+// packages/contracts/src/model.ts — ONE port (D-006), D-084. StructuredCall is a call on it.
+export type ModelRole = 'planner' | 'witness' | 'reconciler' | 'splitter';
+export interface LanguageModelPort {
+  structured<T>(p: { prompt: string; schema: z.ZodType<T>; role: ModelRole }):
+    Promise<{ value: T; receipt: ModelReceipt }>;   // model id + usage, D-006 + D-005
+}
 
 // packages/pipeline/src/stages/plan.ts — two storyboards, D-061; the axis is D-062's.
 // NOTE: this returned one manifest until 2026-09-12, which contradicts D-061 outright.
@@ -221,7 +229,8 @@ export function runGates(order, input): Promise<Verdict[]>;
 export function assemble(m: RenderManifest, ff: FfmpegRunner): Promise<AssembledReel>;
 
 // packages/domain/src/budget.ts
-export function admit(estimateUsd: number, now: Date): AdmitResult;  // I-1, pre-flight
+export type Pot = 'generation' | 'research';                          // D-082
+export function admit(pot: Pot, estimateUsd: number, now: Date): AdmitResult;  // I-1, D-082
 ```
 
 **Journey test names and assertions, written before the code.** One journey, `reel-engine`, per
@@ -274,9 +283,8 @@ D-020.
       (D-067), the style contract (D-069), **two** keyframe manifests with `planVaryOn` (D-061,
       D-062), the render manifest (D-059) — plus the migrations, `reel.generate` added to
       `JOB_KINDS`, and the `degradation` table, which is a table because I-4 requires it queryable.
-      **Also `StructuredCall` in `packages/contracts/src/call.ts` (D-077)** — the one port every
-      structured model call passes through, written here so slices 5, 6 and 7 are not waiting on
-      C-11, which is not due until Phase 2
+      **Also `LanguageModelPort` in `packages/contracts/src/model.ts` (D-006, D-084)** with
+      `StructuredCall` as a call on it, the `model_receipt` record (D-005), and `Pot` (D-082)
 - [ ] Slice 2 — tracer bullet: submit a brief, the worker claims the job and writes an empty render
       manifest; budget admission refuses an over-cap reel before enqueue (I-1)
 - [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, **a scripted
@@ -319,12 +327,15 @@ splitter has no slice at all, and slice 1 is a layer rather than a slice.
 
 **Two assertions added by D-077**, which is also what closed Gate 2's fake-provider gap:
 
-21. `StructuredCall is declared in exactly one file` — D-077, a count over live source. More than one
-    declaration means the port has been forked, which is how a seam stops being a seam.
-22. `no file under packages/pipeline/src imports a provider or a model client` — D-077, the import
-    graph, widening assertion 4's `rank.ts` check to the whole package. This is the assertion that
-    catches a stage constructing its own client, which assertion 14 would only catch by failing
-    obscurely at runtime with a missing key.
+21. `no StructuredCall type is exported as a standalone port` — D-084. It exists only inside
+    `LanguageModelPort`. A second port is how a seam stops being a seam, and D-077 briefly made one.
+22. `no file under packages/pipeline/src imports a provider or a model client` — D-084, the import
+    graph, widening assertion 4's `rank.ts` check to the whole package. Catches a stage building its
+    own client, which assertion 14 would only catch by failing obscurely on a missing key.
+23. `every structured call writes a model_receipt carrying a model id and a role` — D-006, D-005.
+24. `the plan score's call is made with the reconciler role and never witness` — D-064.
+25. `a reel's rows share one correlation_id and the cap reads SUM(cost_cents) over that group` — D-081.
+26. `a reel whose storyboards both breach $3.00 leaves one reel.plan row and no generation row` — D-083.
 
 ## Outcome
 

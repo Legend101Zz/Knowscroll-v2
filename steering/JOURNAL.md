@@ -1268,3 +1268,41 @@ the second half gets built against a first half that already runs.
 
 **Next.** **Q17** — the owner picks how the code talks to the model. Then the review's mechanical
 fixes, then a second review pass. `reel-render`'s gates come after `reel-engine` is built, not before.
+
+## 2026-09-12 — session 06, the four loose points close and Q17 is answered
+
+**Changed.** **D-081** (a reel is a chain of job rows; the cap is the sum over one `correlation_id`),
+**D-082** (`admit` names its pot), **D-083** (a free `reel.plan` job runs before any generation row
+exists), **D-084** (answers Q17 with the owner's option 1, superseding D-077 on its central claim).
+Q17 answered in `QUESTIONS.md`. `reel-engine.md` patched in six places to match.
+
+**Observed.**
+
+- **Two of the four turned out to be one question.** D-063 always required that a reel whose plans
+  both breach the cap creates *no job row*, and planning could not move into the API because the API
+  may not call a provider. A free `reel.plan` job resolves it — and a plan job is only possible
+  because D-081 made the reel a chain. The job-shape question and the cost-check question had the
+  same answer.
+- **A third needed no decision at all.** L4 and Gate 6 sit after the clips, so D-080's split had
+  already moved them into `reel-render` an hour earlier. Listing it as open was stale.
+- **D-081 corrected an argument, not just a shape.** Gate 2 had justified one job by saying a split
+  *"would put the per-reel cap across job boundaries where nothing can enforce it"*. That is simply
+  untrue: `correlation_id` groups the rows and `cost_cents` is already on each one, so the check is
+  the same check with a `GROUP BY`. The gate had argued from an obstacle that did not exist.
+- **Q17 closed the way the owner chose: the port already existed.** D-006 named `LanguageModelPort`
+  on 2026-09-03 and D-077 declared a second one over the same ground two hours before the review
+  found it. D-084 makes `StructuredCall` a call shape on the existing port, which fixes the model id,
+  the role and the receipt in one move, because D-006 and D-005 had already put all three there.
+- **The old paragraph was kept rather than overwritten.** Gate 2's single-job text now stands under a
+  heading saying it is superseded and why. A gate that quietly replaces its own wrong reasoning
+  teaches nothing to the next reader.
+
+**Why.** Four points that looked like four decisions were three, and one of those three was a
+correction to a false premise rather than a choice between options. Worth recording because the
+cheapest way to close an open point is to check whether something already answered it.
+
+**Next.** The review's mechanical fixes — Gate 1's forbidden words, Gate 0 missing from Gate 2's
+list, frame count not duration, the wrong grep paths, D-073's splitter having no slice, slices that
+carry no proof of their own. Then a second review pass. **The harness question is still open and
+still not in the way**: D-005 settled Phase 1 on 2026-09-03, and C-11 is about Cutroom's shell, which
+is not due until Phase 2.

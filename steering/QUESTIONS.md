@@ -541,4 +541,13 @@ commit `44f9bd4`; drift reaches its module-boundary checks for the first time an
 7 real problems, not 139 false ones. The reviewer flagged honestly that `_lib.mjs` was not in its
 evidence pack.
 
-**Answer:**
+**Answer: option 1, chosen by the owner 2026-09-12.** Written up as **D-084**, which supersedes
+D-077 on its central claim. There is one port for model calls and D-006 already named it —
+`LanguageModelPort`. `StructuredCall` is the shape of one call on that port, carrying the role, and
+the port keeps D-006's model id and D-005's `model_receipt`. D-077's reasoning stands; only its
+claim to be a second port is gone.
+
+The other four points raised alongside this are settled too: **D-081** (a reel is a chain of jobs,
+the cap follows `correlation_id`), **D-082** (the admission check names its pot), **D-083** (a free
+`reel.plan` job runs before any generation row exists, which is what D-063 always required). L4 and
+Gate 6 needed no decision — **D-080** moved them into `reel-render`.
