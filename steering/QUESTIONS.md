@@ -551,3 +551,59 @@ The other four points raised alongside this are settled too: **D-081** (a reel i
 the cap follows `correlation_id`), **D-082** (the admission check names its pot), **D-083** (a free
 `reel.plan` job runs before any generation row exists, which is what D-063 always required). L4 and
 Gate 6 needed no decision — **D-080** moved them into `reel-render`.
+
+---
+
+### Q18 — the engine lives in another repository, so how does it read the decisions and how does its proof get back here?
+
+Raised 2026-09-12 by **D-088**, which records the owner's decision that the engine is built
+elsewhere. The decision itself is settled. These three follow from it and are not, and they need
+answering **before the first file is written there**, because each one shapes what that file looks
+like.
+
+**1. How does the engine repository read the decisions?** D-088 says there is exactly one
+`DECISIONS.md` and the engine does not get a copy that can drift. That leaves how it *sees* them.
+
+- **A git submodule or subtree** pointing at this repository. One copy, pinned, updatable, and
+  visible in the engine's own checkout. Costs a submodule, which people forget to update.
+- **Nothing automatic — the engine repo just links to this one.** Simplest. Costs: an engine session
+  cannot read a decision without leaving its own repository, which is exactly when people stop
+  reading them.
+- **Publish a small generated extract** — the ratified constraints as a single file, regenerated
+  here by a script. One direction, no drift, and it is a *summary*, which is the failure mode
+  `pnpm drift`'s first check exists to catch.
+
+> **My default: the submodule.** It keeps one source of truth and puts it where a session working on
+> the engine will actually look.
+
+**2. Do the steering scripts get copied?** `pnpm state`, `pnpm drift` and `pnpm journey` read
+`steering/`. The engine repository has code but no `steering/`.
+
+- **Copy them and give the engine its own lighter steering** — two sets of machinery to keep in step,
+  and this session has shown that machinery rots silently.
+- **Do not copy them. The engine repository runs tests; this one runs the ritual.** The engine's
+  journeys are ordinary test files there, and their results are recorded here.
+- **Only `drift` is copied**, because module boundaries are a property of the code and cannot be
+  checked from another repository at all.
+
+> **My default: the third.** Boundaries must be checked where the code is; everything else is about
+> deciding, which stays here.
+
+**3. How does a journey that runs over there prove a feature over here?** D-020 gives a feature one
+journey, and `pnpm journey <slug>` is what flips a feature's status. That command cannot run where
+the code is not.
+
+- **A proof manifest is written by the engine's test run and committed here** — a small file naming
+  the commit, the journey, the result and the date. The status flip stays a thing this repository
+  does, on evidence it can read.
+- **Trust the engine repository's CI badge** — no.
+- **Nothing formal; the owner says it passed** — which is what the whole proof mechanism exists to
+  avoid.
+
+> **My default: the proof manifest.** It is what `pnpm state` already reads, and it keeps the rule
+> that a feature is verified only by evidence this repository holds.
+
+**One thing that is not open.** Nothing about a second repository loosens ritual 6, the adversarial
+review, or the append-only rule. Gates before code, wherever the code is.
+
+**Answer:**

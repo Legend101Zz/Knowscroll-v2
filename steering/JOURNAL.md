@@ -1306,3 +1306,49 @@ list, frame count not duration, the wrong grep paths, D-073's splitter having no
 carry no proof of their own. Then a second review pass. **The harness question is still open and
 still not in the way**: D-005 settled Phase 1 on 2026-09-03, and C-11 is about Cutroom's shell, which
 is not due until Phase 2.
+
+## 2026-09-12 — session 06, the last three decisions, and the engine moves out
+
+**Changed.** **D-085** (the planning code is kept off the truth fields by a narrowed type, not by a
+`drift` rule), **D-086** (one setting for where generated files go, default gitignored and inside the
+working repo), **D-087** (the stand-in provider writes real picture files, generated, never
+committed), **D-088** (the engine is built in a separate repository; this one stays the authority).
+**Q18** raised. `reel-engine.md` updated in three places.
+
+**Observed.**
+
+- **D-034's enforcement was never buildable, and the fix is stronger than the thing it replaces.**
+  `drift` matches a directory against an **import specifier prefix**; D-067 put the epistemic and
+  cinematic layers in the same package, so their imports of each other are **relative** and no prefix
+  can match. And *"or write the epistemic fields"* was never an import question. Giving the planning
+  code a view type without those fields makes both halves compile errors. The lesson is not about
+  D-034 — it is that **an enforcement mechanism should be named after checking the tool can express
+  it**, which is the third time this session that a `Confirmed-by` was written unrunnable.
+- **The split had already answered two of the review's open items without anyone noticing.** D-072's
+  expansion mode is a setting on the video call and D-059's manifest is assembly, so both left with
+  `reel-render`. **That removes O-20/M-8 from this feature's path entirely** — it was listed as
+  blocking an hour ago and is not.
+- **The old argument for real stand-in files was about video and had to be re-made.** Gate 3 argued
+  for real MP4s because D-055 exists to handle undocumented output. With the video gone, that
+  reasoning left too, so D-087 argues from something else: a stored path means nothing if no file is
+  at the end of it, and this half's whole output is paths handed to the next feature.
+- **The engine moves to its own repository, by the owner's decision.** The reasons that make it safe
+  were recorded rather than assumed: this repository is **public**, and an engine that writes media
+  and reads credentials would put `CLAUDE.md`'s never-commit rule under permanent pressure. The
+  steering machinery is about deciding and does not need to sit beside the code it constrains.
+- **What that does not change is the part worth writing down.** Gates still precede code, an
+  adversarial reviewer still approves them, and decisions still change only by appending here. A
+  second repository loosens none of it. **Q18** carries the three things it genuinely leaves open —
+  how the engine reads the decisions, whether any steering script is copied, and how a journey that
+  runs elsewhere records its proof here.
+
+**Why.** Three of the four entries exist because an earlier decision named a mechanism nobody checked
+was possible — a `drift` rule that cannot be expressed, a media path that does not exist on this
+machine, a fixture argument that moved out with the video. The fourth changes where the work happens
+without changing any rule about how it happens, which is why it needed writing down rather than
+remembering.
+
+**Next.** Every remaining item on the review's list is work, not judgement: Gate 1's forbidden words,
+Gate 0 missing from Gate 2's list, frame count instead of duration, the wrong grep paths, D-073's
+splitter having no slice, and slices that carry no proof of their own. Then a second review pass.
+**Q18 needs answering before the engine repository's first file**, not before the fixes.

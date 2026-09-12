@@ -3854,3 +3854,141 @@ with the `reconciler` role and never `witness` (D-064). A grep that no module ou
 source, and **exempt `steering/DECISIONS.md`, `steering/JOURNAL.md` and `docs/`**.
 
 ---
+
+## D-085 | 2026-09-12 | The planning code cannot reach the truth fields because its type does not have them
+
+**Chose.** The cinematic and planning code receives a **narrowed view of the script** — the same
+object minus the epistemic fields. Reading them is a type error and writing them is a type error, at
+compile time. The epistemic layer keeps the full type. This replaces the `pnpm drift` rule D-034's
+`Confirmed-by` asked for.
+
+**Why.**
+
+**The rule as written could not be built.** D-034 requires *"a `pnpm drift` rule that the planning
+layer's module cannot import or write the epistemic fields"*. `drift` matches a directory against an
+**import specifier prefix**. D-067 put both layers inside `packages/pipeline`, so their imports of
+each other are **relative paths**, and no specifier prefix can match them. Half the rule is worse
+than unmatchable: *"or **write** the epistemic fields"* is not a question about imports at all, and
+no import graph can answer it.
+
+**A type is a stronger check than the grep it replaces, and it is free.** A `drift` rule fails after
+the fact, in a tool run separately, which this repo has just learned can be silently broken for weeks.
+A missing field fails in the editor, before the code is saved, and cannot be bypassed by an import
+the rule did not anticipate. It also catches the *write* half, which was never catchable otherwise.
+
+**Rejected.** **Split the two layers into separate packages** so `drift`'s existing shape works — it
+would work, and it undoes D-067, which put them together on purpose, for one enforcement mechanism.
+**Teach `drift` to follow relative imports inside a package** — new machinery in a shared script read
+by eight others, to half-enforce a rule the compiler fully enforces. **Leave it as a convention** —
+what D-034 already refused, correctly.
+
+**Confirmed-by.** A file in the planning or cinematic code that reads or assigns an epistemic field
+**fails to compile**, shown by a test that such a file is expected to fail type-checking. The
+narrowed view type is declared in contracts and the full type is not exported to the planning module.
+Both are checks over live source rather than over prose.
+
+---
+
+## D-086 | 2026-09-12 | Where generated files live is one setting, and its default is inside the working repo and ignored by git
+
+**Chose.** One configured path for every generated artifact — pictures, audio, video, anything the
+pipeline writes. Its **default is a gitignored folder inside whichever repository is running the
+code**. `CLAUDE.md`'s `/Volumes/Mrigesh SSD/knowscroll-media/` becomes **one value that setting can
+take**, not the only one.
+
+**Why.**
+
+**The path in `CLAUDE.md` is a macOS path and the owner's machine is Windows, so it resolves to
+nothing.** D-059 requires that every asset path *"resolves under the media volume"*, which is a test
+that cannot pass on the machine the work is actually happening on. A rule that only holds on a
+machine nobody is using is not a rule.
+
+**It has to be a setting anyway now, because the engine is built somewhere else** (**D-088**). Two
+repositories on possibly two machines cannot share a hardcoded absolute path, and the SSD may be
+mounted for one and not the other.
+
+**The repo rule it must not break is the real constraint.** `CLAUDE.md` forbids committing media.
+A gitignored default folder satisfies that by construction, rather than by remembering.
+
+**Rejected.** **Hardcode a Windows path** — the same mistake in the other direction, and it breaks
+the SSD workflow the original path exists to serve. **Keep the macOS path and do not run the journey
+on Windows** — the journey is the only thing that proves any of this, and it would be unrunnable
+where the work is. **Write files to a temporary directory** — they vanish, and D-059's replay test
+needs the same local inputs to still be there.
+
+**Confirmed-by.** The journey passes with the setting unset, writing to the default folder, and
+passes again with it pointed elsewhere. The default folder is named in `.gitignore`. A test that no
+generated artifact path escapes the configured root.
+
+---
+
+## D-087 | 2026-09-12 | The stand-in provider writes real picture files, generated on the spot and never committed
+
+**Chose.** The fake provider produces **real image files** on disk, generated when it runs, under
+D-086's configured path. Not committed fixtures, and not objects held in memory.
+
+**Why.**
+
+**The old reasoning for real files was about video and has moved out.** `reel-engine`'s Gate 3 argued
+for real MP4s because D-055's conform exists to handle output nobody documented. D-080 moved the
+video to `reel-render`, so that argument no longer applies here and the question had to be asked
+again rather than inherited.
+
+**Storing a path only means something if a file is at the end of it.** This half stores keyframes and
+hands paths to the next feature. A path to nothing would let every path-handling bug through, and
+`reel-render` would inherit them as its own.
+
+**Generated rather than committed, because the repo forbids the alternative.** `CLAUDE.md`: never
+commit media. Generating them also keeps them honest — a committed fixture is a picture we chose the
+properties of, which is the shape I-17 exists to refuse.
+
+**Rejected.** **Committed fixture images** — forbidden by the repo rule, and they freeze assumptions
+we picked ourselves. **In-memory objects with no file** — cheapest, and it stops the path handling
+from being exercised at all, which is most of what this half hands onward. **Real MP4s here too** —
+there is no video in this feature any more.
+
+**Confirmed-by.** A test that every keyframe the journey produces exists on disk under D-086's root
+and is a readable image. A test that no image file is tracked by git. The journey passes on a
+machine with no fixtures present.
+
+---
+
+## D-088 | 2026-09-12 | The engine is built in its own repository; this one stays the steering and design authority
+
+**Chose.** The reel engine's code — the pipeline, the providers, the worker, the contracts it needs —
+is built in a **separate repository**. This repository keeps `steering/`, `docs/`, the decisions, the
+gates, the journal and the scripts that read them. **`steering/DECISIONS.md` remains the single
+authority for both**, and the engine repository does not get its own copy that can drift.
+
+**Why. The owner decided it on 2026-09-12**, and the reasons that make it safe are worth recording
+rather than assuming.
+
+**This repository is public and the engine will hold things that cannot be.** `CLAUDE.md` already
+forbids committing media, the database file, proof bundles and anything personal. An engine that
+generates media and reads credentials puts that rule under constant pressure; a second repository
+with different rules removes the pressure instead of relying on discipline.
+
+**The steering machinery is about deciding, and the engine is about running.** `pnpm state`,
+`pnpm drift` and the gate ritual exist to keep decisions honest across many sessions. They do not
+need to live beside the code they constrain, and this session has shown they are load-bearing on
+their own.
+
+**What this does NOT change, and must not.** The gates still come before the code (ritual 6), and a
+gate is still approved by an adversarial reviewer, wherever the code ends up. A decision is still
+only changed by appending here. **Nothing about being in another repository loosens any of it.**
+
+**Rejected.** **Build the engine here** — what every gate written so far assumed, and it puts
+generated media and provider credentials next to a public steering record. **Copy the decisions into
+the engine repository** — two copies of an append-only file is the exact ambiguity `pnpm drift`'s
+first check exists to catch. **Move steering into the engine repository too** — the steering system
+outlives any one component and already governs `reel-script` and the system features.
+
+**Left open on purpose, because it needs answering before the first file and not before this entry.**
+How the engine repository reads the decisions, whether the steering scripts are copied or shared, and
+how a journey that runs there records its proof here. **Q18.**
+
+**Confirmed-by.** `steering/DECISIONS.md` exists in exactly one repository. No feature file in this
+repository is marked verified on the strength of a proof that no manifest here records. The engine
+repository contains no file named `DECISIONS.md`.
+
+---

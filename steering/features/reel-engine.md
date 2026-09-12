@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-084 (scope: D-060, D-080)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-088 (scope: D-060, D-080, D-088)
 Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture CHANGES REQUIRED 2026-09-12 adversarial-reviewer · program-design CHANGES REQUIRED 2026-09-12 adversarial-reviewer · slices CHANGES REQUIRED 2026-09-12 adversarial-reviewer
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -20,6 +20,11 @@ Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture 
 >
 > What is left here runs **against a fake provider**, so every stage and every gate in this half is
 > executed before one cent is spent.
+>
+> **The code is built in a different repository** (**D-088**, owner's decision 2026-09-12). This
+> repository keeps the decisions, the gates and the proof; the engine's source lives elsewhere.
+> Nothing about that loosens ritual 6 or the adversarial review. **Q18** is the open part — how that
+> repository reads these decisions and how its journey's result gets recorded here.
 >
 > **The paid path is a separate, later feature.** It is gated on Q9 and on this one's proof.
 > Scope note: the owner scoped this repo's current work to the reel creation engine, its pipeline
@@ -93,11 +98,14 @@ a validator every outgoing provider call passes, which **refuses** a prompt miss
 audio block or a `text-to-video` call without `aspect_ratio: 9:16` (D-071, I-19). MiniMax's
 multi-shot grammar is deliberately unused — D-023 makes one clip one shot.
 
-**A drift rule this feature must add, because a decision already claims it.** **D-034's**
-`Confirmed-by` requires *"a `pnpm drift` rule that the planning layer's module cannot import or
-write the epistemic fields"*. **That edge does not exist in `scripts/drift.mjs`.** The five edges
-there are the web/api/providers/pipeline ones. A decision that claims an enforcement mechanism it
-does not have is a wish, in the decision file's own words — this feature adds the edge.
+**How the planning code is kept off the truth fields** (**D-085**). Not a `drift` rule — that was
+D-034's `Confirmed-by` and it could never have been built. `drift` matches a directory against an
+**import specifier prefix**, and D-067 put both layers in one package, so their imports of each
+other are **relative** and no prefix matches. Worse, *"or **write** the epistemic fields"* is not an
+import question at all. **The planning and cinematic code gets a narrowed view of the script with
+those fields absent**, so reading or writing one is a compile error. A type catches the write half,
+cannot be bypassed by an unanticipated import, and fails in the editor rather than in a tool that
+this repository has just learned can sit broken for weeks.
 
 **Job kinds.** A reel is a **chain** of rows sharing one `correlation_id`, not one row (**D-081**),
 and the $3.00 cap is the **sum of `cost_cents` over that group**. **`reel.plan` runs first and is

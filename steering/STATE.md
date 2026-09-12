@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** b315d66  (3 uncommitted files)
+- **Commit:** 47eb7dc  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 84 (D-082, D-083, D-084, …)
-- **Last session:** 2026-09-12 — session 06 end, the engine is cut in two
+- **Decisions:** 88 (D-086, D-087, D-088, …)
+- **Last session:** 2026-09-12 — session 06, the four loose points close and Q17 is answered
 
 ## Ready — work that is not waiting on anyone
 
@@ -28,7 +28,7 @@ repo is the thing that changed.
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\validation-gate** — blocked-on-human
 
-**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after, Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives
+**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after, Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives, Q18 — the engine lives in another repository, so how does it read the decisions and how does its proof get back here?
 
 None of these block work — each has a recommended default that is already in effect.
 
