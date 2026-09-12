@@ -11,7 +11,7 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** a93a65a  (3 uncommitted files)
+- **Commit:** 1652ac7  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 77 (D-075, D-076, D-077, …)
 - **Last session:** 2026-09-12 — session 06, the sequencing worry dissolves and one type turns out to be the whole seam

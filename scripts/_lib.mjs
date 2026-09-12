@@ -38,7 +38,17 @@ export function frontMatter(text) {
   const end = text.indexOf('\n---', 3);
   if (end < 0) return null;
   const out = {};
-  for (const line of text.slice(4, end).split('\n')) {
+  // Strip CR before splitting. This working tree is CRLF, and a trailing '\r' makes the match
+  // below return null — `.` cannot match '\r', because it is a JS line terminator, and `$`
+  // cannot sit before one without the `m` flag. This function then handed back an empty object
+  // that is still truthy, so drift.mjs's `!fm` guard never fired and all 139 docs reported
+  // "front matter has no status:" while plainly having one.
+  //
+  // Splitting on /\r?\n/ is NOT enough on its own: `end` indexes the '\n' of the closing
+  // "\r\n---", so the slice keeps the '\r' that precedes it and the LAST key alone still fails.
+  // That is why the steering files each reported only `authority:` missing — it is their last
+  // line. Removing CR from the block handles both positions at once.
+  for (const line of text.slice(4, end).replace(/\r/g, '').split('\n')) {
     const m = line.match(/^([a-z_]+):\s*(.*)$/i);
     if (m) out[m[1]] = m[2].trim();
   }
