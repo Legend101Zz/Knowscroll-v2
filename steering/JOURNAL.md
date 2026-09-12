@@ -762,3 +762,58 @@ bake-off, **M-2**), a $0 measurement (**M-7** — one ffprobe of one already-pai
 (the horizontal branch case, C-11). Between the finished design and a first implementation file
 stand the validation gate, a reel-engine feature file that does not exist, and the unbuilt schema and
 job queue — unchanged by this session, which wrote no source file and spent nothing.
+
+## 2026-09-12 — session 05b, the validation gate opened and immediately blocked
+
+**Intent.** Take the next point after L5. `STATE.md` had exactly one entry under "Ready" —
+`validation-gate`, planned 0/7 — and its own Gate 3 read "To be written", which under ritual 6 is
+what stops any implementation file. Write Gate 3.
+
+**Changed.** `steering/features/validation-gate.md` — **Gate 3 written in full** (§3.1–3.9), status
+moved to `blocked-on-human`, pending decisions corrected. **Q16 raised** in `QUESTIONS.md`. A second
+instance of Q15's parser family recorded. No source file written.
+
+**Observed.**
+
+- **T-9 came true one session later.** Yesterday's trap said the unratified Android client would be
+  waiting for *"the next design that needs the answer"*. It was the next session. **All seven of
+  this gate's slices are client code**, and the two positions are the founding prompt's
+  (`PROMPT_SESSION_00.md:285` — React 19 + Vite PWA, which Gates 2 and 3 are written against) and
+  the zoom-ladder talk's §K (Kotlin + Compose, on the checkable fact that Media3 1.11 ships
+  `PlayerPool` and a vertical short-form feed sample). The talk says of itself *"a discussion
+  document, not a decision"* and asks for a `DECISIONS.md` entry that was never appended.
+- **The cost of asking is zero today and four slices in a fortnight.** `apps/web` and `packages/ui`
+  contain a `package.json` and a `tsconfig.json` each and **no source file at all**. Slices 1–3 look
+  like the portable ones and are the least portable: they are a component library in one language.
+  So the question was raised before slice 1 rather than discovered during slice 4.
+- **Gate 3 is written so the answer costs less either way.** §3.7 separates what survives: the
+  surface inventory, the transition state machine and its five explicit paths, the gesture priority
+  ladder, the normalised 0–1 sheet document and its four scales, the closed `ConsumptionStage`
+  union, the block-registry fallback rule, the eight truth-state shapes as a *spec*, and every
+  §23.3 requirement. What is knowingly spent if the answer is Android: the SVG renderer, the React
+  components, CSS scroll-snap, the `<video>` pool and the Vite shell.
+- **Writing a gate is not approving it.** All four gates stay `pending`. The three approved features
+  in this repo were each approved by an adversarial reviewer, not by their author, and there is no
+  reason this one should be the exception.
+- **Q15's parser family has a second member.** `state.mjs:27` shortens a question heading with
+  `replace(/\s*—.*$/, '')`, which has never once fired, because this repo's files are CRLF and JS's
+  `.` does not match `\r`. A question appended with LF endings **is** shortened — which is why Q16
+  first appeared in STATE as a bare `Q16` with its title gone while Q13–Q15 kept theirs. **Fixed by
+  normalising line endings, not by editing the regex**, for the reason the previous session gave:
+  `state.mjs` and `_lib.mjs` are shared machinery and the whole family is one trivial-path fix with
+  a journey. Recorded under Q15.
+- **One sentence STATE prints is now false.** `state.mjs:73` hardcodes *"None of these block work"*
+  beneath the open-questions list. Q16 blocks work — it is why `validation-gate` is
+  `blocked-on-human`, and that was the only feature under "Ready". Recorded, not patched.
+
+**Why.** The gate's own text is what forced the order: *"Phase 1's Engine does not start until this
+gate's evidence is in"*, and its Gate 1 evidence is two people on two phones. Everything between
+here and that sentence is client code, so the client is not a detail to settle later — it is the
+first decision the gate makes. Writing Gate 3 first was still right: it is what the question needed
+in order to be askable with a real cost attached instead of as an abstraction.
+
+**Next.** **The owner answers Q16.** Then Gates 1–4 go to an adversarial review — writing them is
+not approving them — and slice 1 follows approval. Nothing else in the repo is ready: `STATE.md`
+now reads *"Nothing ready. Every open item is blocked or verified."* which is, for the first time,
+accurate. Q9 and Q13–Q15 remain open on their own terms; the reel pipeline is specified and
+untouched by this session.

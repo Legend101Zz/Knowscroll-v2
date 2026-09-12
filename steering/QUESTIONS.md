@@ -357,4 +357,86 @@ blocked and that no C.2 escalation occurred.
 > and a pending line parses as one slice and one pending decision — the assertion that would have
 > caught this the day the parser was written.
 
+**A second instance of the same family, found 2026-09-12 and not fixed.** `state.mjs`'s own
+question-title cleanup is `heading.replace(/\s*—.*$/, '')`, meant to shorten a heading to `Q13`.
+It does nothing on any existing question, because this file is CRLF and JavaScript's `.` does not
+match ``, so `.*$` can never reach end-of-string. A newly appended question written with LF
+endings **is** shortened — which is how Q16 first rendered in STATE as a bare `Q16` with its title
+gone, while Q13–Q15 kept theirs. **The line endings were normalised rather than the regex changed**,
+for the reason recorded above: `state.mjs` and `_lib.mjs` are shared machinery and this is the same
+one-file fix as the rest of Q15.
+
+**And one sentence in STATE is now false.** `state.mjs:73` hardcodes *"None of these block work —
+each has a recommended default that is already in effect"* under the open-questions list. **Q16 does
+block work**: `validation-gate` is `blocked-on-human` until it is answered, and it was the only
+feature under "Ready". The default is in effect; what is waiting is the owner's confirmation before
+seven slices of client code are written against it.
+
+**Answer:**
+
+---
+
+### Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after
+
+Raised 2026-09-12, opening the `validation-gate` feature. **This is the first question whose answer
+changes work rather than documents**, and it is cheap right now for one reason only: **nothing has
+been built.** `apps/web` and `packages/ui` contain a `package.json` and a `tsconfig.json` each and
+no source file at all.
+
+**The two positions, and neither of them is you saying so.**
+
+- **Web.** `PROMPT_SESSION_00.md:285` specifies `apps/web/ React 19 + Vite PWA (workbox). Mobile-first
+  at 390×844; desktop variants from the design.` That is the founding prompt, it is what the repo's
+  workspace layout matches, and it is what `validation-gate.md`'s **Gate 2 is already written
+  against** — `apps/web` owning the SVG survey-sheet renderer, native CSS scroll-snap, three
+  `<video>` elements with media-pool blessing. `building-blocks.md`'s own recommended stack says the
+  same.
+- **Android.** `docs/design/2026-09-06-zoom-ladder-talk.md` §K recommends **native Kotlin + Jetpack
+  Compose**, on a specific and checkable fact: Media3 1.11 ships `PlayerPool`, `rememberPooledPlayer`
+  and a vertical short-form feed sample — first-party support for exactly the pooled three-player
+  feed that is the hardest part of slices 3 and 5. Its §L then says **"Remove `vite-plugin-pwa` and
+  the service-worker offline story"**, swap Playwright for Maestro on the client, and move the
+  session cookie to a bearer token.
+
+**The talk is not a decision and says so.** Its front matter reads *"a discussion document, not a
+decision. Nothing here supersedes DECISIONS.md until a D-entry says so"*, and its closing line asks
+for that entry — proposing the id **`D-023`**, which `DECISIONS.md` had already given to the unit of
+generation. **It was never appended.** So the standing position is the founding prompt's, by
+default rather than by choice. This is recorded as **T-9** in
+`docs/founding/reel-creation-engine/contentions.md`, because `07-BUILD` Q22 had already quietly
+treated the Android client as settled when answering a different question — the pattern, not the
+instance.
+
+**Why it must be answered before slice 1 and not during slice 4.** Every one of the seven slices is
+client code. Slices 1–3 (tokens, the eight truth-state card shapes, the survey sheet at four scales,
+the poster stage) are the ones that look most portable and are in fact the least: they are a
+component library in one language. **Deciding after slice 4 throws away four slices**; deciding now
+costs nothing, because nothing exists.
+
+**What does not depend on this.** The whole reel pipeline. **D-056** chose a progressive MP4 partly
+*because* it plays natively on both candidates, so L5 is safe either way. The API, the schema, the
+job queue, `packages/contracts` and `packages/domain` are platform-neutral by construction. And the
+grammar the gate exists to test — the zoom ladder, gesture arbitration priority, the transition
+state machine, "the grid is the tell" — is evidence about the *design*, not about a framework.
+
+> **My default: web — React 19 + Vite PWA, unchanged from the founding prompt.** Three reasons, in
+> order. **(1)** It is the only one of the two you have actually written down. **(2)** The gate's
+> purpose is to falsify the *grammar*, and grammar evidence gathered in a PWA transfers to a native
+> build in full — so a web shell that passes de-risks a later Compose client rather than being
+> wasted by it, which is not true in the other direction, because a Compose shell cannot be opened
+> by a friend from a link. **(3)** Its Gate 1 evidence needs *"the owner and a friend"* on real
+> phones; a link a friend taps is the lowest-friction way to get a second person's honest first
+> five seconds, and it does not need a device, a build, or an install.
+>
+> **The honest cost of that default**, since the talk's argument is good: you rebuild the pooled
+> video feed yourself instead of taking Media3's `PlayerPool`, which §L correctly calls the hardest
+> thing a cross-platform build has to reinvent. Against ~40-second reels for five people, the
+> three-element `<video>` window `building-blocks.md` describes is the known-workable version of it.
+>
+> **What proceeds meanwhile.** Gate 3 — program design — is written now, and deliberately written
+> so that the parts that are genuinely platform-independent are separable: the transition state
+> machine, the gesture priority ladder, the surface inventory, the fallback rules and the
+> accessibility requirements. Only its technology bindings assume the web. **No slice starts until
+> you answer.**
+
 **Answer:**
