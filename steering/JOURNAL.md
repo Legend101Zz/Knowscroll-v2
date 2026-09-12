@@ -1352,3 +1352,49 @@ remembering.
 Gate 0 missing from Gate 2's list, frame count instead of duration, the wrong grep paths, D-073's
 splitter having no slice, and slices that carry no proof of their own. Then a second review pass.
 **Q18 needs answering before the engine repository's first file**, not before the fixes.
+
+## 2026-09-12 — session 06, all seventeen review findings fixed, and the features are told to leave
+
+**Changed.** Gates 1 to 4 of `reel-engine.md` **rewritten whole** rather than patched seventeen
+times. **D-089** in `DECISIONS.md`. **Q18** answered in part. Gate status moved from CHANGES REQUIRED
+to REVISED, awaiting re-review.
+
+**Observed.**
+
+- **Two thirds of the review's thirty-three findings had already been killed by the split and by the
+  day's decisions.** Seventeen were left. Of those, six were only stale text — the file still
+  described render manifests, ffmpeg videos and a `reel.generate` job that three decisions had
+  replaced hours earlier. **A document that is revised in place decays faster than it is read.**
+- **Gate 1 was breaking its own rule in its first paragraph.** It forbids technical language and
+  used *"a command and a file on disk"*, *"burned in"*, and *"degradation"* three times as a term of
+  art. Rewritten in the register it asks for. The related finding was better: *"the cost is always
+  zero"* described a **setting**, not a property. It is now true by construction — the part that
+  could spend is not built in this half at all.
+- **The structural finding was the one worth the session.** Every one of the twenty-six checks lived
+  in the last slice, so slices 1 to 7 shipped unproven and a mistake in slice 4 would have surfaced
+  after three more were built on it. There are now **thirty-three checks distributed across nine
+  slices**, each slice naming the ones it proves. **Slice 1 stopped being a layer** — its checks are
+  that each schema refuses a fixture built to violate it, which is something a slice can show.
+- **The splitter had no slice at all**, though D-073 puts it in this package *specifically* so this
+  feature stays provable alone, and D-062's axis cannot work without it. It is slice 4 now.
+- **Seven modules had no file named for them.** Naming them exposed the pairing D-085 needs: the
+  epistemic directory is the only module importing the full script, and the plan directory imports
+  the narrowed view. Written as two directories, the rule enforces itself.
+- **The two boundary rules the architecture rests on still do not exist.** `pipeline → domain` is
+  what makes *"no stage touches the database"* true rather than intended, and it is not among
+  `drift`'s five edges. Slice 7 adds it and `pipeline → providers`.
+- **The features are leaving.** **D-089**: `reel-engine` and `reel-render` move to the engine
+  repository entire — files, gates, journeys, proof — and this repository stops tracking them. The
+  consequence was put to the owner before he chose, and it is stated in the entry: **after the move
+  this repository cannot tell anyone whether the engine works.** It answers what has been decided;
+  the engine repository answers what runs. `DECISIONS.md` does not move, which is what keeps the
+  split safe — two copies of one authority is the drift the whole mechanism exists to catch.
+
+**Why.** The seventeen were mostly cheap, and the one that mattered — proof living only in the last
+slice — is the same failure the gates exist to prevent, found inside the document whose job is to
+prevent it. Worth recording that it took an outside reader to see it.
+
+**Next.** **A second review pass**, on the rewritten gates, with the same evidence-pack rule. If it
+approves, building starts in the new repository. If it does not, the findings are the next session's.
+**Q18's remaining point** — how the engine repository reads the decisions — needs answering before
+that repository's first file, and a submodule is the standing default.

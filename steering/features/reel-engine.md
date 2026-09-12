@@ -7,7 +7,7 @@ authority: plan
 
 Status: blocked-on-human
 Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-088 (scope: D-060, D-080, D-088)
-Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture CHANGES REQUIRED 2026-09-12 adversarial-reviewer · program-design CHANGES REQUIRED 2026-09-12 adversarial-reviewer · slices CHANGES REQUIRED 2026-09-12 adversarial-reviewer
+Gates: product REVISED 2026-09-12, awaiting re-review · architecture REVISED 2026-09-12, awaiting re-review · program-design REVISED 2026-09-12, awaiting re-review · slices REVISED 2026-09-12, awaiting re-review
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
 > `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
@@ -36,30 +36,37 @@ Gates: product CHANGES REQUIRED 2026-09-12 adversarial-reviewer · architecture 
 none of it runs. I cannot tell whether the rules I wrote are rules a machine can actually follow,
 and the only way I have been offered to find out is to start paying for clips."
 
-**The visible outcome.** The owner asks for a reel about something. A little later there is a plan
-for it — what it will say, broken into the pieces a shot each — and one approved picture for each
-shot. Beside them is a plain record of how they were chosen: what each shot was meant to show, which
-checks it passed, which ones it failed and what happened next, and what it cost. **The cost is
-always nothing**, because no picture is really made — they are stand-ins. What is being tested is
-not the pictures. It is whether the rules can be followed.
+**The visible outcome.** The owner asks for a reel about something. A little later there are two
+things. First, a plan: what the reel will say, cut into the pieces that become one shot each, with a
+note on each piece saying what the picture has to show and what it must never show. Second, one
+approved picture for every shot.
 
-**There is no video at the end of this, and that is on purpose** (D-080). Turning approved pictures
-into a video is `reel-render`.
+Beside them is a plain record of how they were chosen — what each shot was meant to show, which
+checks it passed, which it failed, what happened next, and what it cost. **It cost nothing, and it
+cannot cost anything**, because the part that would spend money is not built in this piece of work
+at all. The pictures are stand-ins. What is being tested is not the pictures. It is whether the rules
+can be followed.
 
-And when a reel cannot be made, the owner is told **which rule stopped it and at which step**,
-before anything downstream is attempted.
+**There is no video at the end of this, on purpose.** Turning approved pictures into something you
+can watch is the next piece of work, not this one.
 
-**Surfaces.** None. This is a command and a file on disk. The player is a different feature and is
-out of scope.
+And when a reel cannot be made, the owner is told **which rule stopped it and at which step**, before
+anything further is attempted.
 
-**The one measure allowed for this feature.** Whether a reel that should pass passes, and a reel
-that should fail fails **at the step the design says it should fail at** — the cheap one. Never
-watch time, never anything about the owner.
+**Surfaces.** None. Nothing to look at and nothing to click. The player is separate and is not part
+of this.
 
-**What must NOT happen.** No silent degradation. If a shot was held as a still, or fell back to a
-picture with no reference, or was trimmed, the record says so in words, and the owner can ask
-afterwards for every reel that had one. A degradation that is not written down did not happen —
-it was a lie. And nothing may quietly cost money: this feature's whole point is that it does not.
+**The one measure allowed.** Whether a reel that should pass passes, and a reel that should fail
+fails **at the step the design says it should fail at** — the cheap one, before the expensive ones.
+Never watch time, never anything about the owner.
+
+**What must NOT happen.** Nothing may be quietly made worse. If a picture was accepted at second
+best, or the reel went ahead with something missing, the record says so in plain words, and the owner
+can afterwards ask for every reel that had one. Something made worse and not written down did not
+happen — it was a lie.
+
+And nothing may quietly cost money. This is not a promise about care. **Nothing here can reach
+anything that charges**, because none of it is built here.
 
 ## Gate 2 — Architecture
 
@@ -67,284 +74,329 @@ it was a lie. And nothing may quietly cost money: this feature's whole point is 
 
 | Package | Owns | May not |
 |---|---|---|
-| `packages/contracts` | every schema — keyframe manifest, render manifest, `WitnessObservation`, verdict, receipt, job payloads | import anything internal; it is the shared leaf |
-| `packages/pipeline` | **the stages and the gates as pure functions** — L1…L6, Gates 1, 1S, 2–8 | import `apps/*`; and it does not import `domain`, so **no stage touches the database** |
-| `packages/providers` | the fal and MiniMax adapters, and the **fake provider** | import `domain`; adapters return typed results and write no durable state |
+| `packages/contracts` | every schema — the script handover, the style contract, the two plans, `WitnessObservation`, verdict, receipts, job payloads, `LanguageModelPort` | import anything internal; it is the shared leaf |
+| `packages/pipeline` | **the stages and the gates as pure functions** — the splitter, the epistemic layer, L1, L2, and **Gates 0, 1 and 1S** | import `apps/*`, `domain`, or any provider |
+| `packages/providers` | the image adapter, the model adapter, and the **stand-in provider** | import `domain`; adapters return typed results and write no durable state |
 | `packages/domain` | tables, migrations, the job queue, the budget ledger | — |
 | `apps/worker` | the runner: claims a job, calls stages in order, persists what they return, enforces the budget | — |
-| `apps/api` | submitting a reel job and reading its record | import `providers` — a slow provider must degrade a job, not a request |
+| `apps/api` | submitting a reel and reading its record | import `providers` — a slow provider must degrade a job, not a request |
 
-**Why the pipeline is pure.** `packages/pipeline` already declares no dependency on `domain`, and
-`pnpm drift` already enforces `pipeline → apps/*` as forbidden. So a stage takes its inputs and
-returns a record; the worker decides what is written. That is what makes every gate runnable in a
-test with no server and no database, which is the only way the failure ladders get exercised at all.
+**Everything after the approved pictures — the clips, Gates 2 to 8, the narration audio, the
+assembly — belongs to `reel-render`** (D-080) and is not built here.
 
-**What L0 hands over, and where the epistemic layer sits.** `reel-script` (D-066) is a separate
-feature and produces the `Script` — prose, `claimRefs`, sources, truth state — plus the style
-contract (D-069). **The whole script crosses** (D-067), and the **epistemic layer lives inside this
-engine**: it computes the claim-derived `mustShow` from the script by code, and unions the standing
-depiction policy with the reel's own `mustNotShow` additions (D-068). The cinematic layer receives
-all of it **as given** and may add but never weaken. This feature runs on **fixture scripts** until
-`reel-script` exists, which is why its journey needs no search provider and no network.
+**Why the pipeline is pure.** A stage takes its inputs and returns a record; the worker decides what
+is written. That is what makes every gate runnable in a test with no server and no database, which is
+the only way the failure ladders get exercised at all.
 
-**The plan layer forks and closes.** L1 produces **two** storyboards (D-061) differing on a declared
-`planVaryOn` axis (D-062); **Gate 0** filters them deterministically with no model call (D-063); a
-plan score ranks the survivors (D-064); the loser is recorded and never promoted (D-065). **I-20** is
-the shape: fork where it is free, converge before it is not — so nothing downstream doubles and
-Config A's four-call plan is untouched.
+**Two boundary rules this feature must add, because the argument above rests on them and neither
+exists.** `scripts/drift.mjs` has five edges and **`packages/pipeline → @knowscroll/domain` is not
+one of them** — the very edge that makes *"no stage touches the database"* true rather than merely
+intended. Nor is `packages/pipeline → @knowscroll/providers`. Both are added here. A claim of
+enforcement that nothing enforces is a wish, in the decision file's own words.
 
-**Prompt composition is two compilers and one refusal.** Image prompts at L2, clip prompts at L3, and
-a validator every outgoing provider call passes, which **refuses** a prompt missing D-008's negative
-audio block or a `text-to-video` call without `aspect_ratio: 9:16` (D-071, I-19). MiniMax's
-multi-shot grammar is deliberately unused — D-023 makes one clip one shot.
+**What the script hands over, and how the planning code is kept off the truth fields.**
+`reel-script` (D-066) produces the script — prose, claim references, sources, truth state — plus the
+style contract (D-069). **The whole script crosses** (D-067). The **epistemic layer lives here**: it
+works out from the script, by code, what each shot must show, and unions the standing depiction
+policy with the reel's own additions (D-068).
 
-**How the planning code is kept off the truth fields** (**D-085**). Not a `drift` rule — that was
-D-034's `Confirmed-by` and it could never have been built. `drift` matches a directory against an
-**import specifier prefix**, and D-067 put both layers in one package, so their imports of each
-other are **relative** and no prefix matches. Worse, *"or **write** the epistemic fields"* is not an
-import question at all. **The planning and cinematic code gets a narrowed view of the script with
-those fields absent**, so reading or writing one is a compile error. A type catches the write half,
-cannot be bypassed by an unanticipated import, and fails in the editor rather than in a tool that
-this repository has just learned can sit broken for weeks.
+The planning and cinematic code receives **a narrowed view of the script with the epistemic fields
+absent** (**D-085**), so reading or writing one is a compile error. This replaces the `drift` rule
+D-034 asked for, which could never have been built: `drift` matches a directory against an import
+specifier prefix, D-067 put both layers in one package so their imports of each other are relative,
+and *"or **write** the fields"* was never an import question at all.
 
-**Job kinds.** A reel is a **chain** of rows sharing one `correlation_id`, not one row (**D-081**),
-and the $3.00 cap is the **sum of `cost_cents` over that group**. **`reel.plan` runs first and is
-free** (**D-083**); the next row is created only if its estimate is admitted, which is what D-063's
-*"creates no job row"* always required. The kinds here are `reel.plan` and `reel.keyframes`.
+This feature runs on **fixture scripts** until `reel-script` exists, so its journey needs no search
+provider and no network.
 
-**Superseded, kept because it is what the review caught.** This gate said one job kind,
-`reel.generate`, on the grounds that splitting *"would put the per-reel cap (I-1) across job
-boundaries where nothing can enforce it"*. D-081 shows that argument was wrong: `correlation_id`
-is what makes a group of rows one reel, and summing a column over a group is the same check with a
-`GROUP BY`. D-002's own `Confirmed-by` had named a chain all along.
+**The splitter is a module here, not a feature** (**D-073**). It cuts the script's prose into
+narration units at a **target count the planner asks for**, never splitting a sentence. It has to be
+here: D-020 forbids proving one feature with another's journey, so a separate splitter feature would
+leave this one stubbing the thing that decides where shots begin. **D-062's `shotCount` axis depends
+on it** — the same words cut into four units and into six is what two plans differ on.
 
-**Tables added.** `reel`, `shot`, `take`, `keyframe`, `narration_unit`, `verdict`, `generation_receipt`,
-`render_manifest`, `degradation`, `storyboard` (two rows per reel, one marked selected — D-061,
-D-065), `style_contract` (versioned, per world — D-069; **authored by `reel-script`, read here**), `depiction_policy` (versioned — D-068). `degradation` is its own table rather than a column because I-4
-requires it to be **queryable** — "every reel with a held shot" must be a query, not a scan of JSON.
+**The plan layer forks and closes.** L1 produces **two** plans (D-061) differing on one declared axis
+from a closed list (D-062). **Gate 0** filters them by counting — deterministic, **no model call**
+(D-063). A plan score ranks what survives, its model questions being Gate 7's own, asked
+independently by the reconciler (D-064). The loser is recorded and **never promoted** (D-065).
+**I-20** is the shape: fork where it is free, converge before it is not.
 
-**Provider calls.** In this feature, **none at all** — no video, no image, and **no model call
-either.** The earlier wording here was "none that cost money", which is true of an M3 call, since
-the token plan covers it, and that is exactly how the gap below hid: a structured plan call costs
-nothing and still needs a credential, so it would have failed the keyless assertion this gate ends
-with. `packages/providers` gains a `FakeProvider` selected by configuration, which:
+**Prompt composition and the refusing validator.** The image compiler is built here and applies the
+style contract to every outgoing prompt (D-069). The **validator at the provider boundary** (D-071,
+I-19) is built here because every call passes it; **its video rules — the negative audio block and
+`aspect_ratio: 9:16` — are exercised in `reel-render`**, where the video calls are.
 
-- returns **real MP4 files** produced locally by ffmpeg (`color` source, known duration, known
-  geometry), so Gate 2's ffprobe/blackdetect/freezedetect and all of L5's conform-and-assemble run
-  against genuine bytes rather than a stub;
-- returns **scripted `WitnessObservation` objects**, so a journey can drive a gate to accept, to
-  fail on a veto, to fail best-of-2 twice (D-047), or to fail set-consistency (D-050), on purpose;
-- **answers every `StructuredCall` with a scripted object that satisfies the schema it was asked
-  for.** This is the half the first draft of this gate omitted, and without it the feature cannot
-  run: L1 needs **two** storyboards to exist before Gate 0 has anything to filter (D-061, D-063),
-  and D-064's plan score needs the reconciler's answers to Gate 7's questions. Both are structured
-  model calls, neither costs money, and both need a key. The fake answers them by script, so a
-  journey can hand L1 two storyboards that differ on a chosen `planVaryOn` axis, or one Gate 0 must
-  reject, without a network;
-- records a receipt with `costUsd: 0` and a `fake: true` flag that **cannot be absent** — a receipt
-  with neither a real `request_id` nor the flag fails validation, so a fake run can never be
-  mistaken later for a paid one. A structured call gets a receipt too: **$0 is a cost, not an
-  absence**, and a run that made four plan calls must say so.
-
-**One port for model calls, and D-006 named it nine days before this gate was written**
-(**D-084**, superseding D-077 on this point). The port is **`LanguageModelPort`**. `StructuredCall`
-is the **shape of one call on it** — prompt, schema and **role** in, the parsed value out — not a
-port of its own. The port carries what D-006 and D-005 put there: the **model id in every receipt**,
-and a **`model_receipt` row per call**. Stages take the port as an argument: **no stage builds a
-model client and no stage names a provider.**
+**One port for model calls, and D-006 named it nine days before this gate was written** (**D-084**,
+superseding D-077 on this point). The port is **`LanguageModelPort`**. `StructuredCall` is the
+**shape of one call on it** — prompt, schema and **role** in, the parsed value out — not a port of
+its own. The port carries what D-006 and D-005 put there: the **model id in every receipt**, and a
+**`model_receipt` row per call**. Stages take the port as an argument: **no stage builds a model
+client and no stage names a provider.**
 
 **The wire is not open and never was.** D-005 (2026-09-03, unsuperseded) is *"Vercel AI SDK v7 is the
 language-model layer; the job table is the harness"*, naming `generateText` + `Output.object(schema)`
 for the shot list, script, judge verdict and reconciliation — these exact call sites. **C-11 is about
 Phase 2's interactive shell and does not reopen it.**
 
-**Env keys.** None read — **not for video, not for images, and not for the language model.** The
-fake provider needs no credential, and that is an assertion: a journey run with every key unset must
-still pass. That assertion is what makes the omission above a defect rather than a preference; it
-could not have passed against a real plan call, and nothing else in the gate would have said so.
+**Job kinds.** A reel is a **chain** of rows sharing one `correlation_id`, not one row (**D-081**),
+and the $3.00 cap is the **sum of `cost_cents` over that group**. **`reel.plan` runs first and is
+free** (**D-083**); the next row is created only if its estimate is admitted, which is what D-063's
+*"creates no job row"* always required. The kinds here are **`reel.plan`** and **`reel.keyframes`**.
+
+**Superseded, kept because it is what the review caught.** This gate said one job kind,
+`reel.generate`, on the grounds that splitting *"would put the per-reel cap (I-1) across job
+boundaries where nothing can enforce it"*. D-081 shows that argument was wrong: `correlation_id` is
+what makes a group of rows one reel, and summing a column over a group is the same check with a
+`GROUP BY`. D-002's own `Confirmed-by` had named a chain all along.
+
+**Tables added.** `reel`, `shot`, `keyframe`, `narration_unit`, `verdict`, `storyboard` (two rows per
+reel, one marked selected — D-061, D-065), `generation_receipt`, **`model_receipt`** (D-005 — one row
+per model call, carrying the model id and the role), `style_contract` (versioned, per world — D-069;
+authored by `reel-script`, read here), `depiction_policy` (versioned — D-068), and `degradation`,
+which is its own table rather than a column because I-4 requires it **queryable** — "every reel that
+was made worse" must be a query, not a scan of JSON.
+
+`take` and `render_manifest` are **`reel-render`'s** and are not created here.
+
+**Provider calls.** **Nothing leaves this machine and nothing reads a credential.** That is the
+precise claim, and it is not the same as "no calls": the boundary validator's whole job is to
+**refuse** a malformed call, and the stand-in is itself a provider, so calls are made and answered
+locally. What does not happen is a network request or a key read.
+
+`packages/providers` gains a **stand-in provider** selected by configuration, which:
+
+- **writes real picture files** (**D-087**) under the configured artifact path (**D-086**), generated
+  when it runs rather than committed, because a stored path means nothing if no file is at the end of
+  it — and paths are this half's whole output to the next feature;
+- **answers every `StructuredCall`** with a scripted object matching the schema it was asked for, so
+  L1 can produce two plans, Gate 0 can have something to filter, and D-064's reconciler can answer —
+  all with no credential;
+- returns **scripted `WitnessObservation` objects**, so a journey can drive Gate 1 to accept, to fail
+  on a veto, or to fail best-of-2 twice (D-047), on purpose;
+- records a receipt for **everything, including the free calls** — `costUsd: 0` and a `fake: true`
+  flag that **cannot be absent**. A receipt with neither a real request id nor the flag fails
+  validation, so a stand-in run can never later be mistaken for a paid one. **$0 is a cost, not an
+  absence**: a run that made four plan calls must say so.
+
+**A rule learned twice in one day, written down so it is not learned a third time.** Both times this
+gate's stand-in was found unable to run the feature, the cause was the same: **its capabilities were
+enumerated from the stages someone remembered, not from every call site that reads a credential.**
+The list above is derived the second way.
+
+**Env keys.** None read — not for pictures, not for the language model. A journey run with **every
+key unset** must pass, and that assertion is what makes an omission here a defect rather than a
+preference.
+
+**Where files go.** One configured path (**D-086**), defaulting to a folder inside the working
+repository that git ignores. `CLAUDE.md`'s `/Volumes/Mrigesh SSD/knowscroll-media/` is one value that
+setting can take, not the only one — it is a macOS path and the work is happening on Windows.
 
 **Expected runtime path.**
 
 ```mermaid
 sequenceDiagram
-  Owner->>API: POST /reels {brief, joinMode}
-  API->>Domain: admit against $3.00/reel and $10/day  (I-1, pre-flight)
-  API->>Domain: enqueue reel.generate
-  Worker->>Domain: claim job
-  Worker->>Pipeline: L1 plan → keyframe manifest (schema-validated)
+  Owner->>API: POST /reels {brief}
+  API->>Domain: enqueue reel.plan  (free, D-083)
+  Worker->>Domain: claim reel.plan
+  Worker->>Pipeline: split script into narration units (D-073)
+  Worker->>Pipeline: epistemic layer → mustShow / mustNotShow (D-067, D-068)
+  Worker->>Pipeline: L1 → TWO plans on a declared axis (D-061, D-062)
+  Worker->>Pipeline: Gate 0 — counting only, no model call (D-063)
+  Worker->>Pipeline: plan score, reconciler role (D-064)
+  Worker->>Domain: admit(generation, estimate, now)  (I-1, D-082)
+  Worker->>Domain: enqueue reel.keyframes ONLY if admitted (D-083)
+  Worker->>Domain: claim reel.keyframes
   Worker->>Pipeline: L2 keyframes → Gate 1 (4 steps) → Gate 1S
-  Worker->>Pipeline: L3 clips → Gates 2,3,4,5 → take ladder
-  Worker->>Pipeline: narration per shot (D-057) + captions
-  Worker->>Pipeline: L5 one ffmpeg pass → MP4
-  Worker->>Pipeline: Gates 7,8 on the assembled file (cannot spend, I-18)
-  Worker->>Domain: persist render manifest, verdicts, receipts, degradations
-  Worker-->>Owner: reel ready, or the rule and the step that stopped it
+  Worker->>Domain: persist plans, keyframes, verdicts, receipts, degradations
+  Worker-->>Owner: plan + approved pictures, or the rule and the step that stopped it
 ```
 
 ## Gate 3 — Program design
 
 **File locations and why.**
 
-- `packages/contracts/src/reel.ts` — every schema. In contracts because the API produces a job
-  payload, the worker persists the records and the pipeline returns them; contracts is the only
-  package all three may import.
-- `packages/pipeline/src/stages/*.ts` — one file per L-stage, each exporting a pure function from
-  typed input to typed output. No I/O except ffmpeg, which is given as an injected runner so a test
-  can assert the command without executing it.
-- `packages/pipeline/src/gates/*.ts` — one file per gate. **Gate order is data, not control flow**:
-  a declared list, cheapest-first, because I-7 makes the ordering a correctness rule and a rule
-  spread across `if` statements cannot be asserted.
-- `packages/pipeline/src/rank.ts` — D-029's subject ranking and D-032's `varyOn`. Separate file,
-  **no model call reachable from it**, because D-034's determinism test has to point at something.
+- `packages/contracts/src/reel.ts` — the script handover, the style contract, `PlanFork`,
+  `WitnessObservation`, `Verdict`. In contracts because the API produces a job payload, the worker
+  persists the records and the pipeline returns them; contracts is the only package all three import.
 - `packages/contracts/src/model.ts` — **`LanguageModelPort`** (D-006) with `StructuredCall` as one
-  call shape on it (**D-084**), plus the `model_receipt` record D-005 requires. It names no provider
-  and imports no client.
-- `packages/providers/src/fake/*.ts` — the fake provider, including the **scripted `StructuredCall`
-  implementation** that lets L1, Gate 0's inputs and D-064's reconciler run with no credential.
-- `packages/domain/src/budget.ts` — admission. Called **before** enqueue, never after.
+  call shape on it (**D-084**), plus the `ModelReceipt` record D-005 requires. Names no provider and
+  imports no client.
+- `packages/contracts/src/script-view.ts` — **the narrowed script view** (**D-085**): the same script
+  type minus the epistemic fields. Its own file so that the full type can be kept out of the planning
+  module's imports entirely.
+- `packages/pipeline/src/split/` — **the splitter** (**D-073**), with its own contract. Separate
+  directory because D-073 requires it decoupled from the cinematic types without being a feature.
+- `packages/pipeline/src/epistemic/` — computes `mustShow` from the script by code and unions
+  `mustNotShow` (D-067, D-068). **The only module that imports the full script type.**
+- `packages/pipeline/src/plan/` — L1 and the plan score. Imports `script-view.ts`, never the full
+  script. This is the pairing D-085 enforces.
+- `packages/pipeline/src/gates/gate0.ts` — counting only. **No provider and no model client is
+  reachable from it** (D-063).
+- `packages/pipeline/src/gates/` — one file per gate, and **`GATE_ORDER` is a literal list**, not
+  control flow, because I-7 makes the ordering a correctness rule and a rule spread across `if`
+  statements cannot be asserted.
+- `packages/pipeline/src/stages/keyframes.ts` — L2.
+- `packages/pipeline/src/prompt/image.ts` — the image compiler, applying the style contract (D-069).
+- `packages/pipeline/src/prompt/validate.ts` — the refusing boundary validator (D-071, I-19).
+- `packages/pipeline/src/rank.ts` — subject ranking (D-029) and `varyOn` (D-032). Separate file with
+  **no model call reachable from it**, because D-034's determinism test has to point at something.
+- `packages/providers/src/fake/*.ts` — the stand-in: picture files, scripted structured answers,
+  scripted witness observations, receipts.
+- `packages/domain/src/budget.ts` — admission, called **before** each enqueue in the chain.
 - `apps/worker/src/reel.ts` — the runner. The only place that knows both a stage and a table.
 
 **Signatures.**
 
 ```ts
-// packages/contracts/src/reel.ts
-export const KeyframeManifest: z.ZodObject</* … */>;   // L1's document
-export const RenderManifest:   z.ZodObject</* … */>;   // L5's document, D-059
-export const WitnessObservation: z.ZodObject</* … */>; // D-041, one type for still and clip
-export const Verdict:          z.ZodObject</* … */>;   // carries coverage, I-6
-
-// packages/contracts/src/model.ts — ONE port (D-006), D-084. StructuredCall is a call on it.
+// packages/contracts/src/model.ts — ONE port (D-006), D-084.
 export type ModelRole = 'planner' | 'witness' | 'reconciler' | 'splitter';
 export interface LanguageModelPort {
   structured<T>(p: { prompt: string; schema: z.ZodType<T>; role: ModelRole }):
     Promise<{ value: T; receipt: ModelReceipt }>;   // model id + usage, D-006 + D-005
 }
 
-// packages/pipeline/src/stages/plan.ts — two storyboards, D-061; the axis is D-062's.
-// NOTE: this returned one manifest until 2026-09-12, which contradicts D-061 outright.
-// Corrected to two. The exact shape — a pair, an array, or a PlanFork carrying the axis —
-// is NOT settled and is slice 5's to decide with the owner.
-export function planReel(brief: Brief, call: StructuredCall): Promise<[KeyframeManifest, KeyframeManifest]>;
+// packages/contracts/src/reel.ts
+export type PlanVaryOn = 'shotCount' | 'openingShot' | 'pacing' | 'framing';   // closed, D-062
+export interface PlanFork { axis: PlanVaryOn; a: KeyframeManifest; b: KeyframeManifest }  // D-078
+
+// packages/contracts/src/script-view.ts — D-085
+export type ScriptView = Omit<Script, 'mustShow' | 'mustNotShow' | 'claimRefs' | 'truthState'>;
+
+// packages/pipeline/src/split/index.ts — D-073
+export function split(prose: string, targetUnits: number): NarrationUnit[];  // never splits a sentence
+
+// packages/pipeline/src/plan/index.ts — D-061, D-062, D-078. Takes the NARROWED view.
+export function planReel(brief: Brief, script: ScriptView, model: LanguageModelPort): Promise<PlanFork>;
+
+// packages/pipeline/src/gates/index.ts — I-7, D-063
+export const GATE_ORDER = ['0', '1', '1S'] as const;   // literal data, asserted as data
+export function runGates(order: typeof GATE_ORDER, input: GateInput): Promise<Verdict[]>;
 
 // packages/pipeline/src/rank.ts
 export function rankSubjects(m: KeyframeManifest): RankedSubject[];  // no model, deterministic
 
-// packages/pipeline/src/gates/index.ts
-export const GATE_ORDER: readonly GateId[];      // cheapest-first, I-7
-export function runGates(order, input): Promise<Verdict[]>;
-
-// packages/pipeline/src/stages/assemble.ts
-export function assemble(m: RenderManifest, ff: FfmpegRunner): Promise<AssembledReel>;
-
-// packages/domain/src/budget.ts
-export type Pot = 'generation' | 'research';                          // D-082
-export function admit(pot: Pot, estimateUsd: number, now: Date): AdmitResult;  // I-1, D-082
+// packages/domain/src/budget.ts — I-1, D-082
+export type Pot = 'generation' | 'research';
+export function admit(pot: Pot, estimateUsd: number, now: Date): AdmitResult;
 ```
 
-**Journey test names and assertions, written before the code.** One journey, `reel-engine`, per
-D-020.
+**Journey test names, written before the code.** One journey, `reel-engine`, per D-020 — but **each
+check is owned by the slice that produces it** (Gate 4), so no slice ships unproven.
 
-1. `a whole reel is produced against the fake provider for $0` — an MP4 exists, its duration equals
-   the sum of the manifest's shot spans plus the end card, and the cost ledger totals zero.
-2. `every verdict carries coverage` — no verdict in the run lacks it (I-6).
-3. `the gate order is cheapest-first` — `GATE_ORDER` is asserted against I-7's order as data, not
-   inferred from a run.
-4. `ranking is deterministic and reaches no model` — the same manifest ranks identically twice, and
-   the rank module's import graph contains no provider.
-5. `a plan that weakens an epistemic criterion is rejected before any call` — D-034.
-6. `a keyframe of the wrong subject dies at Gate 1, not at the clip` — the reconcile step, D-042;
-   the run's receipts contain no video call.
-7. `zero survivors costs one repair call and then fails the reel` — D-047, and the ledger shows
-   three image calls and no video.
-8. `a set-consistency failure falls back to text-to-video and the reel still completes` — D-050,
-   with the degradation queryable.
-9. `at the take cap the gated keyframe is held as a still and the hold is recorded` — D-025, I-4.
-10. `a shot whose narration is longer than its picture records a hold, in seconds` — D-057.
-11. `assembly issues exactly one encode and no concat` — D-054.
-12. `the assembler reads nothing but its render manifest` — no database handle, no config module,
-    no HTTP, and no `fal.media` URL in the manifest (D-059).
-13. `a reel over $3.00 is refused before enqueue` — I-1, and no job row is created.
-14. `the run passes with every provider key unset` — the fake path needs no credential.
+1. `a brief becomes a plan and one approved picture per shot, and the ledger totals $0`
+2. `every verdict carries coverage` — I-6.
+3. `GATE_ORDER equals ['0','1','1S']` — asserted against the literal, not inferred from a run (I-7,
+   D-063).
+4. `ranking is deterministic and no model is reachable from it` — same input ranks identically
+   twice; the module's import graph contains no provider.
+5. `the claim-derived mustShow regenerates identically from the same script` — D-034.
+6. `mustNotShow is the standing policy unioned with the reel's own additions` — D-068.
+7. `a file in the plan module that reads an epistemic field fails to compile` — D-085.
+8. `no StructuredCall type is exported as a standalone port` — D-084; it exists only inside
+   `LanguageModelPort`.
+9. `no file under packages/pipeline/src imports a provider or a model client` — D-084.
+10. `every structured call writes a model_receipt carrying a model id and a role` — D-006, D-005.
+11. `the plan score's call uses the reconciler role and never witness` — D-064.
+12. `exactly two plans exist and exactly one is selected` — D-061.
+13. `no receipt of any kind references the unselected plan` — I-20.
+14. `the two plans carry identical epistemic criteria` — D-062.
+15. `Gate 0 imports no provider and no model client` — D-063, a grep over live source.
+16. `each of Gate 0's four reject conditions rejects a plan built to fail exactly that one` — D-063.
+17. `the splitter never splits a sentence` — D-073.
+18. `the same prose split to 4 units and to 6 yields 4 and 6` — D-073, and it is what makes D-062's
+    axis possible.
+19. `a plan that weakens an epistemic criterion is rejected before any call` — D-034.
+20. `a keyframe of the wrong subject dies at Gate 1` — D-042, and **no clip is ever requested**
+    (I-10).
+21. `zero survivors costs one repair call and then fails the reel` — D-047; the ledger shows three
+    image calls and nothing else.
+22. `a set-consistency failure is recorded with its reason and the reel stops here` — D-050; the
+    fallback itself belongs to `reel-render`.
+23. `the image compiler puts the style contract in every outgoing prompt` — D-069.
+24. `the validator refuses a malformed call rather than flagging it` — D-071, I-19.
+25. `total image calls never exceed Config A's ceiling of 6` — D-061.
+26. `a reel's rows share one correlation_id and the cap reads SUM(cost_cents) over that group` —
+    D-081.
+27. `a reel whose plans both breach $3.00 leaves one reel.plan row and no keyframes row` — D-083,
+    D-063.
+28. `a refused reel writes a question to QUESTIONS.md` — D-014, I-1.
+29. `every keyframe exists on disk under the configured root and is a readable image` — D-086, D-087.
+30. `no image file is tracked by git` — D-087.
+31. `the journey passes with the artifact path unset and again with it pointed elsewhere` — D-086.
+32. `no schema type or field is named beat or beats` — D-070.
+33. `the run passes with every provider key unset` — the whole point.
 
 **The three least confident decisions.**
 
-1. **One feature for the whole engine.** D-020 gives a feature exactly one journey, so all fourteen
-   assertions land in `reel-engine.spec.ts`. The alternative was five features (runtime, plan,
-   keyframes, clips, assembly), which is five gate-writing passes before any code. **Named seam if
-   this proves too big:** split at L3 — `reel-engine` keeps L1, L2, Gate 1 and Gate 1S; a second
-   feature takes L3 onward. The seam is chosen because I-10 already forbids crossing it with an
-   ungated wave, so the boundary is one the design defends anyway.
-2. **The fake provider emitting real MP4s rather than fixtures on disk.** It makes the journey
-   depend on ffmpeg being installed. Chosen because L5 is a single ffmpeg pass over provider bytes
-   (D-054) and D-055 exists entirely to handle output nobody documented — a fixture file we chose
-   the geometry of would assert that our own assumption is consistent with itself, which is the
-   failure I-17 is about.
-3. **`reel.generate` as one job rather than a job per stage.** Per-stage jobs would give finer
-   retry and resumption, which matters in Phase 2. In Phase 1 they would split the per-reel cap
-   across job boundaries, and I-1 enforces it before spend. Recorded because Phase 2 will want to
-   revisit it, and because D-002's queue is a table, so this is a data-shape decision that outlives
-   the code.
+1. **The splitter as a module rather than its own feature.** D-073 settled it, and the discomfort is
+   real: the splitter decides where shots begin, which is close to a product decision, and it now has
+   no journey of its own. **Named seam if it proves too big:** it already has its own directory and
+   its own contract, so promoting it to a feature later costs a file move, not a rewrite.
+2. **The stand-in writing real picture files rather than holding objects in memory.** It makes the
+   journey touch the filesystem, which is slower and one more thing to go wrong. Chosen because paths
+   are this half's entire output to `reel-render`, and a path to nothing would let every path bug
+   through for the next feature to inherit. **This argument was re-made from scratch** — the previous
+   one was about video containers and left with the video (D-080, D-087).
+3. **Two job kinds rather than three.** `reel.plan` and `reel.keyframes`, with the splitter and the
+   epistemic layer inside the plan job. A third job for the script preparation would give finer
+   restart granularity. Not taken because both are free and fast, and a job boundary between them
+   would separate the script from the plan that is derived from it for no gain. Recorded because
+   `reel-render` will add its own kinds and may want the symmetry.
 
 ## Gate 4 — Slices
 
-- [ ] Slice 1 — contracts and tables: every schema in `packages/contracts` — the `Script` handover
-      (D-067), the style contract (D-069), **two** keyframe manifests with `planVaryOn` (D-061,
-      D-062), the render manifest (D-059) — plus the migrations, `reel.generate` added to
-      `JOB_KINDS`, and the `degradation` table, which is a table because I-4 requires it queryable.
-      **Also `LanguageModelPort` in `packages/contracts/src/model.ts` (D-006, D-084)** with
-      `StructuredCall` as a call on it, the `model_receipt` record (D-005), and `Pot` (D-082)
-- [ ] Slice 2 — tracer bullet: submit a brief, the worker claims the job and writes an empty render
-      manifest; budget admission refuses an over-cap reel before enqueue (I-1)
-- [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, **a scripted
-      `StructuredCall` that answers L1, Gate 0's inputs and D-064's reconciler with no credential**,
-      and receipts that cannot omit `fake` — including receipts for the structured calls, since $0
-      is a cost and not an absence
-- [ ] Slice 4 — **the epistemic layer, inside the engine** (D-067): claim-derived `mustShow`
-      computed from the script by code; `mustNotShow` as standing policy ∪ per-reel additions
-      (D-068); and **the `pnpm drift` edge D-034 has always required and nothing implements** —
-      the cinematic module may not import or write the epistemic fields (T-11)
-- [ ] Slice 5 — **the plan layer forks**: two storyboards on a declared `planVaryOn` axis at
-      temperature 0 (D-061, D-062); **Gate 0**, deterministic, no model call, four reject
-      conditions (D-063); the plan score ranking survivors with Gate 7's questions asked
-      independently by the reconciler (D-064); the loser recorded and never promoted (D-065)
-- [ ] Slice 6 — **prompt composition**: the image compiler at L2 and the clip compiler at L3, both
-      applying the style contract, and **the validator at the provider boundary** that refuses a
-      missing negative audio block or a t2v call without `aspect_ratio: 9:16` (D-071); expansion
-      mode configured and recorded (D-072)
-- [ ] Slice 7 — L2, Gate 1's four steps, Gate 1S, best-of-2 and the score; the zero-survivor and
-      t2v-fallback ladders
-- [ ] Slice 8 — the journey: every assertion in this half, run with every provider key unset
+**Every slice carries its own checks.** The review found that the previous shape put all of them in
+the last slice, so a mistake in slice 4 would have surfaced after three more were built on top of it.
+The check numbers refer to Gate 3's list.
+
+- [ ] **Slice 1 — the shapes, and a schema that refuses bad input.** Every type in
+      `packages/contracts`: the script handover (D-067), `ScriptView` (D-085), the style contract
+      (D-069), `PlanFork` with its closed axis (D-061, D-062, D-078), `LanguageModelPort` with
+      `StructuredCall` on it and `ModelReceipt` (D-006, D-005, D-084), `Pot` (D-082). Plus the
+      migrations, `reel.plan` and `reel.keyframes` registered, and the `degradation` table, which is
+      a table because I-4 requires it queryable.
+      **Proves: 8, 32** — and that each schema rejects a fixture built to violate it. Not a layer
+      with nothing to show: the checks are that the shapes refuse what they should refuse.
+
+- [ ] **Slice 2 — tracer bullet.** Submit a brief; the worker claims a `reel.plan` row and writes an
+      empty plan record; admission refuses an over-cap reel **before any row exists**.
+      **Proves: 26, 27, 28.**
+
+- [ ] **Slice 3 — the stand-in provider.** Real picture files under the configured root, scripted
+      structured answers, scripted witness observations, receipts that cannot omit `fake` — including
+      receipts for the free calls.
+      **Proves: 10, 29, 30, 31, 33** (33 re-run at the end, but first proved here).
+
+- [ ] **Slice 4 — the splitter** (D-073). Prose to narration units at a target count, never splitting
+      a sentence.
+      **Proves: 17, 18.**
+
+- [ ] **Slice 5 — the epistemic layer and the narrowed view** (D-067, D-068, D-085). `mustShow`
+      computed by code; `mustNotShow` as standing policy unioned with the reel's own; and the planning
+      module compiling only against `ScriptView`.
+      **Proves: 5, 6, 7.**
+
+- [ ] **Slice 6 — the plan forks and closes.** Two plans on a declared axis at temperature 0 (D-061,
+      D-062); **Gate 0**, counting only, four reject conditions (D-063); the plan score with the
+      reconciler role (D-064); the loser recorded and never promoted (D-065).
+      **Proves: 3, 11, 12, 13, 14, 15, 16, 19.**
+
+- [ ] **Slice 7 — prompts and the refusal.** The image compiler applying the style contract (D-069)
+      and the boundary validator that refuses rather than flags (D-071, I-19). Adds the two missing
+      `drift` edges — `pipeline → domain` and `pipeline → providers`.
+      **Proves: 9, 23, 24.**
+
+- [ ] **Slice 8 — pictures and their gates.** L2, Gate 1's four steps, Gate 1S, best-of-2 and the
+      score, the zero-survivor ladder and the set-consistency stop.
+      **Proves: 2, 4, 20, 21, 22, 25.**
+
+- [ ] **Slice 9 — the journey, end to end.** Every check above in one run, with every provider key
+      unset.
+      **Proves: 1, and re-runs all of them together.**
 
 **Moved to `reel-render` by D-080.** What used to be slices 8, 9 and 10 — L3 and Gates 2 to 5, the
 take ladder and the still-hold, the narration audio and captions, and the one-pass assembly with
 Gates 7 and 8 — are that feature's, and are not built here.
-
-**Still to fix in these slices before they are approved.** The reviewer's findings are listed under
-*Gate review* below and none of them is done: no slice but the last one proves anything, D-073's
-splitter has no slice at all, and slice 1 is a layer rather than a slice.
-
-**Six assertions added to Gate 3's list by D-061…D-072**, and they belong with the fourteen there:
-
-15. `exactly two storyboards exist and exactly one is selected` — D-061.
-16. `no receipt of any kind references the unselected storyboard` — I-20; the fork closed at L1.
-17. `Gate 0 imports no provider and no model client` — D-063, a grep over live source.
-18. `a provider call missing the negative audio block is refused, not flagged` — D-071, and the same
-    for a t2v call without `aspect_ratio: 9:16`.
-19. `no schema type or field is named beat or beats` — D-070.
-20. `both compilers include the style contract in every outgoing prompt` — D-069.
-
-**Two assertions added by D-077**, which is also what closed Gate 2's fake-provider gap:
-
-21. `no StructuredCall type is exported as a standalone port` — D-084. It exists only inside
-    `LanguageModelPort`. A second port is how a seam stops being a seam, and D-077 briefly made one.
-22. `no file under packages/pipeline/src imports a provider or a model client` — D-084, the import
-    graph, widening assertion 4's `rank.ts` check to the whole package. Catches a stage building its
-    own client, which assertion 14 would only catch by failing obscurely on a missing key.
-23. `every structured call writes a model_receipt carrying a model id and a role` — D-006, D-005.
-24. `the plan score's call is made with the reconciler role and never witness` — D-064.
-25. `a reel's rows share one correlation_id and the cap reads SUM(cost_cents) over that group` — D-081.
-26. `a reel whose storyboards both breach $3.00 leaves one reel.plan row and no generation row` — D-083.
-
 ## Outcome
 
 - [ ] A brief becomes a plan and one approved picture per shot, against the fake provider, and the
@@ -353,7 +405,8 @@ splitter has no slice at all, and slice 1 is a layer rather than a slice.
 - [ ] Each failure ladder in this half lands at the step the design names, and the receipts prove
       nothing downstream was attempted — in particular **no clip was ever asked for** (I-10)
 - [ ] The run passes on a machine with no provider credentials at all — **including no language
-      model key**. How that is done depends on **Q17**, which is unanswered
+      model key** — through the one port D-084 settled
+- [ ] Every slice carries its own checks; none waits for the last one
 - [ ] No video file is produced, and no slice here tries to make one (D-080)
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
@@ -363,10 +416,18 @@ none
 
 ## Pending human decisions
 
-**None blocking.** **Q9** (the real fal video rate) gates the *paid* feature that follows this one,
-not this one — everything here runs for $0 by construction. **M-1, M-2, O-4 and M-7** are
-measurements this feature makes *reachable*: once the fake path runs, swapping one provider
-configuration is what turns them from questions into numbers.
+**None blocking the gates.** Every decision this feature needs is made — D-077 through D-088 closed
+the last of them, and **Q17 is answered**.
+
+**Q18 blocks the first file, not the gates.** D-088 moved the code to its own repository; Q18 is how
+that repository reads these decisions and how its test result is recorded. The owner has since said
+this repository **stops tracking the engine features** once they move, which answers most of it and
+should be written up as a decision.
+
+**Not blocking.** **Q9** (the real fal video rate) gates the *paid* feature that follows this one.
+**O-20 / M-8** left with `reel-render` — expansion mode is a setting on the video call. **M-1, M-2,
+O-4 and M-7** are measurements this feature makes *reachable*: once the stand-in path runs, swapping
+one provider setting turns them from questions into numbers.
 
 
 ## Gate review — 2026-09-12, adversarial reviewer, evidence pack only

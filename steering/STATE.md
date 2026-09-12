@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 47eb7dc  (3 uncommitted files)
+- **Commit:** 6508347  (5 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 88 (D-086, D-087, D-088, …)
-- **Last session:** 2026-09-12 — session 06, the four loose points close and Q17 is answered
+- **Decisions:** 89 (D-087, D-088, D-089, …)
+- **Last session:** 2026-09-12 — session 06, all seventeen review findings fixed, and the features are told to leave
 
 ## Ready — work that is not waiting on anyone
 
@@ -36,7 +36,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | blocked-on-human | 0/8 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | blocked-on-human | 0/9 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\reel-render | planned | 0/0 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\reel-script | planned | 0/9 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi | blocked-on-human | 0/0 | — | |

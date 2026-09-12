@@ -3992,3 +3992,47 @@ repository is marked verified on the strength of a proof that no manifest here r
 repository contains no file named `DECISIONS.md`.
 
 ---
+
+## D-089 | 2026-09-12 | The engine's features move to the engine repository, and this one stops tracking them
+
+**Chose.** When the engine repository is set up, `reel-engine` and `reel-render` **move there
+entirely** — the feature files, their gates, their journeys and their proof. This repository stops
+tracking them: they leave `steering/features/`, they stop appearing in `pnpm state`, and no proof
+manifest for them is kept here. Their tests run there and answer to nothing here.
+
+**`steering/DECISIONS.md` does not move.** It remains the single authority for both repositories, and
+the engine repository gets no copy of it.
+
+**Why. The owner decided it on 2026-09-12**, asked directly, after the consequence was put to him:
+that this repository would otherwise list features it cannot verify.
+
+**A feature this repository cannot prove is worse than a feature it does not list.** `pnpm state`
+earns its place by reporting what is true rather than what was intended, and D-020 ties a feature's
+status to a journey this repository can run. A feature whose code and journey live elsewhere breaks
+that tie. Keeping the file here would mean a status that is either permanently stale or taken on
+trust, and taken-on-trust status is the exact thing the proof mechanism exists to refuse.
+
+**The split is clean because the decisions do not move.** What makes two repositories dangerous is
+two copies of the same authority drifting apart. That does not arise: there is one `DECISIONS.md`,
+here, and the engine repository reads it rather than owning it.
+
+**What this repository keeps.** `reel-script`, the system features, the decisions, the questions, the
+journal, the design documents, and the scripts that read them. It remains where a choice between
+alternatives is settled, for both repositories.
+
+**Rejected.** **Keep a one-line pointer per moved feature, with its last known test result** —
+tempting, and it reintroduces exactly the untrustworthy status this entry avoids, because the line is
+only as fresh as the last person who remembered to update it. **Keep the feature files here and let
+the code live there** — the gates would sit apart from the tests that prove them, and `pnpm journey`
+could never run. **Move the decisions too** — the steering system outlives any one component and
+already governs `reel-script` and the system features.
+
+**A consequence stated so it is not discovered.** After the move, **this repository can no longer
+tell anyone whether the engine works.** That is the intended trade: it answers what has been
+*decided*, and the engine repository answers what *runs*.
+
+**Confirmed-by.** After the move, `steering/features/` contains no `reel-engine.md` or
+`reel-render.md`, and `pnpm state` lists neither. `steering/DECISIONS.md` exists in exactly one
+repository. No proof manifest here names an engine journey.
+
+---

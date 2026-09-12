@@ -606,4 +606,15 @@ the code is not.
 **One thing that is not open.** Nothing about a second repository loosens ritual 6, the adversarial
 review, or the append-only rule. Gates before code, wherever the code is.
 
+**Answer, in part — the owner, 2026-09-12.** Point 3 is settled and it settles point 2 with it:
+**this repository stops tracking the engine features altogether.** They move to the engine
+repository with their gates and their journeys, their tests run there and answer to nothing here,
+and no proof comes back. Written up as **D-089**. So there is no proof manifest to design and no
+steering script to copy — the engine repository runs tests, this one runs the ritual.
+
+**Point 1 is still open**: how the engine repository reads `DECISIONS.md`, which does not move and
+stays the authority for both. The owner has said he will point the new repository at this one. My
+default stands — a submodule, so there is one copy and it sits where a session working on the
+engine will look.
+
 **Answer:**
