@@ -108,6 +108,8 @@ For the seed library at Config A's average of **$2.52**.
 > D-057's one call per shot costs what one call for the whole script costs — and the ffmpeg pass at
 > **$0**, because it is local. The $2.52 average absorbs both inside its own rounding. **No row here
 > was chosen by assembly, and no assembly choice was made on cost.**
+>
+> **Note added 2026-09-12, when the plan layer forked (D-061…D-065).** Two storyboards per reel, a deterministic Gate 0 and a plan score add **~$0** — the token plan covers M3 and Gate 0 makes no model call — and **I-20** keeps it that way by letting only the winner generate. What it changes is not the cost of a reel but **where a bad one dies**: a badly shaped reel used to survive to Gate 7, after ~$2.20. It now dies at $0. If M-1 ever shows the plan layer rejecting a meaningful share of storyboards, **the X/Y ratio in this table improves without any row moving**, because the reels that fail stop consuming image and video calls at all.
 
 | Gate pass rate | Reels to generate for 12 good | Cost | Fits $40? |
 |---|---|---|---|
@@ -272,6 +274,7 @@ None of the four is decided here.
 | M-5 | **Are unwatched speculative branches kept as supply?** If yes, speculation is much cheaper than §4.3 suggests. | design |
 | M-6 | **Batch size**, once M-2 and M-3 are known. Currently moot at four reels/day. | derived |
 | **M-7** | **What H3 actually returns** — output pixel dimensions and frame rate. `fps` exists on no fal H3 endpoint (verified by schema absence) and neither value is documented anywhere. **D-055** conforms every input from ffprobe and pins the output profile in config rather than guessing, so nothing is blocked; the literal values are simply unknown. | **one ffprobe of one clip — $0**, and one already-paid clip answers it |
+| **M-8** | **What `prompt_expansion_mode` accepts.** Required on every fal H3 call; the provider rewrites the prompt server-side. Only `balanced` appears in the repo's research, so D-072's "least-rewriting value" names a setting nobody can select yet. A batch generated under mixed expansion behaviour would make M-1's pass rate measured across inconsistent conditions. | **one schema read, $0** |
 
 ---
 

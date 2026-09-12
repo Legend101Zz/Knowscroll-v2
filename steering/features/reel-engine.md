@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a reel is made end to end, through every gate, for $0
 
 Status: planned
-Decisions: D-001, D-002, D-005, D-006, D-007, D-008, D-014, D-015, D-023…D-059
+Decisions: D-001, D-002, D-005, D-006, D-007, D-008, D-014, D-015, D-023…D-072 (scope: D-060)
 Gates: product pending · architecture pending · program-design pending · slices pending
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -66,6 +66,25 @@ it was a lie. And nothing may quietly cost money: this feature's whole point is 
 returns a record; the worker decides what is written. That is what makes every gate runnable in a
 test with no server and no database, which is the only way the failure ladders get exercised at all.
 
+**What L0 hands over, and where the epistemic layer sits.** `reel-script` (D-066) is a separate
+feature and produces the `Script` — prose, `claimRefs`, sources, truth state — plus the style
+contract (D-069). **The whole script crosses** (D-067), and the **epistemic layer lives inside this
+engine**: it computes the claim-derived `mustShow` from the script by code, and unions the standing
+depiction policy with the reel's own `mustNotShow` additions (D-068). The cinematic layer receives
+all of it **as given** and may add but never weaken. This feature runs on **fixture scripts** until
+`reel-script` exists, which is why its journey needs no search provider and no network.
+
+**The plan layer forks and closes.** L1 produces **two** storyboards (D-061) differing on a declared
+`planVaryOn` axis (D-062); **Gate 0** filters them deterministically with no model call (D-063); a
+plan score ranks the survivors (D-064); the loser is recorded and never promoted (D-065). **I-20** is
+the shape: fork where it is free, converge before it is not — so nothing downstream doubles and
+Config A's four-call plan is untouched.
+
+**Prompt composition is two compilers and one refusal.** Image prompts at L2, clip prompts at L3, and
+a validator every outgoing provider call passes, which **refuses** a prompt missing D-008's negative
+audio block or a `text-to-video` call without `aspect_ratio: 9:16` (D-071, I-19). MiniMax's
+multi-shot grammar is deliberately unused — D-023 makes one clip one shot.
+
 **A drift rule this feature must add, because a decision already claims it.** **D-034's**
 `Confirmed-by` requires *"a `pnpm drift` rule that the planning layer's module cannot import or
 write the epistemic fields"*. **That edge does not exist in `scripts/drift.mjs`.** The five edges
@@ -79,7 +98,8 @@ ceiling, and splitting it would put the per-reel cap (I-1) across job boundaries
 enforce it.
 
 **Tables added.** `reel`, `shot`, `take`, `keyframe`, `narration_unit`, `verdict`, `generation_receipt`,
-`render_manifest`, `degradation`. `degradation` is its own table rather than a column because I-4
+`render_manifest`, `degradation`, `storyboard` (two rows per reel, one marked selected — D-061,
+D-065), `style_contract` (versioned, per world — D-069), `depiction_policy` (versioned — D-068). `degradation` is its own table rather than a column because I-4
 requires it to be **queryable** — "every reel with a held shot" must be a query, not a scan of JSON.
 
 **Provider calls.** In this feature, **none that cost money.** `packages/providers` gains a
@@ -206,15 +226,42 @@ D-020.
 
 ## Gate 4 — Slices
 
-- [ ] Slice 1 — contracts and tables: every schema in `packages/contracts`, the migrations, `reel.generate` added to `JOB_KINDS`, the `degradation` table queryable
-- [ ] Slice 2 — tracer bullet: submit a brief, the worker claims the job and writes an empty render manifest; budget admission refuses an over-cap reel before enqueue
-- [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, receipts that cannot omit `fake`
-- [ ] Slice 4 — L1 plan and ranking: one structured call, schema validation before any paid path, deterministic rank and `varyOn`, and the D-034 drift edge
-- [ ] Slice 5 — L2, Gate 1's four steps, Gate 1S, best-of-2 and the score; the zero-survivor and t2v-fallback ladders
-- [ ] Slice 6 — L3, Gates 2–5, the take ladder and the still-hold
-- [ ] Slice 7 — narration per shot and captions from word timings
-- [ ] Slice 8 — L5 assembly in one pass, the conform, the render manifest, Gates 7 and 8
-- [ ] Slice 9 — the journey: all fourteen assertions, run with every provider key unset
+- [ ] Slice 1 — contracts and tables: every schema in `packages/contracts` — the `Script` handover
+      (D-067), the style contract (D-069), **two** keyframe manifests with `planVaryOn` (D-061,
+      D-062), the render manifest (D-059) — plus the migrations, `reel.generate` added to
+      `JOB_KINDS`, and the `degradation` table, which is a table because I-4 requires it queryable
+- [ ] Slice 2 — tracer bullet: submit a brief, the worker claims the job and writes an empty render
+      manifest; budget admission refuses an over-cap reel before enqueue (I-1)
+- [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, receipts that
+      cannot omit `fake`
+- [ ] Slice 4 — **the epistemic layer, inside the engine** (D-067): claim-derived `mustShow`
+      computed from the script by code; `mustNotShow` as standing policy ∪ per-reel additions
+      (D-068); and **the `pnpm drift` edge D-034 has always required and nothing implements** —
+      the cinematic module may not import or write the epistemic fields (T-11)
+- [ ] Slice 5 — **the plan layer forks**: two storyboards on a declared `planVaryOn` axis at
+      temperature 0 (D-061, D-062); **Gate 0**, deterministic, no model call, four reject
+      conditions (D-063); the plan score ranking survivors with Gate 7's questions asked
+      independently by the reconciler (D-064); the loser recorded and never promoted (D-065)
+- [ ] Slice 6 — **prompt composition**: the image compiler at L2 and the clip compiler at L3, both
+      applying the style contract, and **the validator at the provider boundary** that refuses a
+      missing negative audio block or a t2v call without `aspect_ratio: 9:16` (D-071); expansion
+      mode configured and recorded (D-072)
+- [ ] Slice 7 — L2, Gate 1's four steps, Gate 1S, best-of-2 and the score; the zero-survivor and
+      t2v-fallback ladders
+- [ ] Slice 8 — L3, Gates 2–5, the take ladder and the still-hold
+- [ ] Slice 9 — narration per shot and captions from word timings (D-057)
+- [ ] Slice 10 — L5 assembly in one pass, the conform, the render manifest, Gates 7 and 8
+- [ ] Slice 11 — the journey: every assertion, run with every provider key unset
+
+**Six assertions added to Gate 3's list by D-061…D-072**, and they belong with the fourteen there:
+
+15. `exactly two storyboards exist and exactly one is selected` — D-061.
+16. `no receipt of any kind references the unselected storyboard` — I-20; the fork closed at L1.
+17. `Gate 0 imports no provider and no model client` — D-063, a grep over live source.
+18. `a provider call missing the negative audio block is refused, not flagged` — D-071, and the same
+    for a t2v call without `aspect_ratio: 9:16`.
+19. `no schema type or field is named beat or beats` — D-070.
+20. `both compilers include the style contract in every outgoing prompt` — D-069.
 
 ## Outcome
 

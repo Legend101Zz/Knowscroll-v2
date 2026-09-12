@@ -2757,3 +2757,536 @@ D-017 in its `Supersedes` line, so a future session reading D-017's ordering fin
 rather than a contradiction.
 
 ---
+
+## D-061 | 2026-09-12 | Two storyboards are planned per reel; one is selected, and only the winner generates
+
+**Chose.** L1 produces **two complete keyframe manifests** for one brief, not one. Each comes from
+its own structured model call and is whole — D-035 is untouched, because that entry forbids
+*splitting* one manifest across calls, not producing two alternatives. Both are gated (D-063), the
+survivors are ranked (D-064), and **only the winner proceeds to L2.**
+
+**Nothing downstream doubles.** The loser generates no keyframe, no clip, no narration and no
+assembly. The fork exists at the plan layer and closes there.
+
+**Why.**
+
+**The plan is the only stage where an alternative is free.** `contentions.md` §4.1 prices a plan
+call at **~$0** — the token plan covers M3 (`minimax-h3.md:880`), and only H3 video is excluded. So
+a second storyboard costs nothing in money and, under **D-015**'s offline generation, nothing in
+anything else either. Every other selection point in this design had to be argued against its cost;
+this one has none to argue against.
+
+**It is the earliest point at which a reel can be wrong.** The whole gate spine is the cheap kill:
+D-042 added Gate 1's reconcile step because a wrong-subject keyframe was dying at the $0.32 clip
+instead of the $0.15 image. A badly shaped reel — claims with no shot, a dull order, a repeated beat
+— currently survives all the way to **Gate 7, after about $2.20**. Choosing between two plans moves
+that judgment to **$0**.
+
+**One selection point was never enough.** **D-030** called best-of-2 "the pipeline's **only**
+selection point", and it selects between two *images of one plan*. Nothing has ever chosen between
+two ways of telling the story, which is the choice with the largest effect on whether a reel is
+worth watching.
+
+**Rejected.** **One storyboard, as before** — leaves the reel's shape unexamined until Gate 7, after
+the money is spent. **Two storyboards that both generate keyframes** — doubles L2 and destroys
+Config A's four-call budget (D-027); the owner ruled it out explicitly. **Three or more** — the
+mechanism is the same but the selection cost and the schema surface grow with no argument for the
+third. **Selecting by asking a model which is better** — already a closed dead end under D-031;
+D-064 says what replaces it.
+
+**Confirmed-by.** Every reel's record contains **exactly two** keyframe manifests and **exactly one**
+of them has a `selected` marker. A test that no image or video receipt in a reel references a shot
+id belonging to the unselected manifest — if one does, the fork leaked past the plan layer. A test
+that a reel's total image-call count is unchanged from Config A's ceiling of 6 (D-027), since
+planning twice must not move that number.
+
+---
+
+## D-062 | 2026-09-12 | The two storyboards differ on one declared axis, from a closed enum
+
+**Chose.** The brief declares a **`planVaryOn`** axis, from a closed enum, and the two storyboards
+differ on that axis and are otherwise two renderings of the same input:
+
+| value | what differs |
+|---|---|
+| `shotCount` | a tighter cut against a longer one, inside D-014's 4–6 |
+| `order` | chronological against claim-first |
+| `canonicalSubject` | which subject carries the reel, and therefore what the canonical keyframe is |
+| `angle` | the stated way into the material |
+
+Both calls run at **temperature 0**.
+
+**Why.**
+
+**At temperature 0, two identical calls return one answer.** D-045 puts Gate 1's witness at
+temperature 0 so the score built on it replays, and D-031 rule 5 requires replayability of any
+selection. A plan-layer selection inherits that requirement, and the moment it does, sampling twice
+stops being a way to get two storyboards at all.
+
+**This is D-032, one layer up, and deliberately so.** D-032 already requires the two best-of-2 image
+prompts to be "two renderings of one manifest entry, differing only on a declared `varyOn` axis".
+The same argument applies unchanged: a difference nobody declared is a difference nobody can read
+back, and a selection between two things that differ in unknown ways teaches nothing when it is
+reviewed.
+
+**A closed enum, because the axis feeds code.** `canonicalSubject` changes what D-029's ranking
+produces and therefore what the reel costs before anything is generated. An open string could not
+be acted on.
+
+**Rejected.** **Temperature above 0 with no declared axis** — buys variety at the price of
+replayability, which is the property D-045 and D-031 both protect, and it makes the plan score
+untunable because no two runs can be compared. **One fixed axis for every reel** (ordering only) —
+cannot express a brief whose real fork is four shots against six, or which of two subjects carries
+it. **A free-text axis** — `canonicalSubject` has to be consumed by the ranking algorithm, and a
+string cannot be.
+
+**Confirmed-by.** A manifest pair whose declared `planVaryOn` is absent, or not in the enum, fails
+schema validation before any call. A determinism test: the same brief and the same axis produce the
+same two storyboards twice running. A test that the two storyboards differ **on the declared axis
+and are identical in the epistemic criteria they carry** — a pair differing in `mustShow` is two
+different reels, not two plans for one.
+
+**Open, and recorded rather than answered.** *Which axis is the right default* is unmeasured, exactly
+as **C-7** records for the image layer. It needs M-1-class data. C-7 now has a second half.
+
+---
+
+## D-063 | 2026-09-12 | Gate 0 filters storyboards, deterministically, with no model call
+
+**Chose.** A new gate, **Gate 0**, runs **before Gate 1**, on text, on each storyboard. It is
+**entirely deterministic — it makes no model call.** It rejects on four conditions:
+
+1. **a claim in the script with no shot that shows it** — coverage, computed from `claimRefs`;
+2. **an epistemic criterion weakened or removed** relative to what the epistemic layer supplied
+   (D-034);
+3. **shape** — outside 4–6 shots, outside ~40 s, or any shot `duration` outside D-019's 5–15;
+4. **estimated cost above $3.00** — the pre-flight refusal I-1 already requires, now reachable
+   before any call rather than as a guess.
+
+A storyboard that fails is not ranked. Both failing is D-064's zero-survivor path.
+
+**Why.**
+
+**Everything worth rejecting a plan for is countable.** That is unusual and it is the whole reason
+this gate has no model in it. A claim with no shot is a set difference. A weakened criterion is a
+comparison against the criteria the layer was given. Shape is arithmetic. Cost is arithmetic.
+**I-7** puts deterministic sensors before model judgment and calls it correctness rather than
+optimization; a gate that could be deterministic and is not has inverted that for no gain.
+
+**It keeps the blind witness away from a job it cannot do.** **I-8** makes the witness blind to the
+brief. A storyboard check compares a plan *against* the brief, which is the reconciler's work, not
+the witness's. Writing this gate with no model at all removes the chance of that confusion entirely
+— there is no call to mislabel.
+
+**It makes I-1's pre-flight real at the plan layer.** The per-reel cap is enforced before spend, and
+until now "estimate" meant a config figure for a reel nobody had planned. With a storyboard in hand
+the estimate is derived from its own subject ranking and shot count.
+
+**Numbered 0, not 1P.** It runs before Gate 1 on a different artifact, so the number says the true
+thing: cheaper and earlier. D-049's `1S` suffix means "a variant of 1, on the same artifacts", which
+this is not.
+
+**Rejected.** **Closed model questions inside the gate** — puts a model call in front of the
+cheapest check, inverting I-7, and gives the gate and the score two views of one document, which is
+the duplication **D-045** removed from the keyframe scorer. **No gate, score only** — a score that
+can reject is a gate wearing a ranker's costume, which **I-16** forbids; and a storyboard over
+budget must be refused, not ranked low. **Calling it the plan gate, unnumbered** — the one check
+nobody remembers to put in `GATE_ORDER`.
+
+**Confirmed-by.** `GATE_ORDER` contains `0` first and a test asserts the order as data, not inferred
+from a run. A grep-level check that Gate 0's module imports no provider and no model client. A test
+for each of the four conditions, each rejecting a storyboard built to fail exactly that one. A test
+that a reel whose both storyboards breach $3.00 creates no job row (I-1).
+
+---
+
+## D-064 | 2026-09-12 | The plan score ranks survivors, and its model terms are Gate 7's questions
+
+**Chose.** After Gate 0, a **plan score** ranks the surviving storyboards. Higher wins. It contains
+**no term that can reject anything** (I-16). Two kinds of term:
+
+- **countable, no model** — claim coverage; subject recurrence, which under D-029's ranking predicts
+  the reel's keyframe economy before anything is generated;
+- **model** — **Gate 7's own questions**, asked of **each storyboard independently**: beat order,
+  pacing, juxtaposition, whether a shot repeats another's information. Closed questions only, asked
+  by the **reconciler** (D-006 already routes the Encounter Reconciler to `MiniMax-M3`), at
+  **temperature 0**.
+
+**Zero survivors → one informed repair call, then the reel fails** — D-047's ladder, unchanged in
+shape.
+
+**Gate 7 still runs at L5.** This is a second use of one question list, not a promotion. Gate 7
+judges the **rendered file**, where the conform (D-055), the burned captions and the audio mix are
+visible; the plan score judges the **plan**, where none of them exist yet.
+
+**Why.**
+
+**The countable terms are blind to the only thing that distinguishes two plans.** Coverage, economy
+and shape are exactly what Gate 0 already uses to reject. What is left — whether the reel is told
+well — is beat order, pacing and juxtaposition, and there is an existing gate whose job description
+is those four words. Inventing a second list would be inventing a rival standard for one thing.
+
+**Asking each storyboard independently is what keeps the dead end closed.** D-031 rejected an open
+"which is better" model call and the dead-end list in `handoff.md` §5 records it. Two independent
+assessments at temperature 0, normalised into one weighted sum, is **D-031's own mechanism** applied
+to text instead of pixels — no comparison is ever put to a model.
+
+**The reconciler, never the witness.** The witness is blind by I-8. This call must see the brief.
+Using the reconciler role is not a new name for an old thing — it is the role that already exists
+for exactly this comparison, at Gate 1's fourth step and at Gate 5.
+
+**Rejected.** **A deterministic-only score** — cannot see sequence quality, which is the main axis
+two storyboards differ on and the reason for planning twice at all. **An open comparison call** —
+the closed dead end. **A new question list for the plan layer** — two standards for one property,
+and the second one drifts. **The witness asking these questions** — breaks I-8 on day one.
+
+**Confirmed-by.** A test that the plan score contains no term capable of returning a rejecting
+value, mirroring D-046's for the keyframe score. A replay test: the same two storyboards score
+identically twice. A test that the plan score's model call is the reconciler role and never the
+witness role, and that it is never given the two storyboards in one request. A test that **Gate 7
+still runs at L5** on the assembled file and that its verdict is separate from the plan score's.
+
+**Open, and recorded rather than answered.** The parameter list and the weights are **unmeasured and
+provisional**, the same status **O-16** carries for the keyframe score, and for the same reason:
+tuning needs M-1's data. They live in config.
+
+---
+
+## D-065 | 2026-09-12 | The losing storyboard is recorded and is never a fallback
+
+**Chose.** The unselected storyboard is **persisted** with its Gate 0 verdict and its plan score,
+for the life of the reel's record. It is **never** promoted: if the winner's canonical keyframe
+fails best-of-2 and then fails its one repair call, **D-047 still fails the reel** at about $0.45.
+Nothing falls back to the loser.
+
+**Why.**
+
+**Keeping it costs nothing and it is the only free evidence this mechanism will ever produce.** It
+is a text document. It is how **M-1** gets a plan-layer pass rate, and it is the only way D-064's
+weights are ever tuned against something rather than argued about — you cannot review a selection
+you kept one side of.
+
+**Promoting it would spend past the point the design chose to stop.** The loser has no keyframes. A
+fallback means re-entering L2 on a different plan, which buys new image calls after the reel has
+already spent three and failed. **D-047's whole purpose is that this failure lands at $0.45** —
+`multi-reel-pipeline.md` §4.1 calls that floor one of the two things softening the unmeasured pass
+rate. A fallback path converts the cheap death into an expensive one, on the reel that has already
+demonstrated it is going badly.
+
+**It is also the wrong repair.** D-047's repair is *informed* — it uses the failed candidate's
+verdict. A canonical that failed on reference quality says nothing about whether a different
+storyboard would fare better; switching plans is a guess wearing a repair's clothes.
+
+**Rejected.** **Promote on failure** — spends past D-047's floor, and answers M-4 by making the
+number it depends on worse. **Discard entirely** — throws away the only signal that can tune D-064,
+and makes the selection unreplayable. **Keep it but only for the current run** — evidence that is
+deleted is evidence nobody has; M-1 is measured across a batch.
+
+**Confirmed-by.** Every reel record contains two storyboards, one marked selected, both carrying a
+Gate 0 verdict, and the unselected one carrying a plan score. A test that **no generation receipt of
+any kind** references the unselected storyboard. A test that a reel whose canonical fails best-of-2
+and then fails its repair terminates with three image calls, zero video calls, and no second plan
+attempt.
+
+---
+
+## D-066 | 2026-09-12 | `reel-script` is its own feature, and research is in scope end to end
+
+**Chose.** The L0 work — **search, fetch, source snapshots, claim extraction, and the
+claim-referenced script** — is a feature of its own, `steering/features/reel-script.md`, inside the
+owner's scope (D-060) and not outside it. It runs the full span: **SERPdive** as primary
+(`krill` for lookups, `moby` for the research step), **Exa as the independent second index** for
+primary sources and the credible-opposition pass, **Jina Reader** for URL→markdown with `defuddle`
+locally, each source kept as a `source_snapshot` — all of it already decided in **D-010**.
+
+`reel-engine` consumes its output and is **built first, against fixture scripts** and the fake
+provider.
+
+**Why.**
+
+**A script gathered by hand proves nothing about the pipeline.** This is **D-015**'s own argument
+against hand-authoring the seed library, applied one stage earlier: if the sources are picked by a
+person, the part of the system that decides what a reel may claim has never run.
+
+**Two features, because the journey has to be provable.** **D-020** gives a feature exactly one
+journey whose slug is its own name. Research needs a network, two search providers and a fetcher;
+generation needs ffmpeg and a provider. One feature containing both cannot be proven by one journey
+that runs anywhere.
+
+**`reel-engine` first, because its design is finished and its input is cheap to fake.** Thirty-seven
+ratified decisions describe it and nothing blocks it; a fixture script is a text file. The reverse
+order delays finished work and spends money first. **The honest risk, stated:** a fixture script we
+wrote is tidier than a generated one, so the planner will meet cleaner input than it eventually
+gets. That is what `reel-script`'s own journey is for.
+
+**Rejected.** **L0 inside `reel-engine`** — one journey would need search keys, a network and
+ffmpeg, and the feature stops being provable offline. **Research out of scope, script only** — leaves
+credible opposition, source quality and truth-state assignment for last, and those decide whether a
+reel is honest at all. **Three features** (research / script / engine) — the research-to-script seam
+is genuinely unclear, claim extraction sits on top of it, and it buys a third gate-writing pass for
+a boundary nobody can draw yet.
+
+**Confirmed-by.** `steering/features/reel-script.md` exists with its own gates and its own journey
+slug (D-020). `reel-engine`'s journey passes with **no search provider key set** and no network. A
+test that `reel-engine` contains no search or fetch provider import.
+
+---
+
+## D-067 | 2026-09-12 | The full script crosses into the engine, and the epistemic layer lives inside it
+
+**Chose.** `reel-script` hands the engine **the whole script** — prose, `claimRefs`, sources and
+truth state. The **claim-derived `mustShow` criteria are computed inside `reel-engine`**, by its
+**epistemic layer**, from that script, by code.
+
+The two layers **D-034** names are both inside `reel-engine`:
+
+```
+reel-script  →  script · claimRefs · sources · truth state
+                    │
+reel-engine   ┌─────┴──────────────────────────────────┐
+              │ EPISTEMIC LAYER   computes mustShow    │
+              │                   from the script      │
+              ├────────────────────────────────────────┤
+              │ CINEMATIC LAYER   receives criteria    │
+              │                   AS GIVEN · may ADD,  │
+              │                   never weaken         │
+              └────────────────────────────────────────┘
+```
+
+**Why.**
+
+**D-034 already said "one engine".** Its title is *"epistemic and cinematic are separate layers of
+one engine"*, and it explicitly reframes the boundary as a **module** boundary rather than a product
+one. This entry only says where that module lives: inside `reel-engine`, not across the feature
+seam. Nothing in D-034's substance changes.
+
+**I-14 is about the harness, and the harness is parked.** *"Nothing epistemic enters the harness"*
+governs **Cutroom** — a thing that may never be extracted (**C-11**). D-034 already restated it as a
+drift-enforced edge inside this repo. A full script reaching `reel-engine` does not cross I-14's
+line; a claim reaching the *cinematic* layer would.
+
+**The protection that must survive, and does.** D-034's reason is *"if the layer that writes a shot
+also wrote its grading, weak criteria would pass forever and nothing would detect it"*. That holds
+regardless of which feature the epistemic layer lives in, because the guard is the **module
+boundary**: the planner receives criteria as given and may add but never weaken. **That drift edge
+does not exist yet** — D-034's `Confirmed-by` requires it and `scripts/drift.mjs` has five edges,
+none of them this one. It is now load-bearing for two decisions instead of one.
+
+**Rejected.** **Derived criteria plus opaque claim refs** — the thinner contract and the one I
+recommended; the owner's reason overrides it, and it is a real reason: this is one pipeline, and an
+artificial opacity between two halves of our own engine buys nothing while making the script harder
+to compose prompts from (D-033 composes from observations *and* the manifest entry). **Criteria
+authored in `reel-script`** — puts grading in a different feature from the thing graded, so a script
+change and a criteria change can be committed separately and drift. **Criteria authored by the
+planner** — the exact failure D-034 exists to prevent.
+
+**Confirmed-by.** A `pnpm drift` edge forbidding the cinematic module from importing or writing the
+epistemic fields — the rule D-034 already requires and nothing implements. A test that the
+claim-derived `mustShow` entries regenerate identically from the same script, so the two can never
+disagree. A test that a plan whose criteria differ from the ones supplied is rejected before any
+paid call. A test that the cinematic module imports no claim or source type.
+
+---
+
+## D-068 | 2026-09-12 | `mustNotShow` is a standing depiction policy plus per-reel additions
+
+**Chose.** `mustNotShow` has **two sources, unioned**:
+
+- a **standing depiction policy** — global, and per world where a world needs one — held as
+  configuration and versioned;
+- **per-reel additions** supplied by `reel-script` alongside the script, for what this particular
+  material must not depict.
+
+The union is computed by the epistemic layer (D-067) before planning. The cinematic layer may
+**add** to it and may never remove or loosen an entry, which is D-034 unchanged.
+
+**Why.**
+
+**It does not derive from the script, so it cannot be computed like `mustShow`.** D-034 pairs them —
+*"the epistemic layer authors `mustNotShow` and the claim-derived `mustShow`"* — but only the second
+is computed from the script by code. `mustNotShow` comes from **depiction permissions**, which are a
+policy about what may be shown, not a fact about what was written. It needs a source, and D-034
+never named one.
+
+**A standing policy is what makes a library consistent.** Twelve seed reels in one world that
+disagree about what may be depicted are twelve different products. A rule that exists once and
+applies to all of them is the only version of this that survives a batch.
+
+**Per-reel additions are what make it usable.** A standing policy cannot anticipate that *this*
+subject must not be shown doing *that*. Without the second source, every specific constraint would
+have to be promoted into the global policy, which is how a global policy becomes unreadable.
+
+**Rejected.** **Standing policy only** — every specific constraint pollutes the global rule.
+**Per-reel only** — nothing holds a library to one standard, and the first forgotten entry is a
+silent inconsistency. **A model deriving depiction limits from the script** — it would be inventing
+policy, and policy that a model invents per reel is not policy.
+
+**Confirmed-by.** A test that the effective `mustNotShow` for a reel is exactly the union of the
+policy version it was planned against and the reel's own additions, with the policy version recorded
+in the reel's record. A test that a plan whose `mustNotShow` is smaller than that union is rejected
+before any paid call. A test that removing an entry from the standing policy does not retroactively
+change an already-planned reel's recorded criteria.
+
+---
+
+## D-069 | 2026-09-12 | The style contract is defined, and in Phase 1 it is text only
+
+**Chose.** The **style contract** is a short text block carried at L0 and applied by both prompt
+compilers (D-071): palette, look, era, camera language, and what the world looks like. It is held
+**per world**, with per-reel override. **In Phase 1 it contains no images.**
+
+**Why.**
+
+**It was one line in a diagram and nothing else in the repo.** `VideoGenerationFlow.md`'s L0 block
+names it; it appears nowhere else — no definition, no schema, no consumer. That is the state D-039
+found "reel type" in and D-053 found "witness-lite" in. The difference is that this one has work to
+do: **nothing else in the design carries a world's look across reels.** D-029's canonical keyframe
+carries consistency *within* a reel and is explicitly scoped per reel; twelve seed reels in one
+world currently share nothing at all.
+
+**Text only, because there is no budget for images.** `building-blocks.md` describes a **5–8 image
+style bible** passed as references. **Config A plans four image calls with a ceiling of six**
+(D-027), and a declared state change already takes one of the two reserves (D-048). There is no room,
+and a style contract that quietly assumed image references would breach D-014's cap on its first
+use.
+
+**Per world, with per-reel override.** The consistency problem it solves is a library problem. The
+override is there because one reel in a world can legitimately look different — a rift, an archival
+sequence — and without it that reel would have to be in a different world.
+
+**Rejected.** **Dropping the term** on D-039's precedent — the honest alternative, and rejected
+because unlike "reel type" this one has a live gap to fill. **A 5–8 image style bible** — breaches
+Config A; revisit in Phase 2 where the keyframe config is deliberately open. **Per reel only** —
+solves nothing, since the problem is agreement across reels.
+
+**Confirmed-by.** A style contract is a schema-validated text record with a version, referenced by
+id in every reel's record and in every prompt receipt. A test that both compilers include it in
+every outgoing prompt. A test that a Phase 1 style contract carrying image references fails
+validation. A test that two reels in one world planned against one contract version record the same
+contract id.
+
+---
+
+## D-070 | 2026-09-12 | "Beats" is dropped; a beat is a narration unit is a shot
+
+**Chose.** The term **"beats" is removed** from the design. **D-057** already makes the shot the
+sync unit — one narration unit per shot, never spanning a boundary, schema-enforced at L1 — so a
+beat, a narration unit and a shot are **1:1 by construction**. The script is written in narration
+units; the planner allocates one shot per unit. `VideoGenerationFlow.md`'s L0 block loses the word.
+
+**Why.**
+
+**It is a third name for one thing.** This is **D-053**'s reasoning exactly: a noun for something
+that is not a separate thing invites someone later to make it separate. The specific harm here is
+concrete rather than theoretical — a "beat" spanning two shots is precisely the spanning narration
+unit **D-057 forbids**, and a term that makes the forbidden thing sound natural is how it gets built
+by someone acting in good faith.
+
+**It was never defined either.** Like the style contract, "beats" appears in the L0 line and nowhere
+else. Unlike the style contract, it has no gap to fill: D-057 filled it on 2026-09-12 and the word
+was left behind.
+
+**Rejected.** **Keeping "beats" above shots**, with a beat mapping to one or more shots — the
+readable option, and it breaks D-057's 1:1 and reopens the global-narration desync that entry was
+written to delete. **Deriving beats inside the engine** — a third artifact between script and shot
+list with no consumer the shot list does not already serve. **Keeping the word as a synonym** —
+synonyms drift; D-053 is the precedent.
+
+**Confirmed-by.** **No schema type and no field name is called `beat` or `beats`** — a grep over live
+source and schemas. And `VideoGenerationFlow.md`'s **L0 block does not list beats as an input**, which
+is the one place the term was load-bearing.
+
+**Two uses survive deliberately, and scoping the test to them is the point.** **Gate 7's job
+description is "beat order, pacing, juxtaposition"** — there it names a *property of a sequence*, not
+an artifact anyone authors, and D-064 now borrows that same phrase for the plan score. **I-12's
+wording** — *"removing picture desynchronises every downstream beat from the audio"* — is quoted
+from a ratified entry. A test scoped to every sentence of every document would also match the verb
+in *"flux beats nano-banana-2"*. **This `Confirmed-by` was written that way first and rewritten
+before it was ever committed**, which is D-053's lesson arriving a second time: scope a grep test to
+schemas and field names, never to prose. A schema test that a narration unit referenced by two
+shots fails validation, which is D-057's guard and the reason this term is unnecessary.
+
+---
+
+## D-071 | 2026-09-12 | Two prompt compilers, and one validator at the provider boundary
+
+**Chose.** Prompt composition is **two modules and one guard**:
+
+- the **image prompt compiler**, at L2 — renders a manifest entry twice on D-032's declared
+  `varyOn`, and applies the style contract (D-069);
+- the **clip prompt compiler**, at L3 — composes from the manifest entry × Gate 1's recorded
+  observations, with no second vision call, per **D-033**; a retry also consumes the failed take's
+  verdict;
+- a **validator every outgoing provider call passes**, which **refuses** a call whose prompt omits
+  D-008's negative audio block, or a `text-to-video` call without an explicit `aspect_ratio: 9:16`.
+
+**MiniMax's multi-shot prompt grammar is not used in Phase 1.** `[Shot 1]` with no timestamp,
+`[Shot 2] At 00:03.500, the camera cuts to…`, strictly increasing times, the closed cut-verb list —
+all documented, and all inapplicable, because **D-023 makes one clip exactly one shot**. Stated so
+that nobody implements it from the research and quietly introduces cuts inside a shot.
+
+**Why.**
+
+**A refusal at the boundary cannot be bypassed; a template can.** D-019 records the missing
+`aspect_ratio` field as *"the trap that would have shipped a 16:9 clip into a 9:16 product"*, and
+D-008's `Confirmed-by` already asks for a test that no shot prompt omits the negative audio block. A
+test covers the call sites it knows about. The paths that will exist later — a repair call, a
+Phase 2 branch, a retry written in a hurry — are exactly the ones a template is forgotten on, and
+both failures are **silent**: the output still generates, and only looks wrong.
+
+**Two compilers because they are two jobs.** They take different inputs at different moments: one
+before any gate has seen anything, one after Gate 1 has recorded observations of a specific gated
+still. Merging them would mean one function whose inputs are half-absent half the time.
+
+**ARCHITECTURE already named this.** §17 calls it the **claim-aware prompt compiler**, fed by a
+sealed Continuity Capsule. This entry splits that name across the two moments the flow actually has.
+
+**Rejected.** **A template the compilers always append** — bypassed by the next call site, silently.
+**A test with no runtime check** — catches known paths only; D-008 already has that test and it is
+not enough on its own. **One compiler for both** — half its inputs absent on every call. **Using the
+multi-shot grammar** — introduces cuts inside a shot, which contradicts D-023 and would make Gate 4's
+`event` criteria ambiguous about which cut they refer to.
+
+**Confirmed-by.** A test that a provider call whose prompt lacks the negative audio block is refused
+by the validator, not merely flagged. A test that a `text-to-video` call without `aspect_ratio:
+9:16` is refused. A grep-level check that no provider call in live source bypasses the validator
+module. A test that no composed prompt in any receipt contains the `[Shot N]` marker.
+
+---
+
+## D-072 | 2026-09-12 | Prompt expansion is recorded, and set to the least-rewriting mode available
+
+**Chose.** `prompt_expansion_mode` is required on every fal H3 call and the provider rewrites the
+prompt server-side, returning `expanded_prompt`. Phase 1: **record `expanded_prompt` in every video
+receipt** (D-033, unchanged) and **configure the least-rewriting mode the endpoint accepts**,
+recording the value used on every call. **What that mode is, is unknown** — only `balanced` appears
+anywhere in the repo's research — and finding out is **O-20**, answered by one schema read.
+
+The expansion is **not** fed into any gate.
+
+**Why.**
+
+**The gates judge the output, never the prompt, and that is what makes expansion survivable.**
+Acceptance criteria are authored before generation (**I-9**) and Gate 4's blind witness observes the
+clip (**I-8**), so an expansion cannot talk its way past anything. The worst it can do is waste a
+take — and D-033 already feeds a failed take's verdict into its retry prompt, so the ladder absorbs
+it.
+
+**Recording the mode matters more than recording the text.** Two reels generated under different
+expansion modes are not comparable, and M-1's pass rate is measured across a batch. A receipt that
+records the expanded text but not the mode makes the batch inconsistent in a way nothing can detect
+later.
+
+**Rejected.** **Feeding `expanded_prompt` into Gate 5's reconcile** — Gate 5 compares observation
+against criteria, and the criteria are the test (I-9); letting the prompt into that comparison lets a
+generous expansion argue for its own output, which is the standard-weakening D-034 forbids.
+**Diffing ours against the expansion and flagging drift** — the diff arrives after the clip is paid
+for, and nobody can set its threshold; reconsider if M-1 shows expansion is a real failure source.
+**Ignoring it** — two reels made under different modes would silently not be comparable.
+
+**Confirmed-by.** Every video receipt carries both `expanded_prompt` and the `prompt_expansion_mode`
+requested. A test that no gate's input includes `expanded_prompt`. A test that every video call in
+one batch used the same configured mode. **O-20** is closed by reading the endpoint schema and
+recording the enum, not by inference.
+
+---

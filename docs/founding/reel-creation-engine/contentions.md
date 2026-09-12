@@ -120,6 +120,22 @@ a fiction. Gates 7 and 8 repair with edit ops or they fail the reel. This is the
 read backwards: I-10 forbids generating from an ungated wave, I-18 forbids generating after the
 last gate.
 
+**I-19 · A rule that must hold on every provider call is refused at the boundary, not remembered at each call site.**
+Established by D-071. D-008's negative audio block and the explicit `aspect_ratio: 9:16` on
+`text-to-video` are both mandatory and both **silent** when missing: the call succeeds, the output
+generates, and only the result is wrong. D-019 records the second one as *"the trap that would have
+shipped a 16:9 clip into a 9:16 product"*. A template in the compiler holds until someone adds a
+call site — a repair, a retry, a Phase 2 branch — and a test holds only for the paths the test knows
+about. One validator that every outgoing call passes is the only version of this that survives code
+nobody has written yet.
+
+**I-20 · Planning may fork; generating may not.**
+Established by D-061. Two storyboards are planned because a plan call is ~$0 and the plan is the
+earliest point a reel can be wrong. **Exactly one of them generates anything.** The moment a fork
+survives past L2 it multiplies image calls against Config A's four-call plan and six-call ceiling
+(D-027), which D-048 has already spent one reserve slot of. Any future selection point inherits this
+shape: fork where it is free, converge before it is not.
+
 ### Structure
 
 **I-11 · Provider transient errors never decrement the take cap.**
@@ -291,6 +307,8 @@ best-of-2 cannot rescue. Deliberate variation lowers that risk at zero cost.
 **But.** Vary too much and you are choosing between two *ideas* rather than the better
 execution of one. For a canonical image that defines the look, small variation is probably
 right; "probably" is doing real work in that sentence.
+
+**A second half, added 2026-09-12 (D-062).** The plan layer now has the identical question. `planVaryOn` declares which axis the two storyboards differ on — `shotCount`, `order`, `canonicalSubject`, `angle` — and **which of those is the right default is equally unmeasured**. The two halves are likely not independent: a reel whose storyboards differ on `canonicalSubject` has already moved the thing D-032's image-layer `varyOn` would vary. Recorded as **O-21**.
 
 ### C-8 · Which image model, and the requirement it now carries
 
@@ -493,6 +511,39 @@ later document as settled the same way Q22 picked up the client. **Nothing enume
 documents currently assume an Android client**, and until something does, the next design that needs
 the answer will find the same false premise waiting.
 
+**T-10 · The provider rewrites our prompt and nothing in the design reacted to it for nine days.**
+`prompt_expansion_mode` is **required** on every fal H3 call and the provider rewrites the prompt
+server-side, returning `expanded_prompt`. So **the text the model generates from is not the text we
+wrote**. D-033 recorded the expansion; nothing else acknowledged it existed.
+
+**D-072 makes it survivable rather than fixed**, and the reason it is survivable is worth keeping:
+the gates judge the **output**, never the prompt — criteria are authored before generation (I-9) and
+the witness observes the clip (I-8) — so an expansion can waste a take but can never argue for its
+own output. What remains live: **nobody knows what values the mode accepts.** Only `balanced`
+appears anywhere in the repo's research, so "configure the least-rewriting value" currently names a
+setting we cannot select. **O-20**, closed by one schema read. Until then a batch could silently
+contain reels generated under different expansion behaviour, which would make M-1's pass rate
+measured across inconsistent conditions.
+
+**T-11 · Two decisions now depend on a `pnpm drift` edge that does not exist.**
+**D-034**'s `Confirmed-by` requires *"a `pnpm drift` rule that the planning layer's module cannot
+import or write the epistemic fields"*. `scripts/drift.mjs` has five edges and this is not one of
+them. **D-067** then placed the epistemic layer **inside `reel-engine`**, which makes that module
+boundary the only thing separating the layer that grades a shot from the layer that writes it —
+the separation D-034 exists to enforce, now resting entirely on an unimplemented check.
+
+It was a documentation-level gap while the layers were notional. It is a live hazard now, because
+both modules will live in one package and an ordinary import will compile.
+`steering/features/reel-engine.md` slice 4 adds the edge; until it lands, D-034 is a wish in its own
+file's words.
+
+**Worse, found the same day: the mechanism itself does not run on this machine.** `pnpm drift`
+fails on **every** document with *"front matter has no status:"*, including files that plainly have
+one, because `_lib.mjs#frontMatter` matches a line with `(.*)$` and every line of a CRLF checkout
+ends ``. 139 false problems, non-zero exit, and the module-boundary checks never get read. So the
+edge D-034 requires is not merely unwritten — **the tool that would enforce it is red before it
+starts**. Recorded under Q15 with the rest of that regex family.
+
 ---
 
 ## 4. The full cost and latency model
@@ -506,6 +557,9 @@ Everything below is **budgeted, not observed** — see T-6 and T-7.
 | image call | $0.15 | ~6 s | parallel within a wave |
 | clip, 8 s | $0.32 | ~9 s | parallel across shots; t2v and i2v identical |
 | plan | ~$0 | ~3 s | token plan, no marginal cost |
+| **second plan call** | **~$0** | ~3 s | D-061 — two storyboards, parallel; the plan is the only stage where an alternative is free |
+| **Gate 0** | **$0** | <1 s | D-063 — deterministic, no model call at all |
+| **plan score** | ~$0 | ~3 s | D-064 — one reconciler call per surviving storyboard, plan-covered |
 | keyframe gate | ~$0 | ~3 s | ffprobe/OCR free; witness on plan-covered tokens |
 | set-consistency gate | ~$0 | ~4 s | local embeddings + one grid model call |
 | clip gates | ~$0 | ~5 s | |
@@ -515,6 +569,8 @@ Everything below is **budgeted, not observed** — see T-6 and T-7.
 | cut gates (7, 8) | ~$0 | ~4 s | on the assembled file; **cannot spend** (I-18) |
 
 Gates are effectively free in money. **Only images and video cost.**
+
+**The plan layer forked and the cost model did not move.** D-061 plans twice, D-063 gates both and D-064 ranks the survivors — three additions, all ~$0, because the token plan covers M3 and Gate 0 makes no model call. The reason this is worth stating rather than assuming: **every other selection point in this design had to be argued against its cost**, and a reader who meets the two-storyboard rule without this row will look for the money it spends. It spends none, and **I-20** is why it stays that way — only one storyboard ever generates.
 
 **Two rows below the noise floor, stated so nobody re-derives them.** Narration is on the order of a
 cent per reel — `speech-2.8-hd` is $100/1M characters and a 40-second script is a few hundred

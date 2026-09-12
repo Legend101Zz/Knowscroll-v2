@@ -7,7 +7,9 @@ project: KnowScroll reel creation engine
 
 # Session Handoff
 
-_Rewritten 2026-09-12 at the end of session 05. Four working sessions are complete._
+_Rewritten 2026-09-12 at the end of session 05. Five working sessions are complete._
+
+> **AMENDED the same day, session 05d.** Section 0's "there is no next design session" **was wrong**, and it was wrong because the design had never been read aloud to the owner. Asked where storyboards were made, he answered that there are **two per reel** — which the design did not have. That one question produced **twelve decisions, D-061…D-072**: a forked plan layer with **Gate 0** and a plan score, a defined **style contract**, **"beats" dropped**, L0 moved to its own feature `reel-script` with research in scope, the **epistemic layer placed inside this engine**, and prompt composition given two compilers and a refusing validator. **Read §2's table and §4 before believing any other section of this file.**
 
 **The reel pipeline design is finished.** L0 through L6 are specified and ratified, `UNDECIDED`
 appears nowhere in the flow diagram, and **there is no free design area left in this directory.**

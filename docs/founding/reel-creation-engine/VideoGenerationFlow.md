@@ -1,5 +1,5 @@
 ---
-status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-059
+status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-072
 note: the gates cluster was specified on 2026-09-11 — D-041…D-053. D-046 moved D-031's vetoes out
   of the score into Gate 1, so §1's L2 block and O-16 below are amended in place; the score formula
   no longer carries a veto factor. D-049 adds **Gate 1S**, the set-consistency gate, which four
@@ -11,6 +11,14 @@ note2: **L5 ASSEMBLE was specified on 2026-09-12 — D-054…D-059, and the `UND
   manifest** is the assembler's only input, and it is a different document from L1's **keyframe
   manifest** (D-059). The **sources end card** — binding since D-008 — appeared in no earlier version
   of the L5 or L6 block and is now in both.
+note3: **L0 and the plan layer were reopened and extended on 2026-09-12 — D-061…D-072.** The reel is
+  now planned **twice**: two complete storyboards differing on one declared axis, filtered by a new
+  **Gate 0** (text, deterministic, no model call) and ranked by a **plan score** whose model terms
+  are Gate 7's own questions — so a badly shaped reel dies at **$0** instead of at Gate 7 after
+  $2.20. Only the winner generates. L0 gained a defined **style contract**, lost **"beats"**, and
+  moved to its own feature `reel-script` with research in scope end to end; the **epistemic layer
+  lives inside this engine**. Prompt composition is now **two compilers and one refusing validator**
+  at the provider boundary.
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -49,12 +57,71 @@ it has.
 ## 1. The flow, end to end
 
 ```
-L0  INPUT           brief · beats · claim-referenced script · style contract
-      ── EPISTEMIC LAYER authors: script + claimRefs · mustNotShow  D-034
-         claim-derived mustShow is COMPUTED from the script, not
-         hand-authored twice · boundary enforced by `pnpm drift`
+L0  INPUT           brief · claim-referenced script · STYLE CONTRACT
+                    ("beats" is gone — a beat IS a narration unit IS a
+                     shot, 1:1 by D-057; a third name for one thing  D-070)
+      ── produced by `reel-script`, A SEPARATE FEATURE, and research  D-066
+         is in scope end to end: SERPdive primary · Exa as the second
+         index for opposition · Jina fetch · source snapshots    D-010
+         it hands over THE WHOLE SCRIPT — prose, claimRefs, sources,
+         truth state — not opaque refs                            D-067
+      ── STYLE CONTRACT: text only in Phase 1 — palette · look ·     D-069
+         era · camera language. Held PER WORLD, per-reel override.
+         No image bible: Config A's four calls are all spoken for.
+         It is the only thing carrying a world's look ACROSS reels;
+         D-029's canonical is scoped within one reel
                     │
-L1  PLAN            structured model call → shot list + KEYFRAME MANIFEST    S-5
+      ── EPISTEMIC LAYER — INSIDE the engine, not in reel-script   D-067
+         computes claim-derived mustShow FROM THE SCRIPT, by code,
+         never hand-authored twice
+         mustNotShow = STANDING DEPICTION POLICY ∪ per-reel        D-068
+           additions · policy is versioned and recorded per reel
+         boundary to the cinematic layer enforced by `pnpm drift`  D-034
+           — THAT EDGE DOES NOT EXIST YET and two decisions need it
+                    │
+L1  PLAN            TWO storyboards, not one — two complete keyframe    D-061
+                    manifests for one brief, each from its own
+                    structured call (D-035 intact: it forbade SPLITTING
+                    one manifest, not producing two)
+                    they differ on ONE DECLARED AXIS, closed enum     D-062
+                      `shotCount` · `order` · `canonicalSubject` · `angle`
+                      both calls at temperature 0, so a difference that
+                      is not declared cannot exist — D-032 one layer up
+                    ONLY THE WINNER REACHES L2. No second keyframe,
+                    no second clip, no second anything                D-061
+                    │
+      ╔═ GATE 0 ═══ the storyboard gate — TEXT, and NO MODEL CALL   D-063 ╗
+      ║   runs on EACH storyboard, before Gate 1                           ║
+      ║   rejects on four countable conditions:                            ║
+      ║     1. a claim in the script with no shot that shows it            ║
+      ║     2. an epistemic criterion weakened or removed          D-034   ║
+      ║     3. shape — outside 4–6 shots, ~40 s, duration 5–15 s   D-019   ║
+      ║     4. estimated cost above $3.00 — I-1's pre-flight, now           ║
+      ║        derived from a real plan instead of a config figure         ║
+      ║   everything worth rejecting a PLAN for is countable, so a model   ║
+      ║   here would invert I-7 for no gain — and it keeps the BLIND       ║
+      ║   witness away from a brief comparison it cannot make (I-8)        ║
+      ║  FAIL → not ranked. Both failing is the zero-survivor path.        ║
+      ╚═════════════════════════════════════════════════════════════════════╝
+                    │
+      ── THE PLAN SCORE ranks survivors, never admits (I-16)        D-064
+         countable terms: claim coverage · subject recurrence, which
+           predicts keyframe economy BEFORE anything is generated
+         model terms: GATE 7's OWN QUESTIONS — beat order, pacing,
+           juxtaposition, repeated information — asked of EACH
+           storyboard INDEPENDENTLY, never compared (D-031's closed
+           dead end stays closed), temperature 0, by the RECONCILER
+           and never the blind witness
+         zero survivors → ONE informed repair call → the reel fails  D-047
+         GATE 7 STILL RUNS AT L5 — this is a second use of one question
+           list, not a promotion: Gate 7 judges the RENDERED file,
+           where the conform, the burned captions and the mix exist
+         the loser is RECORDED with its verdict and score and is
+           NEVER a fallback — promoting it would spend past D-047's
+           $0.45 floor on a reel already going badly              D-065
+         weights unmeasured, in config, needs M-1 — as O-16 is
+                    │
+                    the SELECTED manifest continues:                     S-5
       ── CINEMATIC LAYER authors: shot count · order · camera ·     D-034
          duration · framing · which subject appears where
          may ADD criteria, never weaken an epistemic one
@@ -78,6 +145,10 @@ L1  PLAN            structured model call → shot list + KEYFRAME MANIFEST    S
 L2  KEYFRAMES       built as a POOL, before shots are allocated             D-029
                     subjects ranked by shot count; floor >= 2 shots;
                     the topic competes like any other subject
+                    │
+      ── IMAGE PROMPT COMPILER composes here                       D-071
+         renders the manifest entry twice on D-032's `varyOn`, and
+         applies the STYLE CONTRACT (D-069) to both
                     │
                     ├─ CANONICAL · rank 1, best-of-2                   2 calls
                     │    two renderings of ONE manifest entry, differing
@@ -154,10 +225,36 @@ L2  KEYFRAMES       built as a POOL, before shots are allocated             D-02
       ║         the reel does not fail · Gate 5 remains the backstop        ║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
-      ── compose clip prompts HERE, not at L1                        D-033
+      ── CLIP PROMPT COMPILER — compose HERE, not at L1              D-033
          inputs: manifest entry (brief · camera enum · duration)
                × GATE 1's recorded observations of the gated keyframe
+               × the style contract                                  D-069
          no second vision call · a retry also consumes the failed verdict
+         TWO compilers, one for images and one for clips, because they  D-071
+           take different inputs at different moments — merging them
+           gives one function with half its inputs absent every call
+      ── AND ONE VALIDATOR, at the PROVIDER BOUNDARY                 D-071
+         every outgoing provider call passes it. It REFUSES:
+           · a prompt missing D-008's negative audio block
+           · a `text-to-video` call without `aspect_ratio: 9:16`
+         a template is bypassed by the next call site someone writes —
+         a repair, a retry, a Phase 2 branch — and BOTH failures are
+         silent: the output still generates and only looks wrong.
+         D-019 called the missing field "the trap that would have
+         shipped a 16:9 clip into a 9:16 product"
+      ── MiniMax's MULTI-SHOT GRAMMAR IS NOT USED in Phase 1         D-071
+         `[Shot 1]` · `[Shot 2] At 00:03.500, the camera cuts to…` ·
+         strictly increasing times · the closed cut-verb list — all
+         documented in the research and all inapplicable, because
+         D-023 makes ONE CLIP EXACTLY ONE SHOT. Written down so it is
+         not implemented from the research by mistake
+      ── `prompt_expansion_mode` is REQUIRED and fal rewrites our     D-072
+         prompt server-side. Record `expanded_prompt` AND the mode
+         used; configure the least-rewriting value the endpoint takes
+         — which nobody has read yet, O-20. The expansion reaches NO
+         gate: criteria are authored before generation (I-9) and the
+         witness observes the clip (I-8), so an expansion can only
+         waste a take, never argue for its own output
                     │
 L3  CLIPS           join mode declared per reel: `cut` (default) or    D-036
                     `chain` · chains are SEQUENTIAL last-frame in
@@ -616,7 +713,7 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | # | Question | Where it bites |
 |---|---|---|
 | O-1 | **ANSWERED by D-036 (2026-09-11), reframed.** Not a global default — **join mode is declared per reel** (`cut` or `chain`), because it is a property of the content. Default `cut`, since a chain makes every shot depend on its predecessor and surrenders D-023's failure isolation. **Phase 1 chains are sequential last-frame — zero image calls**, ffmpeg extracts the terminal frame — and because D-015 makes latency worthless offline, **a chained reel is cheaper than a cut one** ($1.90 vs $2.20). Re-anchor after 3 hops (decay is documented at 3–4). Parallel FLF2V chains need 6 junction keyframes — the hard ceiling with zero reserve, T-1 again — so they are parked for Phase 2. | L1, L4 |
-| O-2 | **ANSWERED by D-034 (2026-09-11).** The **epistemic layer** authors beats, the script with `claimRefs`, and `mustNotShow`; the **planning layer** authors shot count and order, `camera`, `duration`, framing, and which subject appears where. **Reframed on the way to the answer:** this is a boundary between two layers of *one engine*, not between two products — **C-11 stays parked and this does not depend on it**. Enforced by `pnpm drift`, the same mechanism `CLAUDE.md` already uses for `apps/api → providers`. **Ranking and `varyOn` are computed by code, never chosen by a model** — D-029 specifies an algorithm and demands determinism. | L0 → L1 |
+| O-2 | **ANSWERED by D-034 (2026-09-11).** The **epistemic layer** authors beats, the script with `claimRefs`, and `mustNotShow`; the **planning layer** authors shot count and order, `camera`, `duration`, framing, and which subject appears where. **Reframed on the way to the answer:** this is a boundary between two layers of *one engine*, not between two products — **C-11 stays parked and this does not depend on it**. Enforced by `pnpm drift`, the same mechanism `CLAUDE.md` already uses for `apps/api → providers`. **Ranking and `varyOn` are computed by code, never chosen by a model** — D-029 specifies an algorithm and demands determinism.  **AMENDED 2026-09-12:** "beats" is dropped (**D-070**) — a beat is a narration unit is a shot, 1:1 under D-057. And **D-067** places the epistemic layer **inside `reel-engine`**, not in `reel-script`: the whole script crosses, and the claim-derived `mustShow` is computed here. D-034's substance is unchanged — the planner still receives criteria as given and may add but never weaken. | L0 → L1 |
 | O-3 | **ANSWERED by D-034 (2026-09-11).** The epistemic layer. `mustNotShow` comes from depiction permissions; the claim-derived `mustShow` entries are **computed from the script by code**, not hand-authored twice, so criteria cannot drift from the sentences they check. The planning layer may **add** cinematic criteria and may **never weaken or remove** an epistemic one — otherwise the layer that writes a shot also writes its own grading, and weak criteria pass forever with nothing detecting it. Gate 4's blind witness protects the *observation*, not the *standard*. This is `CLAUDE.md` ritual 7 — "add, never subtract" — applied to acceptance criteria. | L1 |
 | O-4 | **Which image model for keyframes.** **Narrowed by D-028 (2026-09-11):** the model is a registry with a configured default, so the open question is now only *which default first*, and it is answered by a bake-off (~$1.06), not by argument. All four rates are READ and recorded in `BUDGET.md` — `nano-banana-2` is **$0.08**, half of Pro, same 14 refs, same explicit 9:16. **Two** hard requirements now, not one: accepts reference images (D-026), **and emits true 9:16** — `image-to-video` has no `aspect_ratio` field, so a non-vertical frame yields a 16:9 reel silently. Price no longer separates the candidates; M-1 (gate pass rate) does. | L2 |
 | O-11 | **ANSWERED by D-029 (2026-09-11).** Subjects are ranked by shot count under a cap, not filtered by a threshold. Eligibility floor ≥2 shots; rank 1 becomes the canonical (best-of-2, and frame 1 of its own shot); the remaining planned calls buy derived frames for the next-ranked; everything else is t2v. Ties break by earliest first appearance, then manifest order. **The topic competes like any other subject** — no guaranteed slot, since a subject appearing once has nothing to be consistent with. | L1, L2 |
@@ -631,6 +728,8 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | O-6 | **Frames or full video — still open. The model half was never open:** **D-006 (2026-09-03) already routes "Visual Witness, Encounter Reconciler, keyframe judge" to `MiniMax-M3`**, and this file did not notice for eight days. What remains is input mode, and **`07-BUILD` Q9's "frames as the portable baseline" leaning predates the capability being READ**: `building-blocks.md:165` records M3 accepting `video_url` (inline ≤50 MB, MP4/AVI/MOV/MKV) with its own note "send the whole clip as a blind witness — no frame sampling needed". An 8 s 768P clip is far under 50 MB, and both the portability and cost arguments for frames are gone. **The real counterweight is narrower than it looks:** every accuracy figure the design cites (Artifact-Bench, VideoWeaver's coarse-then-zoom) measured *frames*, and **I-7 already gives motion artifacts to ffmpeg**, so video input's genuine gain is temporal *semantics* — whether a `mustShow` event actually happens, and in what order — not artifact detection. **ANSWERED by D-051 (2026-09-11): video, with frames as the recorded fallback.** The decisive argument did not exist until the same day: **D-043** defers `event` criteria to Gate 4 *because motion is required*, so a frames-only witness checks them on stills again — and **D-041's `actions[].completes`** is temporal by construction. Frames stay implemented because Gate 1 and Gate 7 need the image path anyway, so the fallback is configuration rather than new work. `coverage.strategy` records which ran; `'full'` claims only that the clip was supplied whole (I-6). (`07-BUILD` Q9) | Gate 4 |
 | O-7 | **Handover-frame scoring thresholds**; matters less if O-1 lands on cuts. | L4 |
 | **O-8** | **ANSWERED by D-056 (2026-09-12): one progressive MP4, `faststart`, over HTTP Range. No HLS, no fMP4, no `.m3u8` in Phase 1.** HLS buys two things and Phase 1 has neither: playback that starts before the last segment exists — **D-015 generates offline, so the reel is complete and gated before any viewer reaches it**, which is `multi-reel-pipeline.md` §4.2's "library, not a generator" from the other side — and adaptive bitrate, which needs a ladder D-014's single 768P does not have. **`07-BUILD` Q22's stated premise does not hold.** It leans HLS "because the Android/Media3 client plays HLS natively"; that client comes from `docs/design/2026-09-06-zoom-ladder-talk.md`, whose front matter says *"a discussion document, not a decision"* and whose closing line asks for a D-entry **that was never appended** — it proposes the id `D-023`, which went to the unit of generation. `apps/web` is a React + Vite PWA, which is also `building-blocks.md`'s own recommended stack. **The choice does not depend on that open question:** Media3 plays progressive MP4 natively, a browser `<video>` plays progressive MP4 natively, and HLS is native to only one of them. `04-FAST` §2's dual output stays Cutroom's answer for Phase 2, where the horizontal branch case has a person waiting. | L5 |
+| **O-20 · new** | **What values `prompt_expansion_mode` actually accepts.** It is required on every fal H3 call and only `balanced` appears anywhere in this repo's research. D-072 configures "the least-rewriting value the endpoint takes" and cannot name it. **Closed by one schema read, $0** — the same way O-15 closed `end_image_url`. Until then every call uses whatever is configured, recorded per receipt. | L2, L3 |
+| **O-21 · new** | **Which `planVaryOn` axis is the right default.** D-062 requires one to be declared; nothing says which. This is **C-7 one layer up** — the image layer has the identical open question about D-032's `varyOn`, and both need M-1-class data. The plan score's weights (D-064) are unmeasured in the same way **O-16**'s are. | L1 |
 | **O-19 · new** | **What the output geometry and frame rate actually are.** `fps` exists on **no** fal H3 endpoint (verified by schema absence) and the output rate and pixel dimensions are documented nowhere. D-055 conforms every input from ffprobe and pins the profile in config rather than guessing, so nothing is blocked — but the literal values are unknown. **Settled by M-7: one ffprobe of one real clip.** | L5 |
 | O-9 | **Which harness**, if any, is adopted rather than built. Parked earlier this session. | whole runtime |
 | O-10 | **Q9 — the real fal rate.** Gates every number in §3, and D-014 gates the seed library on it. | everything |

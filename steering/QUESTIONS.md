@@ -446,4 +446,24 @@ validation gate's own slices, whenever they are taken up. The reasoning above is
 is the cost argument: `apps/web` and `packages/ui` still contain no source file, so answering stays
 free until someone writes the first one.
 
+**A third instance, found 2026-09-12, and this one is not cosmetic: `pnpm drift` cannot pass on
+Windows at all.** `_lib.mjs#frontMatter` reads a front-matter line with
+`/^([a-z_]+):\s*(.*)$/i`. On a CRLF file every line ends ``, JS's `.` does not match ``, and `$`
+without the `m` flag means end-of-string — so **no line ever matches** and every document reports
+*"front matter has no status:"*. Verified on `docs/founding/ARCHITECTURE.md`, which is untouched by
+this session and does carry `status:` and `authority:`. Result: **139 problems across 78 checks**,
+all false, and the command exits non-zero before its module-boundary checks can be read.
+
+**Why that is worse than the other two.** `CLAUDE.md` names `pnpm drift` as the enforcement for
+`apps/api → providers`, and **D-034 and D-067 both rest on a drift edge** separating the epistemic
+layer from the cinematic one — recorded as **T-11**. On this machine that enforcement has never run.
+It presumably passes on the macOS checkout where the repo was written, which is exactly why nobody
+noticed.
+
+> **My default, unchanged from above:** fix the whole family in one pass — `parseFeature`'s `m`
+> flag, `state.mjs`'s title `replace`, and `frontMatter`'s line regex — with a journey asserting each
+> against a CRLF fixture. It is one file, no new route, table, job or screen, so ritual 6's
+> trivial-fix path applies. **I have not done it**, for the reason the first half of this question
+> gives: `_lib.mjs` is shared machinery read by five scripts.
+
 **Answer:**
