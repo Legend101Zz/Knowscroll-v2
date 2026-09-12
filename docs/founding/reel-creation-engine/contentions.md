@@ -103,6 +103,23 @@ which is what makes D-031 rule 2 ("the score ranks; it never admits") literally 
 true. Any future rule about thresholds or ties inherits this: if it can reject, it belongs in a
 gate.
 
+**I-17 · A provider's output is measured, never inferred from the request that produced it.**
+Established by D-055, and D-019 already paid for it once: `image-to-video` has no `aspect_ratio`
+field, which D-019 calls *"the trap that would have shipped a 16:9 clip into a 9:16 product"* —
+an assumption about output geometry drawn from an input parameter. The general form is worse than
+that instance, because **`fps` exists on no fal H3 endpoint** and the output frame rate is
+documented nowhere: there is no request field to be wrong about, only a number we would have
+invented. Geometry, frame rate, sample rate, channel layout and duration come from ffprobe of the
+file. The failure this prevents is the silent kind — the reel still plays.
+
+**I-18 · Nothing is bought after assembly begins.**
+Established by D-058. I-1 enforces the per-reel cap **before** spend, which is only meaningful if
+the reel's cost is known by then. A gate downstream of assembly that can order a new take makes the
+final cost a function of a judgment made after the money is gone, and makes the pre-flight estimate
+a fiction. Gates 7 and 8 repair with edit ops or they fail the reel. This is the same shape as I-10
+read backwards: I-10 forbids generating from an ungated wave, I-18 forbids generating after the
+last gate.
+
 ### Structure
 
 **I-11 · Provider transient errors never decrement the take cap.**
@@ -112,6 +129,14 @@ with backoff, on their own counter.
 **I-12 · Never cut a shot to fix a failure.**
 Narration is a separate T2A track (D-008). Removing picture desynchronises every downstream
 beat from the audio. That is a broken reel, not graceful degradation.
+
+**Its mechanism is narrower than its text after D-057 (2026-09-12), and the rule stands.** Narration
+is now generated **per shot** and no narration unit spans a shot boundary, so removing a shot no
+longer desynchronises the audio of the shots after it — it changes the *ordering* and drops the
+words that shot carried. That is still a broken reel: the script is claim-referenced, and dropping a
+shot drops sentences that cite sources. The prohibition is unchanged; only the reason it gives is
+now the smaller of two. **Tail-trimming a clip to its narration's length is not this** — it removes
+no content, and D-057 makes it the ordinary case rather than a repair.
 
 **I-13 · Props and subjects are declared in the plan, never created at generation time.**
 A shot that mints a keyframe mid-run and offers it to the pool cannot help shots that already
@@ -451,6 +476,23 @@ reel there is no slot left to buy the separation this trap would need.
 *tiebreak*; it does not settle whether one image can serve both roles well at all, which remains
 unmeasured and is why this stays a trap rather than becoming a closed question.
 
+**T-9 · A build question was leaning on a client that was never ratified.**
+`07-BUILD` Q22 answers "progressive MP4 or HLS" with *"HLS/fMP4 manifest plus a final MP4; the
+Android/Media3 client plays HLS natively"*. **There is no Android client decision.** The Media3
+recommendation lives in `docs/design/2026-09-06-zoom-ladder-talk.md`, whose front matter reads *"a
+discussion document, not a decision. Nothing here supersedes DECISIONS.md until a D-entry says
+so"*, and whose closing line asks for exactly that entry — proposing the id **`D-023`**, which
+`DECISIONS.md` had already given to the unit of generation. `apps/web` is a React + Vite PWA.
+
+**D-056 (2026-09-12) neutralises this instance** by choosing the form that is native to both
+candidate clients, so the answer does not depend on the open question. **The trap is the pattern,
+not the instance.** That talk proposes nine other changes in its §L — bearer tokens over session
+cookies, Maestro over Playwright for the client, removing `vite-plugin-pwa`, the SVG sheet becoming
+a Compose canvas — each written as *"change now"*, none ratified. Any of them can be picked up by a
+later document as settled the same way Q22 picked up the client. **Nothing enumerates which
+documents currently assume an Android client**, and until something does, the next design that needs
+the answer will find the same false premise waiting.
+
 ---
 
 ## 4. The full cost and latency model
@@ -468,8 +510,17 @@ Everything below is **budgeted, not observed** — see T-6 and T-7.
 | set-consistency gate | ~$0 | ~4 s | local embeddings + one grid model call |
 | clip gates | ~$0 | ~5 s | |
 | select · anchors · render | ~$0 | ~2 s | |
+| narration, whole reel | ~$0.01 | ~3 s | T2A bills **per character**, so D-057's one call per shot costs what one call for the whole script would |
+| assembly, one ffmpeg pass | $0 | unmeasured | D-054 — local CPU, no provider; the wall figure has never been measured and D-015 makes it worth $0 anyway |
+| cut gates (7, 8) | ~$0 | ~4 s | on the assembled file; **cannot spend** (I-18) |
 
 Gates are effectively free in money. **Only images and video cost.**
+
+**Two rows below the noise floor, stated so nobody re-derives them.** Narration is on the order of a
+cent per reel — `speech-2.8-hd` is $100/1M characters and a 40-second script is a few hundred
+characters — and assembly is local ffmpeg. Neither moves any figure in §4.3, and **neither is a
+reason to prefer any assembly design over another**: that choice was made on the seam problem and on
+what a cache actually buys (D-054), not on price.
 
 ### 4.2 The configurations
 

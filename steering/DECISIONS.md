@@ -2333,3 +2333,360 @@ earlier use, including D-030's and D-033's, because editing them to satisfy a la
 history-rewriting the append-only rule exists to prevent. One witness role is configured, not two
 (`05-PROVIDERS` `"witness"`), and no gate configures a different model or temperature for a still
 than for a clip.
+
+## D-054 | 2026-09-12 | Phase 1 assembles a reel in one ffmpeg pass; there is no segment cache and no concat
+
+**Chose.** L5 renders the whole timeline in **one ffmpeg invocation** — every accepted clip, the
+still-holds (D-025), the burned captions, the mixed audio and the sources end card in a single
+filtergraph producing a single output file. **Phase 1 builds no segment cache, uses no concat
+demuxer, and stream-copies nothing.**
+
+The `02-THE-CUT` §5 machinery — segmentation at clip boundaries, render keys, per-segment cache,
+stream-copy assembly — is **Cutroom's, and it stays there**. Phase 1 does not adopt it.
+
+**Why.**
+
+**Stream-copy concat cannot save an encode that Phase 1 never avoids.** D-008 burns captions with
+ffmpeg over the app's own text, and narration runs the length of the reel, so **every** shot carries
+burned text. Under segment render each shot is encoded once to burn its captions and the concat that
+follows copies bytes; under one pass the same pixels are encoded once. **The total encode work is
+identical.** What segmentation actually buys is a *cache* on re-render — and its price is paid in
+wall-clock, which **D-015 makes worth $0 in Phase 1**. This is the error named twice in
+`handoff.md` §5, and it would have been made a third time here.
+
+**It deletes `07-BUILD` §1.5 rather than solving it.** That section names "seamless assembly from
+independently encoded segments" as a hard problem: identical codec parameters, keyframe-aligned
+segment starts, AAC priming clicks at joins, transitions needing both clips in one encode. **Every
+one of those is a consequence of having chosen to concatenate.** A 40-second reel with 4–6 shots has
+no reason to choose it. In one pass there is no timestamp discontinuity to get wrong, no priming
+sample to drop, and no GOP alignment requirement — the joins are frame boundaries in a continuous
+encode. **D-036's chained reels benefit most**, because a chain is exactly where the join must be
+frame-accurate.
+
+**It makes captions cheaper to change, not dearer.** `02-THE-CUT` §5.2 records a deliberate
+trade-off: captions burn per segment, so a caption *style* change invalidates every segment that has
+captions. One pass burns the ASS track once over the concatenated video in reel time, so a style
+change costs one re-render of a thing that was always one re-render.
+
+**The cache is a second account of what the reel is.** A render key that disagrees with the manifest
+is a divergence with no gate on it, and D-059 makes the render manifest the single record.
+
+**What Phase 2 inherits.** Nothing is foreclosed. Segment render earns its place when a human is
+waiting on an edit or when progressive playback is required — the interactive Cutroom case (C-11)
+and the horizontal branch case, which is the only place the 5–10 s target still lives. Both are
+Phase 2. Adding segmentation later is additive; unwinding a cache that half the pipeline trusts is
+not.
+
+**Rejected.** **Segment render + stream-copy concat** — imports `07-BUILD` §1.5's hard problem in
+full to buy a cache priced in wall-clock, which D-015 values at zero, while saving no encode because
+captions are burned regardless. **Segment render + re-encode at concat** — the worst of both: the
+seams *and* two encodes of every pixel. **Stream-copying the provider's clips directly** — not
+available at any price: captions must be burned over them, the output profile is ours and not fal's
+(D-055), and the audio must be mixed against a separate narration track (D-008).
+
+**Confirmed-by.** A reel's receipts contain **exactly one video encode per assembled version**; two
+encodes for one version fails the test. No live source file under `apps/worker` invokes `-f concat`,
+the `concat` demuxer, or `-c:v copy` — a grep-level check, scoped to live source and exempting
+`docs/`. A test that the assembled file's frame count equals the sum of the manifest's shot spans
+plus the end card, exactly, since a single continuous encode admits no discontinuity. A test that a
+caption-text change re-runs assembly and produces a file whose shot boundaries fall on the same
+frame indices as before.
+
+---
+
+## D-055 | 2026-09-12 | One declared output profile; every input is conformed to it, never assumed to match
+
+**Chose.** The assembler holds **one output profile**, identical for every Phase 1 reel and recorded
+in the render manifest and in every receipt: MP4 container, H.264 video, AAC audio, 9:16 at D-014's
+768P, a fixed frame rate, a fixed sample rate and channel layout, and `-movflags +faststart`.
+
+**Every input is measured with ffprobe and conformed to that profile** — scaled, padded, frame-rate
+conformed, resampled — including the provider's own clips. **Nothing is taken on trust from the
+request that produced it.** Where conforming changes anything beyond resampling — a letterbox, a
+crop, a frame-rate conversion — it is recorded on the shot as a conform note.
+
+**The profile's literal values are config and unmeasured.** `768P` at 9:16 does not divide evenly,
+and **fal documents neither the output geometry nor the output frame rate of any H3 endpoint**. The
+values are pinned in config with the same discipline D-031's weights and D-049's threshold use, and
+settled by **M-7** — one ffprobe of one real clip.
+
+**Why.**
+
+**`fps` does not exist on any fal H3 endpoint.** Verified by schema absence in
+`docs/research/extracts/minimax-h3.md` §(b): `negative_prompt`, `prompt_optimizer`, **`fps`**, the
+audio toggle, `camera_control`, `num_frames`, `guidance_scale`, `steps` and `watermark` are absent.
+We cannot request a frame rate, so we cannot assume one, and the output rate is documented nowhere.
+A pipeline that assumes it breaks **silently** the day fal changes encoder settings — the bad kind of
+break, because the output still plays.
+
+**D-019 already caught this family of bug once.** `image-to-video` has **no `aspect_ratio` field**,
+which D-019 records as *"the trap that would have shipped a 16:9 clip into a 9:16 product"*. That
+trap was an assumption about output geometry drawn from an input parameter. Conforming from ffprobe
+is the general form of the fix.
+
+**H3's audio cannot be switched off.** The same schema read: audio "is always generated". Every clip
+arrives with an ambience bed whose sample rate and channel layout we did not choose and which D-008
+requires us to duck under narration. Audio is conformed for the same reason video is.
+
+**One profile, not one per reel.** Two reels in one feed must be the same kind of object. A profile
+that adapts to its inputs makes the library heterogeneous and makes any future packaging step —
+including the HLS one D-056 defers — a per-reel question instead of a build-once one.
+
+**Rejected.** **Trusting the provider's parameters** — `fps` is unrequestable and undocumented,
+geometry burned D-019 once already. **Deriving the profile from the first clip of each reel** — the
+library stops being uniform and the assumption merely moves. **Inventing the exact geometry and
+frame rate in this entry** — they are unmeasured; guessing them here would make a decision document
+the source of a number no one checked, which is how T-6's single latency sample became four
+derived figures.
+
+**Confirmed-by.** Every `generation_receipt` and every render manifest carries the profile, and a
+test asserts every Phase 1 reel in the library reports byte-identical profile fields. A test that
+feeds the assembler a clip at a deliberately wrong geometry, frame rate and sample rate and asserts
+the output still matches the profile and that the conform is recorded on the shot. A grep-level
+check, scoped to live source, that no assembler code path reads geometry, frame rate, sample rate or
+channel layout from a request record rather than from ffprobe of the file. A test that the output's
+`moov` atom precedes its `mdat`.
+
+---
+
+## D-056 | 2026-09-12 | Phase 1's playable form is one progressive MP4; HLS is not built
+
+**Chose. This answers O-8.** A Phase 1 reel is published as **a single progressive MP4** with
+`faststart`, served over HTTP Range from the API's `/media` route. **No HLS manifest, no fMP4
+segments, no `.m3u8` is produced in Phase 1.**
+
+`04-FAST.md` §2's dual output — `manifest.m3u8` plus `progressive.mp4` — and `07-BUILD` Q22's
+leaning stay **Cutroom's answer for Phase 2**, and this entry does not contradict them. It declines
+to build the streaming half now.
+
+**Why.**
+
+**Both of HLS's two benefits are absent in Phase 1.** HLS buys (1) playback that begins before the
+last segment exists and (2) adaptive bitrate across a ladder. **D-015 generates offline**: a reel is
+complete, gated and in the library before any viewer reaches it, so there is nothing to play
+progressively — `multi-reel-pipeline.md` §4.2's conclusion, that the feed is a library and not a
+generator, is the same fact from the cost side. And **D-014 binds one resolution**, 768P, so there
+is no ladder to adapt across. Building HLS now buys a manifest with one variant listing segments of
+a file that already exists in full.
+
+**Q22's stated premise is not ratified and is not true of this repo today.** `07-BUILD` Q22 leans
+HLS "because the Android/Media3 client plays HLS natively". That client comes from
+`docs/design/2026-09-06-zoom-ladder-talk.md`, whose front matter reads *"a discussion document, not
+a decision"* and whose closing line **asks for a D-entry that was never appended** — it proposes the
+id `D-023`, which `DECISIONS.md` gave to the unit of generation. **`apps/web` is a React + Vite
+PWA**, which is also `building-blocks.md`'s own recommended stack, and a browser `<video>` element
+plays progressive MP4 natively and HLS only via `hls.js`. **A decision resting on an unratified
+premise is not a decision.**
+
+**MP4 is the form that is safe under either client.** Media3 plays progressive MP4 natively; a
+browser plays progressive MP4 natively; HLS is native to only one of them. **The choice that does
+not depend on the open question is the one to take while it is open** — so this entry does not
+require the client question to be answered, and does not answer it.
+
+**`faststart` and Range are what the seek behaviour actually needs.** `moov` before `mdat` means
+playback and seeking start on the first range request, which is the property people attribute to
+HLS in a single-bitrate setting.
+
+**Rejected.** **HLS/fMP4 as the primary form** — a segmenting step, a playlist server, and `hls.js`
+in a client whose platform is undecided, for a file that is finished before it is asked for.
+**Both forms, as `04-FAST` §2 describes** — two artifacts to keep in sync and two paths for any
+future gate to check, where the second has no Phase 1 consumer. **Waiting for the client decision** —
+the answer is the same under both candidates, so waiting buys nothing and leaves L5 open.
+
+**Confirmed-by.** No `.m3u8` and no fMP4 segment is produced anywhere in Phase 1 — a test over the
+output directory of a full run, and a grep-level check over live source for `hls`, `m3u8` and
+`-hls_segment_type`, scoped to `apps/` and `packages/` and exempting `docs/`. Every published Phase 1
+reel is a single `.mp4` whose `moov` precedes its `mdat`. `apps/web`'s `package.json` declares no
+HLS or MSE dependency. A test that `/media` answers a `Range` request with `206` and the correct
+byte window.
+
+---
+
+## D-057 | 2026-09-12 | The shot is the sync unit: one narration unit per shot, never spanning a boundary
+
+**Chose.** Narration is generated **per shot** — one MiniMax T2A call per shot, one narration unit,
+with `subtitle_enable` word-level timings (D-008). **A narration unit never spans a shot boundary**,
+and L1's manifest fails schema validation if one does. The cinematic layer, which owns shot
+boundaries under D-034, must therefore cut shots at narration-unit boundaries.
+
+A shot's span on the output timeline is **`max(its narration duration, its picture duration)`**, and:
+
+- the planner requests a clip `duration` **at or above** the shot's measured narration duration,
+  inside D-019's 5–15 s range;
+- picture longer than narration is **trimmed at the tail** — the ordinary case, not a degradation;
+- picture shorter than narration **holds its final frame**, recorded on the shot as a degradation
+  under I-4, with its seconds;
+- captions are burned from the narration unit's own word timings, offset by the shot's start.
+
+**Why.**
+
+**It removes the failure the question was asking about.** "What keeps narration and captions in sync
+when a shot's duration shifts" has an answer only if something spans the shift. Under one reel-length
+narration track, a shot that returns 7.4 s where 8 s was requested moves **every** downstream word
+against its picture, and the only repairs are re-timing audio (artifacts) or re-generating narration
+(money, and it changes what was said to fit a video — the epistemic layer's text bent by the
+cinematic layer's accident, which D-034 exists to prevent). Per shot, the shift is **contained in the
+shot it happened in**. Shots after it start later; none of them desynchronises.
+
+**It is the same unit D-023 already chose.** The shot is the unit of generation, of failure
+isolation, of the take cap, of the gate verdict. Making it the unit of synchronisation too means
+one boundary to reason about rather than two crossing ones.
+
+**It costs nothing.** T2A bills per character — `speech-2.8-hd` at $100/1M — so five calls of a fifth
+of the script cost what one call of the whole script costs. A ~40 s reel's narration is on the order
+of $0.01. There is no per-call floor documented.
+
+**It strengthens D-025's still-hold.** D-025 holds a gated keyframe for "the shot's duration" and
+notes this "keeps narration in sync because the duration is exact". Under this entry the held shot's
+duration is its narration's duration by construction, and the hold cannot reach any other shot.
+
+**The cost is prosody across a boundary, and it is bought deliberately.** Two T2A calls do not
+inflect across the gap between them, so a sentence split over two shots would read as two sentences.
+That is exactly why the boundary rule is a schema constraint rather than advice: the planner may not
+create the case.
+
+**A premise of D-025 shifts and is named rather than left to be discovered.** D-025's `Confirmed-by`
+says *"no assembly op removes a shot from a reel whose narration track is already timed"*, which
+reads as one global track. The test still passes unchanged — nothing removes a shot — but the reason
+I-12 gives for the prohibition, that removal "desynchronises every downstream beat", is now true only
+of the *ordering*, not of the audio. **I-12 stands**; its mechanism is narrower than its text.
+
+**Rejected.** **One reel-length narration track with offsets** — the design the question exposed:
+every duration shift becomes a global re-time, and D-019's `duration` is a *request*, so shifts are
+expected rather than exceptional. **Picture authoritative, narration re-generated to fit** — spends
+money to make the script serve the footage, inverting D-034's layering. **Time-stretching audio to
+fit picture** — audible at any ratio that matters, and it moves the word timings captions are burned
+from. **Per-shot narration with sentences allowed to span shots** — keeps the cost without the
+benefit, since the spanning unit is the thing that desynchronises.
+
+**Confirmed-by.** Schema: every shot carries exactly one narration unit id, and a manifest whose
+narration unit is referenced by two shots fails validation before any paid call. A test that every
+shot's requested clip `duration` is at or above its narration unit's measured duration. A test that
+a clip returned shorter than its narration produces a recorded hold, with seconds, queryable the way
+D-025's label is — an unrecorded hold is silent degradation, which I-4 forbids. A test that no
+narration asset in the library has a duration exceeding its own shot's span. A test that shifting one
+shot's measured duration changes that shot's span and no other shot's caption offsets relative to its
+own picture.
+
+---
+
+## D-058 | 2026-09-12 | Gates 7 and 8 run on the assembled file and cannot spend; their repairs are edit-only
+
+**Chose.** **Gate 7** (the cut — beat order, pacing, juxtaposition, caption and narration alignment)
+and **Gate 8** (`ks:epistemic`) run **on the assembled output file**, after L5's single pass and
+before the reel is published. They are the last gates and the reel is not in the library until they
+pass.
+
+**Their repair vocabulary is a closed enum of edit ops that spend no money**: `reorder`, `retime`,
+`recaption`, `reselect-take` (choosing a different already-accepted take of the same shot). Applying
+any of them re-runs L5 and re-runs Gates 7 and 8. **No provider call may follow the reel's first
+assembly.** If no edit op fixes the failure, the reel **fails and is labelled** — it does not
+re-enter L3.
+
+**Why.**
+
+**Assembly is where the budget is already spent.** By L5 a reel has spent about $2.20 of D-014's
+$3.00 cap. I-1 enforces the cap **before** spend, which requires knowing what the reel will cost at
+pre-flight; a gate that can send the pipeline back to L3 makes the reel's cost a function of a
+judgment that happens after the money is gone. One extra clip take is affordable once and unbounded
+twice, and nothing in the gate's shape says which.
+
+**Gate 7 judges the sequence, so "regenerate a shot" is rarely even the right repair.** What it
+detects — a beat landing in the wrong order, two adjacent shots that read badly together, a caption
+that misses its line — is a property of the arrangement. The ops that fix an arrangement are
+arrangement ops. Offering a video call as a repair invites spending $0.32 on a problem that a
+reorder solves for $0.
+**`reselect-take` is why rejected takes are kept**: they cost money, they carry evidence, and this is
+the gate that can make one useful.
+
+**It keeps the assembler a pure function.** With no spend behind it, Gate 7's loop is bounded by the
+finite set of arrangements of a fixed set of assets, and a failure has one honest terminal state
+(D-025's third rung: label, publish nothing).
+
+**Gate 7 checks caption and narration alignment; D-057 establishes it.** The two are not
+duplicative. D-057 makes alignment structural — per-shot narration, captions burned from that unit's
+own timings. Gate 7 is the check that the structure actually held in the encoded file, which is the
+only place a conform (D-055) or a hold could have moved it.
+
+**Rejected.** **Gate 7 able to order a new take** — unbounded spend after the cap was enforced, and
+it makes the pre-flight estimate a fiction. **Gate 7 before assembly, on the shot list** — it would
+judge a sequence that has not been rendered, and it could not see the burned captions, the mix or
+the conform, which are three of the things it exists to check. **Gate 7 advisory, recorded but never
+blocking** — a gate that cannot reject is a score, which I-16 forbids. **An open op vocabulary** —
+the boundary between edit and spend is exactly what the closed enum encodes.
+
+**Confirmed-by.** A test that no `generation_receipt` for a reel carries a timestamp after that
+reel's first assembly record. The op vocabulary is a closed enum in the schema and an op outside it
+fails validation. A test that a Gate 7 failure unfixable by the four ops marks the reel failed,
+writes the label on the reel and publishes nothing, rather than re-entering L3. A test that no reel
+reaches the library with a `pending` or absent Gate 7 or Gate 8 verdict, each carrying `coverage`
+(I-6).
+
+---
+
+## D-059 | 2026-09-12 | The render manifest is the assembler's only input and the reel's only record
+
+**Chose.** L5 and L6 are joined by one document, the **render manifest**. The assembler reads it and
+**nothing else** — no database lookup, no config read, no provider call at render time. It is also
+what L6 publishes as the reel's record.
+
+It carries:
+
+- reel id, version, and the D-055 output profile in full;
+- per shot, in timeline order: shot id; the selected take id with its provider `request_id` and
+  `expanded_prompt`; **the local path of every input asset on the media volume, never a fal CDN
+  URL**; the source in/out and the shot's span on the output timeline; the shot's keyframe id, or
+  `text-to-video`, or `still-hold`, **with the degradation reason where there is one** (I-4);
+  D-036's join mode; any D-055 conform note; any D-057 hold, with seconds;
+- the narration unit per shot with its T2A `subtitle_file`, and the burned caption style id;
+- **the sources end card** — its text, its source list and its duration;
+- every gate verdict from Gates 1 through 8, each with its `coverage` (I-6);
+- the cost ledger for the reel.
+
+**Naming, because it collides.** L1 produces the **keyframe manifest**; L5 produces the **render
+manifest**. Both were called "the manifest" in `VideoGenerationFlow.md`. Every live design document
+now qualifies which.
+
+**Why.**
+
+**A single pass (D-054) is only reproducible if its input is a single document.** With no segment
+cache there is no second place the reel's shape is written down, which is the property D-054 wanted;
+that property is only real if the assembler cannot read anything the manifest does not contain. An
+assembler that reaches into config or the database at render time makes replaying an archived reel a
+guess about what those held at the time.
+
+**fal's CDN expires and the design never said where that is handled.** Media retention is
+configurable *per request* and the schema doc's own instruction is "download outputs you need to
+keep". An assembler holding provider URLs works until it does not, and then fails on the reels that
+matter most — the old ones. Local paths on the media volume, which `CLAUDE.md` already places at
+`/Volumes/Mrigesh SSD/knowscroll-media/`, make expiry a download-time problem instead of a
+render-time one.
+
+**The sources end card was binding and invisible.** D-008 says captions **and the sources end card**
+are burned by ffmpeg from the app's own text. It appears in no version of the L5 or L6 block of the
+flow diagram. It is a timeline element with a duration, and a reel whose end card is not in the
+manifest is a reel that renders differently depending on who wrote the command.
+
+**L6's list was already almost this.** L6 reads "manifest + final MP4 + receipts + verdicts (with
+coverage)". This entry says what the first item contains and makes the last two reachable from it.
+
+**Rejected.** **The assembler reading config for the profile** — the reel and its record then
+disagree the first time config changes, with nothing to detect it. **Holding provider URLs** — they
+expire by design. **Keeping the L1 and L5 documents under one name** — two documents, two lifetimes,
+one word; the confusion is cheap to prevent now and expensive later. **A manifest that records the
+render but does not drive it** — a record derived from the command is a description of what
+happened, not a thing that can be replayed.
+
+**Confirmed-by.** A test that re-running the assembler over an archived render manifest and the same
+local inputs yields a file with identical duration, frame count and per-shot boundary frame indices,
+and an identical manifest hash. A grep-level check, scoped to live assembler source, that it opens no
+database connection, reads no config module and issues no HTTP request. A test that every asset path
+in a render manifest resolves under the media volume and that no `fal.media` or `fal.run` URL appears
+in one. A test that a shot marked `still-hold` or `text-to-video` without a degradation reason fails
+validation. A test that every reel in the library has an end card in its manifest. **No schema type and no field
+name is called `manifest` unqualified** — the two types are `KeyframeManifest` and `RenderManifest`,
+checked by a grep over live source and schemas; the append-only records and the historical prose in
+`docs/` are exempt, because scoping this to a document's every sentence is the untestable
+`Confirmed-by` D-053 had to rewrite.
+
+---

@@ -1,9 +1,16 @@
 ---
-status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-053
+status: fully ratified — S-1…S-6 are D-023…D-026, D-029, D-030; see also D-027, D-028, D-031…D-059
 note: the gates cluster was specified on 2026-09-11 — D-041…D-053. D-046 moved D-031's vetoes out
   of the score into Gate 1, so §1's L2 block and O-16 below are amended in place; the score formula
   no longer carries a veto factor. D-049 adds **Gate 1S**, the set-consistency gate, which four
   ratified decisions already depended on and which appeared nowhere in this flow.
+note2: **L5 ASSEMBLE was specified on 2026-09-12 — D-054…D-059, and the `UNDECIDED` marker is gone.**
+  One ffmpeg pass, no concat, no segment cache (D-054); one conformed output profile (D-055);
+  **O-8 answered — one progressive MP4, no HLS** (D-056); the shot is the sync unit and narration is
+  per shot (D-057); Gates 7 and 8 run on the assembled file and cannot spend (D-058); the **render
+  manifest** is the assembler's only input, and it is a different document from L1's **keyframe
+  manifest** (D-059). The **sources end card** — binding since D-008 — appeared in no earlier version
+  of the L5 or L6 block and is now in both.
 authority: none — steering/DECISIONS.md is the authority for anything ratified here
 date: 2026-09-10
 project: KnowScroll video generation flow (harness working name: Cutroom)
@@ -164,6 +171,10 @@ L3  CLIPS           join mode declared per reel: `cut` (default) or    D-036
                     t2v where no keyframe, aspect_ratio 9:16          S-1, S-6
                     receipts record `expanded_prompt` — fal rewrites  D-033
                     ║ narration (T2A, D-008) + captions run in parallel ║
+                    ║ ONE T2A call PER SHOT, word-level timestamps —    ║
+                    ║ the narration unit never spans a shot      D-057  ║
+                    ║ five calls of a fifth of the script cost what one ║
+                    ║ call of the whole script costs: T2A bills by char ║
                     │
       ╔═ GATE 2 ═══ technical — ffprobe, blackdetect, freezedetect,          ║
       ║             silencedetect, ebur128 ─────────────── <1 s, FREE       ║
@@ -185,14 +196,65 @@ L4  SELECT          score handover frames · set anchors · pick best accepted
       ╔═ GATE 6 ═══ continuity — identity/space/motion across joins ─ 1–5 s ═╗
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
-L5  ASSEMBLE        segment render → stream-copy concat → manifest      UNDECIDED (§4)
+L5  ASSEMBLE        ONE ffmpeg pass over the whole timeline            D-054
+                    no segment cache · no concat · nothing stream-copied
+                    (captions burn over every shot, so segmentation
+                     would save no encode and would import 07-BUILD
+                     §1.5's seam problem to buy a cache priced in
+                     wall-clock — which D-015 values at $0)
+                    the timeline, in order:
+                      clip | still-hold (D-025) | t2v (D-050), per shot
+                      + burned ASS captions, from the shot's own T2A
+                        word timings                              D-008
+                      + audio: H3 ambience ducked under narration D-008
+                      + the SOURCES END CARD — binding since D-008
+                        and named in no earlier version of this block
+                    every input CONFORMED from ffprobe, never assumed:
+                      one output profile for every Phase 1 reel   D-055
+                      MP4 · H.264 · AAC · 9:16 @768P · faststart
+                      `fps` does not exist on any fal H3 endpoint,
+                      and output geometry is undocumented — so the
+                      literal values are config, settled by M-7
+                    the shot is the SYNC unit                     D-057
+                      one narration unit per shot, never spanning a
+                      boundary — schema-enforced at L1
+                      span = max(narration, picture) · tail-trim is
+                      ordinary · a final-frame hold is DEGRADATION,
+                      recorded with its seconds                     I-4
+                      a duration shift is contained in its own shot;
+                      nothing downstream desynchronises
+                    O-8 ANSWERED — ONE PROGRESSIVE MP4              D-056
+                      no HLS, no fMP4, no .m3u8 in Phase 1: offline
+                      generation leaves nothing to play progressively
+                      and 768P alone is no ladder. `07-BUILD` Q22's
+                      Android/Media3 premise is UNRATIFIED — its own
+                      source calls itself "not a decision". MP4 plays
+                      natively on both candidate clients; HLS on one
                     │
       ╔═ GATE 7 ═══ cut — whole sequence: beat order, pacing, juxtaposition,║
       ║             caption/narration alignment ────── one model call       ║
       ╠═ GATE 8 ═══ custom — ks:epistemic (KnowScroll plugin)               ║
+      ║   BOTH run on the ASSEMBLED FILE, after L5, before publish    D-058 ║
+      ║   NEITHER CAN SPEND. Repair vocabulary is a closed enum of edit     ║
+      ║   ops — reorder · retime · recaption · reselect-take (an already    ║
+      ║   accepted take) — each re-runs L5 and re-runs these gates          ║
+      ║   no provider call may follow the reel's first assembly: the cap    ║
+      ║   was enforced pre-flight (I-1) and a gate that reopens L3 makes    ║
+      ║   the reel's cost a judgment made after the money is gone           ║
+      ║  FAIL with no edit that fixes it → label the reel, publish nothing  ║
+      ║   Gate 7 CHECKS alignment; D-057 ESTABLISHES it — the encoded file  ║
+      ║   is the only place a conform or a hold could have moved it         ║
       ╚═════════════════════════════════════════════════════════════════════╝
                     │
-L6  OUTPUT          manifest + final MP4 + receipts + verdicts (with coverage)
+L6  OUTPUT          the RENDER MANIFEST + final MP4 + receipts       D-059
+                    + verdicts (with coverage)
+                    the render manifest is the assembler's ONLY input
+                    and the reel's only record — no database read, no
+                    config read, no provider call at render time
+                    asset paths are LOCAL, never fal CDN URLs: fal's
+                    media retention is per-request and expires
+                    naming: L1 makes the KEYFRAME manifest, L5 the
+                    RENDER manifest — both were "the manifest" before
                     publication stays in KnowScroll
 ```
 
@@ -568,7 +630,8 @@ reel being watched, cannot be batched blind, and remain a genuine latency proble
 | O-5 | **Which gates run per lane/tier.** **The naming half is ANSWERED by D-041/D-042/D-053 (2026-09-11)** — Gate 1's witness is the same contract, model and blindness applied to one still, with the temporal block absent, plus the reconcile step D-042 added. It is a narrower *subject*, never a lower *standard*, and D-053 removes the separate name it used to carry, since that name described a weaker gate. **The tier half is still open, but its motivation is weaker than it looks:** D-006 routes vision to `MiniMax-M3`, which the token plan covers (`minimax-h3.md:880` — only H3 video is excluded), so gate model calls carry **no marginal cost** in Phase 1 and "run fewer gates to save money" buys nothing. I-7's cheapest-first ordering is a **correctness** rule and is untouched by that. Phase 1 has one lane; the speculative-tier question belongs to the horizontal branch case, which has no design yet. **ANSWERED by D-052 (2026-09-11): one lane, one profile, every gate runs**, the profile is config and what ran is recorded (I-6). The lighter set is parked with the horizontal case, because the other thing it buys is **latency** — and D-015 puts Phase 1 offline, where wall-clock is worth $0. Latency matters at the horizontal branch, where a person is waiting. (`07-BUILD` Q10) | Gates 1–8, 1S |
 | O-6 | **Frames or full video — still open. The model half was never open:** **D-006 (2026-09-03) already routes "Visual Witness, Encounter Reconciler, keyframe judge" to `MiniMax-M3`**, and this file did not notice for eight days. What remains is input mode, and **`07-BUILD` Q9's "frames as the portable baseline" leaning predates the capability being READ**: `building-blocks.md:165` records M3 accepting `video_url` (inline ≤50 MB, MP4/AVI/MOV/MKV) with its own note "send the whole clip as a blind witness — no frame sampling needed". An 8 s 768P clip is far under 50 MB, and both the portability and cost arguments for frames are gone. **The real counterweight is narrower than it looks:** every accuracy figure the design cites (Artifact-Bench, VideoWeaver's coarse-then-zoom) measured *frames*, and **I-7 already gives motion artifacts to ffmpeg**, so video input's genuine gain is temporal *semantics* — whether a `mustShow` event actually happens, and in what order — not artifact detection. **ANSWERED by D-051 (2026-09-11): video, with frames as the recorded fallback.** The decisive argument did not exist until the same day: **D-043** defers `event` criteria to Gate 4 *because motion is required*, so a frames-only witness checks them on stills again — and **D-041's `actions[].completes`** is temporal by construction. Frames stay implemented because Gate 1 and Gate 7 need the image path anyway, so the fallback is configuration rather than new work. `coverage.strategy` records which ran; `'full'` claims only that the clip was supplied whole (I-6). (`07-BUILD` Q9) | Gate 4 |
 | O-7 | **Handover-frame scoring thresholds**; matters less if O-1 lands on cuts. | L4 |
-| O-8 | **HLS/fMP4 or progressive MP4** as the playable form. (`07-BUILD` Q22) | L5 |
+| **O-8** | **ANSWERED by D-056 (2026-09-12): one progressive MP4, `faststart`, over HTTP Range. No HLS, no fMP4, no `.m3u8` in Phase 1.** HLS buys two things and Phase 1 has neither: playback that starts before the last segment exists — **D-015 generates offline, so the reel is complete and gated before any viewer reaches it**, which is `multi-reel-pipeline.md` §4.2's "library, not a generator" from the other side — and adaptive bitrate, which needs a ladder D-014's single 768P does not have. **`07-BUILD` Q22's stated premise does not hold.** It leans HLS "because the Android/Media3 client plays HLS natively"; that client comes from `docs/design/2026-09-06-zoom-ladder-talk.md`, whose front matter says *"a discussion document, not a decision"* and whose closing line asks for a D-entry **that was never appended** — it proposes the id `D-023`, which went to the unit of generation. `apps/web` is a React + Vite PWA, which is also `building-blocks.md`'s own recommended stack. **The choice does not depend on that open question:** Media3 plays progressive MP4 natively, a browser `<video>` plays progressive MP4 natively, and HLS is native to only one of them. `04-FAST` §2's dual output stays Cutroom's answer for Phase 2, where the horizontal branch case has a person waiting. | L5 |
+| **O-19 · new** | **What the output geometry and frame rate actually are.** `fps` exists on **no** fal H3 endpoint (verified by schema absence) and the output rate and pixel dimensions are documented nowhere. D-055 conforms every input from ffprobe and pins the profile in config rather than guessing, so nothing is blocked — but the literal values are unknown. **Settled by M-7: one ffprobe of one real clip.** | L5 |
 | O-9 | **Which harness**, if any, is adopted rather than built. Parked earlier this session. | whole runtime |
 | O-10 | **Q9 — the real fal rate.** Gates every number in §3, and D-014 gates the seed library on it. | everything |
 
@@ -646,3 +709,24 @@ Two corrections are still outstanding, in the source documents rather than here:
 `03-HOW-IT-WORKS` §7.1's "~1.15×" (it is ~1.43× at recorded rates, and the policy's real
 justification is latency and blast radius), and the reel shape used throughout `04-FAST` §2
 (3 shots / 15 s is an illustration; D-014 binds 4–6 shots and ~40 s).
+
+**L5 specified 2026-09-12 as D-054…D-059, and this document has no undecided stage left.** Six
+entries: one ffmpeg pass with no segment cache and no concat (D-054); one output profile with every
+input conformed from ffprobe (D-055); **O-8 answered — one progressive MP4, no HLS** (D-056); the
+shot as the sync unit, with narration generated per shot (D-057); Gates 7 and 8 on the assembled
+file, unable to spend (D-058); and the render manifest as the assembler's only input and the reel's
+only record (D-059).
+
+Three things this document was silently missing, now in it:
+
+- **the sources end card**, binding since D-008 and drawn in no earlier version of the L5 or L6
+  block, though it is a timeline element with a duration;
+- **where captions and narration are made** — L3's parallel track said "narration (T2A) + captions"
+  and never said at what granularity, which is the whole of the sync question;
+- **the word "manifest" meaning two different documents.** L1 makes the keyframe manifest, L5 makes
+  the render manifest. Both were "the manifest".
+
+`07-BUILD` Q22's premise was corrected in its own file the same day: **there is no ratified Android
+client**, so the reason it gave for leaning HLS was not available to it. Recorded as **T-9**.
+
+The corrections outstanding above are unchanged.

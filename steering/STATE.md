@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 52b1485  (1 uncommitted files)
+- **Commit:** b1d5d33  (7 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 53 (D-051, D-052, D-053, …)
-- **Last session:** 2026-09-12 — session 04, orientation only
+- **Decisions:** 59 (D-057, D-058, D-059, …)
+- **Last session:** 2026-09-12 — session 05, L5 ASSEMBLE specified and the design closed
 
 ## Ready — work that is not waiting on anyone
 

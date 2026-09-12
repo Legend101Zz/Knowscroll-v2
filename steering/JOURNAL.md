@@ -687,3 +687,78 @@ to resume with is already written there verbatim. Segment versus whole-timeline 
 concat versus re-encode, **O-8** inside it, the T2A and caption mux, the output manifest, Gate 7's
 placement, and the seam problem across independently encoded clips. Binding on it: **D-036**,
 **D-050**, **D-015** (offline, so latency is worth $0 — the error made twice), **I-4**, **I-6**.
+
+## 2026-09-12 — session 05, L5 ASSEMBLE specified and the design closed
+
+**Intent.** Take the last item `handoff.md` §0 named: **L5 ASSEMBLE**, the only stage the flow
+diagram still marked `UNDECIDED`. Decide how a reel becomes a file. Design only. No implementation,
+no paid generation.
+
+**Changed.** Six decisions, **D-054…D-059**, and all three reel-engine documents plus one harness
+document brought into line with them.
+
+- **D-054** · L5 is **one ffmpeg pass** over the whole timeline. No segment cache, no concat,
+  nothing stream-copied.
+- **D-055** · **One output profile**, and every input is **conformed from ffprobe**, never inferred
+  from the request that produced it.
+- **D-056** · **O-8 answered — one progressive MP4**, `faststart`, over HTTP Range. No HLS, no
+  fMP4, no `.m3u8` in Phase 1.
+- **D-057** · **The shot is the sync unit.** One T2A narration unit per shot, never spanning a shot
+  boundary, schema-enforced at L1.
+- **D-058** · Gates 7 and 8 run **on the assembled file** and **cannot spend**; their repair
+  vocabulary is a closed enum of edit ops.
+- **D-059** · The **render manifest** is the assembler's only input and the reel's only record — a
+  different document from L1's **keyframe manifest**.
+
+Also: **I-17** and **I-18** added, **I-12 amended** (D-057 narrows its mechanism; the rule stands),
+**T-9** added, **O-19** and **M-7** opened, and `07-BUILD` Q22's premise corrected in its own file.
+
+**Observed.**
+
+- **The seam problem is not a problem to solve; it is a problem to decline.** `07-BUILD` §1.5 names
+  "seamless assembly from independently encoded segments" as hard — keyframe-aligned starts,
+  identical codec parameters, AAC priming clicks at joins. **Every one of those is a consequence of
+  having chosen to concatenate.** In one pass there is no timestamp discontinuity to get wrong and
+  no priming sample to drop, and **D-036's chained reels benefit most**, because a chain is exactly
+  where the join must be frame-accurate.
+- **The argument for a segment cache is the latency error in its fourth costume.** D-008 burns
+  captions over every shot, so a segment is encoded whether or not it is later stream-copied: the
+  total encode work is identical either way. What segmentation buys is a *re-render cache*, priced
+  entirely in wall-clock — and **D-015 puts Phase 1 offline, where wall-clock is worth $0.** The
+  same error broke D-030's stated justification, then D-036's, then O-5's, and it was waiting here.
+- **A build question was resting on a client that does not exist.** `07-BUILD` Q22 answers
+  progressive-versus-HLS with *"the Android/Media3 client plays HLS natively"*. **There is no
+  Android client decision.** The Media3 recommendation is
+  `docs/design/2026-09-06-zoom-ladder-talk.md`, whose front matter reads *"a discussion document,
+  not a decision"* and whose closing line asks for a `DECISIONS.md` entry that was never appended —
+  proposing the id `D-023`, which went to the unit of generation. `apps/web` is a React + Vite PWA.
+  **D-056 sidesteps it by choosing the form native to both candidate clients**; T-9 records the
+  pattern, because that same document proposes nine other "change now" items and nothing enumerates
+  what assumes them.
+- **`fps` exists on no fal H3 endpoint, and the output frame rate is documented nowhere.** Verified
+  by schema absence. There is no request field to be wrong about — only a number we would have
+  invented. **D-019 already shipped this bug class once**: `image-to-video` has no `aspect_ratio`,
+  *"the trap that would have shipped a 16:9 clip into a 9:16 product"*. I-17 is the general form.
+- **Two things were binding and invisible.** D-008 burns **the sources end card**, which appears in
+  no version of the L5 or L6 block despite being a timeline element with a duration. And L3's
+  parallel track said "narration (T2A) + captions" without ever saying at what granularity — which
+  is the entire sync question, unasked for nine days.
+- **"The manifest" was two documents.** L1 makes the keyframe manifest; L5 makes the render
+  manifest. They have different lifetimes and different authors.
+
+**Why.** The question the handoff actually asked — *what keeps narration and captions in sync when a
+shot's duration shifts* — has an answer only if something spans the shift. **Under one reel-length
+narration track there is no good answer**: re-timing audio produces artifacts, re-generating it
+spends money to bend the script to the footage, and `duration` is a *request*, so shifts are
+expected rather than exceptional. Making the **shot** the sync unit deletes the question instead of
+answering it, and it is the unit D-023 already chose for generation, failure isolation, the take cap
+and the gate verdict. Almost every other entry this session has the same shape: not "how do we
+handle X" but "what were we doing that created X".
+
+**Next.** **There is no next design session for this directory.** The pipeline is specified L0→L6
+and `handoff.md` §0 now says so in its first line. What remains is the owner (**Q9**, and the
+**validation gate**'s Gate 1 evidence, which needs two people on real phones), money (**M-1**, O-4's
+bake-off, **M-2**), a $0 measurement (**M-7** — one ffprobe of one already-paid clip), or **Phase 2**
+(the horizontal branch case, C-11). Between the finished design and a first implementation file
+stand the validation gate, a reel-engine feature file that does not exist, and the unbuilt schema and
+job queue — unchanged by this session, which wrote no source file and spent nothing.

@@ -102,6 +102,12 @@ For the seed library at Config A's average of **$2.52**.
 > `seedream/v5/lite` ($0.035). Budgeting on the dearest is deliberate — `BUDGET.md`'s rule is that
 > where figures disagree the higher one is used — and the default is not chosen yet (O-4). Every
 > row below is therefore a **ceiling**, and the 80% row's "barely" has more room than it shows.
+>
+> **Note added 2026-09-12, when L5 was specified (D-054…D-059).** Assembly adds **two costs and
+> neither moves a row**: narration at roughly **$0.01** per reel — T2A bills per character, so
+> D-057's one call per shot costs what one call for the whole script costs — and the ffmpeg pass at
+> **$0**, because it is local. The $2.52 average absorbs both inside its own rounding. **No row here
+> was chosen by assembly, and no assembly choice was made on cost.**
 
 | Gate pass rate | Reels to generate for 12 good | Cost | Fits $40? |
 |---|---|---|---|
@@ -265,6 +271,7 @@ None of the four is decided here.
 | M-4 | **Is a failed reel salvageable** — do passing shots survive into a repair, or is the reel discarded whole? Changes the effective X/Y ratio materially. | design |
 | M-5 | **Are unwatched speculative branches kept as supply?** If yes, speculation is much cheaper than §4.3 suggests. | design |
 | M-6 | **Batch size**, once M-2 and M-3 are known. Currently moot at four reels/day. | derived |
+| **M-7** | **What H3 actually returns** — output pixel dimensions and frame rate. `fps` exists on no fal H3 endpoint (verified by schema absence) and neither value is documented anywhere. **D-055** conforms every input from ffprobe and pins the output profile in config rather than guessing, so nothing is blocked; the literal values are simply unknown. | **one ffprobe of one clip — $0**, and one already-paid clip answers it |
 
 ---
 
