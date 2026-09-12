@@ -1498,3 +1498,52 @@ anything a decision already fixes, copy the text across rather than restate it.
 owner should see first: **`depcruise` is uninstalled here**, so seven rules are dead in this
 repository today; and **Q18's one remaining point** — how the engine repository reads `DECISIONS.md`
 — is a live bar (c) on approval and needs an answer before the gates can pass.
+
+## 2026-09-12 — session 07, the engine repository is built, and it can see only 76 of 89 decisions
+
+**Changed.** Nothing in this repository's design. **D-090** and **D-091** appended, **Q18 closed**.
+The work itself happened in `C:/Users/XZNON/Cutroom` — the engine repository now exists, installs,
+typechecks, lints, formats, tests, and enforces eleven module boundaries, with **no feature code of
+any kind**. The three engine design documents are copied there, originals kept here (D-091).
+
+**Observed.**
+
+- **A submodule can only pin what the remote has, and this repository is eleven commits ahead of
+  its remote.** So the engine's pin reads **76 decisions while 89 exist** — D-077 to D-089 are
+  invisible there, including D-088 and D-089, the two that say why that repository exists. The
+  three options in Q18 all assumed the decisions were published. None of them was wrong; the
+  situation was simply outside them. The engine's `decisions.mjs` now checks both directions and
+  exits non-zero while this repository has unpushed commits. **It is the one red light over there,
+  and it is not fixable over there.**
+- **`drift --prove` paid for itself within minutes of existing.** It writes a file that violates
+  each of the eleven rules and fails if any rule stays silent. A doubled backslash had collapsed to
+  a single one while a rule was being written, so its regex held a bare dot: it matched any
+  character where a literal one was meant. **The rule read correctly and was wrong** — which is the
+  exact shape of the two boundary rules that lived in prose here for weeks.
+- **The same halving happened twice more**, once in the Q18 answer being written above. Shell
+  heredocs on this machine halve backslashes in transit. Noted in the engine's `CLAUDE.md` and
+  `AGENTS.md`: read the file back, not the command you typed.
+- **`contentions.md` contains a lone carriage return** at line 550, inside a code span, as prose
+  about the CRLF trap. Every comparison over there folds `CRLF` and never a lone `CR`. This
+  repository has **no `.gitattributes` at all**, which is why its working tree is CRLF and why a
+  regex here once could not match a line ending; the engine repository's first file is that one.
+- **The steering `session-start` hook's journal reader prints nothing when a journal has one
+  entry.** It splits on a record separator and drops the first record. Here that is invisible —
+  there are seven entries. The engine's copy was rewritten to start from the second-to-last
+  heading instead. **Worth fixing here too if this file is ever trimmed.**
+- **`pnpm check` over there is red on exactly one line, by design.** Six code checks green, the
+  copied-documents check green, the decisions pin red until this repository is pushed.
+
+**Why.** Four choices were the owner's and were put to him before any file existed: how the engine
+reads the decisions, how much ritual that repository runs, the package scope, and copy-versus-move
+for the design documents. He chose **copy** against the recommendation to move, so the copy was
+made safe instead of argued about — a hash check that distinguishes *the copy was edited* from
+*the original moved*. The twelve setup choices that were mine are `S-` entries in that
+repository's own `DECISIONS.md`, each with what was rejected and how a violation gets caught.
+
+**Next.** **Push this repository.** Until then the engine cannot read D-077 to D-089, and its
+session-start hook says so before every first turn. Then
+`git submodule update --remote steering-ref && git add steering-ref` over there. After that: a
+decision about CI, because every check over there runs locally and nothing enforces them on a
+push. And `reel-engine`'s gates, whose second review landed findings while this session ran —
+when they are approved the feature files move (D-089) and slice 1 is the schemas. Not before.

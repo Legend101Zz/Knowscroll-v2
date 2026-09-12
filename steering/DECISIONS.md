@@ -4036,3 +4036,67 @@ tell anyone whether the engine works.** That is the intended trade: it answers w
 repository. No proof manifest here names an engine journey.
 
 ---
+
+## D-090 | 2026-09-12 | The engine repository reads these decisions through a pinned submodule, and staleness is checked in both directions
+
+**Chose.** The engine repository carries this repository as a **git submodule at `steering-ref/`**,
+pinned to a commit. It is the only way it sees `steering/DECISIONS.md`, and it holds no second copy.
+Alongside it, `node scripts/decisions.mjs` there reports the pinned commit, how many decisions are
+readable at it, and whether it is stale — **and it checks staleness both ways**: whether the pin is
+behind the remote, and whether the remote is behind a local checkout of this repository.
+
+**Why. The owner decided it on 2026-09-12**, answering point 1 of Q18. The second direction was not
+part of the question and was added because the first file written over there met exactly that case:
+this repository was **eleven commits ahead of its remote**, so a pin could read 76 decisions while 89
+existed — including D-088 and D-089, the two that describe why the engine repository exists at all.
+A submodule can only pin what the remote has. **The authority living on one machine is invisible to a
+check that only asks the remote**, so the engine repository asks both and exits non-zero either way.
+
+**Rejected.** **A configured path to a sibling checkout, with no copy at all** — always current, and
+broken on any other machine and on any CI, and it invites the absolute path D-086 exists to forbid.
+**A link in the engine's `CLAUDE.md` and nothing more** — simplest, and it means a session must leave
+its repository to read a constraint, which is precisely when people stop reading them. **A generated
+extract of the ratified constraints** — one direction and no drift, but it is a *summary*, and a
+summary of an append-only authority is the failure `pnpm drift`'s first check exists to catch.
+
+**What this does not change.** This file does not move and is not duplicated (D-088). A pin going
+stale is a reported fault over there, never a licence to decide locally.
+
+**Confirmed-by.** The engine repository contains a `steering-ref` submodule and no file that
+duplicates this one. `node scripts/decisions.mjs` there exits non-zero while this repository has
+unpushed commits, and again if the pin falls behind its remote. Its session-start hook prints that
+result before the session's first turn.
+
+---
+
+## D-091 | 2026-09-12 | The three engine design documents are copied to the engine repository, and a check keeps the copies honest
+
+**Chose.** `VideoGenerationFlow.md`, `multi-reel-pipeline.md` and `contentions.md` are **copied** to
+the engine repository's `docs/design/`, front matter intact. **This repository keeps its originals in
+`docs/founding/reel-creation-engine/`.** The copies carry a `COPIED_FROM.json` recording source path,
+source commit and a content hash, and `node scripts/docs-check.mjs` there compares them against the
+originals in the pinned submodule.
+
+**Why. The owner decided it on 2026-09-12**, choosing to copy after the recommendation was to move.
+The engine repository should be self-contained in the invariants it must not violate — I-1 to I-20
+live in `contentions.md` — and the founding record here should not be left with holes.
+
+**Two copies of one document is drift by default, so the copy is only safe with an alarm on it.**
+The check distinguishes *the copy was edited over there* from *the original moved here*, and it
+compares content rather than bytes: line endings are folded on both sides, because this repository
+has no `.gitattributes` and checks out CRLF on Windows. **A lone carriage return is not folded** —
+`contentions.md` contains one at line 550, inside a code span, as prose about this exact trap.
+
+**The standing obligation this creates.** If one of the three changes here, the engine's copy is
+stale and its check goes red until someone re-copies and updates `COPIED_FROM.json`. That is the
+cost of the owner's choice, and it is paid over there, loudly, rather than silently.
+
+**Rejected.** **Moving them**, which was the recommendation: one holder, no possible drift, at the
+cost of gaps in `docs/founding/`. **Copying with no check** — the same drift D-088 exists to prevent,
+with nothing watching it.
+
+**Confirmed-by.** The three files still exist in `docs/founding/reel-creation-engine/`.
+`node scripts/docs-check.mjs` in the engine repository reports three documents identical to this
+repository, and reports a failure naming the file whenever either side changes alone.
+
+---

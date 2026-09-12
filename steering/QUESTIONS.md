@@ -617,4 +617,23 @@ stays the authority for both. The owner has said he will point the new repositor
 default stands — a submodule, so there is one copy and it sits where a session working on the
 engine will look.
 
-**Answer:**
+**Answer: the submodule, chosen by the owner 2026-09-12.** Written up as **D-090**, with one
+addition the question did not ask for. The engine repository pins this one at `steering-ref/` and
+`node scripts/decisions.mjs` there checks staleness **in both directions**, because the first day of
+that repository landed in the case the original three options all miss: **this repository was eleven
+commits ahead of its remote**, so the pin could read 76 decisions while 89 existed — D-088 and D-089
+among the missing. A pin cannot reach what the remote does not have, and a check that only asks the
+remote cannot see it. So the engine asks both and fails either way.
+
+**Point 2 has an addendum.** No steering script was copied, as settled above — but `drift` was
+**rewritten** there rather than taken, because module boundaries can only be checked where the code
+is. It gained a `--prove` mode that writes a deliberate violation of every rule and fails if any rule
+stays silent. That mode earned itself immediately: in one of the new rules a doubled backslash
+collapsed to a single one while the file was being written, so the regex held a bare dot and matched
+any character where a literal one was meant. The rule read correctly and was wrong.
+
+**A related choice, also the owner's, is D-091**: the three engine design documents are **copied**
+there rather than moved, and this repository keeps its originals. A hash check over there is what
+keeps the two copies from diverging quietly.
+
+Q18 is closed.
