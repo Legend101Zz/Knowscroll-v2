@@ -1064,3 +1064,38 @@ first: **`reel-engine`'s slices 4–8 build stage and gate machinery, which is e
 harness would have provided** — so the build may be sequenced ahead of the question that decides its
 shape. Both features' gates are **written and unapproved**, and ritual 6 holds until an adversarial
 reviewer approves them.
+
+## 2026-09-12 — session 05g, hermes gets its three known facts
+
+**Intent.** The owner confirmed the next session's subject — *"sdk in the next session and hermes as
+well in the next session"* — so `hermes` is a first-class subject rather than an aside. Record what
+the repo already knows about it before closing.
+
+**Changed.** `handoff.md` §2 retitled and expanded. Nothing else.
+
+**Observed.**
+
+- **The repo already held one empirical fact about hermes and the handoff did not carry it.**
+  `harness-sdks.md:283` cites *"the owner's Hermes 404 lesson"* as evidence for how the Anthropic wire
+  behaves: `createAnthropic` defaults to `https://api.anthropic.com/v1` and appends `/messages`. So
+  **hermes is an Anthropic-wire client the owner has already pointed at MiniMax, and it 404'd.** Four
+  journal entries had described hermes as "never researched", which was true and also incomplete —
+  there was one measurement, used to justify an INFERRED base URL elsewhere.
+- **It ties to three live items, not none.** C-11 (which harness), **D-005** (the AI SDK as the
+  language-model layer), and **Q10** (the Anthropic-wire context limit). That is enough to make the
+  spike bounded: what wire and model does it speak, what does it give that `pi` or the AI SDK does
+  not, is it maintained.
+- **A name collision that would have cost a search.** `2026-09-06-zoom-ladder-wireboard.html:1943`
+  lists "Hermes v1" in a startup/battery/GPU table — **React Native's JavaScript engine**, unrelated.
+  Any result pairing "Hermes" with performance is the wrong Hermes.
+- **One small tell worth keeping.** `PROMPT_SESSION_00.md:52` pins a version for every other installed
+  harness CLI — `claude` 2.1.258, `codex` 0.146, `opencode` 1.18.18, `pi` 0.80.7 — and records none
+  for `hermes`.
+
+**Why.** "Never researched" is a true sentence that makes a next session start from zero. Three
+pointers and a warning make the same spike start from something, and the 404 in particular is the
+only evidence anyone has about what hermes actually is.
+
+**Next.** Unchanged: **the SDK and `hermes`, together.** C-11/O-9, `06-SDK-CLI-KNOWSCROLL.md`'s
+sketch, and the narrow hermes question above. Put the sequencing worry to the owner first —
+`reel-engine`'s slices 4–8 build machinery an adopted harness would have provided.

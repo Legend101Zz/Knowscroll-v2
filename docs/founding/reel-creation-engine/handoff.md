@@ -70,9 +70,10 @@ evidence; nothing is cut, only requeued.
 
 ---
 
-## 2. The next session's work — the SDK
+## 2. The next session's work — the SDK, and `hermes`
 
-The owner named it twice: *"go with Gate 1-4 first then we move to sdk"*. Three parts, not
+**Confirmed by the owner on 2026-09-12: *"sdk in the next session and hermes as well in the next
+session."*** Both, together — not the SDK with hermes as an optional aside. Three parts, not
 independent.
 
 **C-11 / O-9 — which harness, if any, is adopted rather than built.** **REWEIGHTED 2026-09-11, read
@@ -85,8 +86,24 @@ ours under any harness, because it exists in none of them. **D-005 still stands 
 
 **`06-SDK-CLI-KNOWSCROLL.md`** is a sketch, not a design.
 
-**What `hermes` is.** Installed per `PROMPT_SESSION_00.md:52`, **never researched**, named by the
-owner as a candidate. One unresolved research question.
+**What `hermes` is — confirmed as a subject of the next session by the owner, 2026-09-12.** Never
+researched, but the repo already knows three things and a fresh session should not rediscover them:
+
+1. **It is an installed harness CLI.** `PROMPT_SESSION_00.md:52` lists it beside `claude` 2.1.258,
+   `codex` 0.146, `opencode` 1.18.18, `pi` 0.80.7 and `orc` (pi-orchestra). No version recorded for
+   it, which is itself a small tell — the others were all pinned.
+2. **The owner has already pointed it at MiniMax and it 404'd.** `harness-sdks.md:283` calls it *"the
+   owner's Hermes 404 lesson"* and uses it as evidence for how the Anthropic wire behaves:
+   `createAnthropic` defaults to `https://api.anthropic.com/v1` and appends `/messages`. So hermes is
+   **an Anthropic-wire client the owner has already tried against MiniMax** — which makes it directly
+   relevant to C-11, to **D-005**, and to **Q10** (the Anthropic-wire context limit). That 404 is the
+   only empirical fact anyone has about it.
+3. **Beware a name collision.** `2026-09-06-zoom-ladder-wireboard.html:1943` says "Hermes v1" in a
+   startup/battery/GPU comparison — that is **React Native's JavaScript engine**, unrelated to this
+   CLI. Anything found by searching "Hermes" plus "performance" is almost certainly the wrong one.
+
+**The question to answer is narrow:** what wire and what model does it speak, what does it give that
+`pi` or the AI SDK does not, and is it maintained. A bounded source-reading spike, like C-11's.
 
 **A sequencing worry to put to the owner first.** `reel-engine`'s slices 4–8 build stage and gate
 machinery. If a harness is adopted, that is machinery it would have provided. **The build may be

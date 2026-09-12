@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 5b85ef7  (2 uncommitted files)
+- **Commit:** 74b8bf1  (2 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 76 (D-074, D-075, D-076, …)
-- **Last session:** 2026-09-12 — session 05f, handoff rewritten for a fresh session
+- **Last session:** 2026-09-12 — session 05g, hermes gets its three known facts
 
 ## Ready — work that is not waiting on anyone
 
