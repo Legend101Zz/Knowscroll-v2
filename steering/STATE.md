@@ -11,23 +11,23 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 44f9bd4  (2 uncommitted files)
+- **Commit:** 6570bef  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 79 (D-077, D-078, D-079, …)
-- **Last session:** 2026-09-12 — session 06, the sequencing worry dissolves and one type turns out to be the whole seam
+- **Last session:** 2026-09-12 — session 06 continued, the reviewer finds the decision this session ratified
 
 ## Ready — work that is not waiting on anyone
 
-- **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine** — planned, slice 1 of 11
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-script** — planned, slice 1 of 9
 
 ## Blocked on the owner
 
+- **C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine** — blocked-on-human
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 - **C:\Users\XZNON\Knowscroll-v2\steering\features\validation-gate** — blocked-on-human
 
-**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after
+**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after, Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives
 
 None of these block work — each has a recommended default that is already in effect.
 
@@ -35,7 +35,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | planned | 0/11 | — | |
+| C:\Users\XZNON\Knowscroll-v2\steering\features\reel-engine | blocked-on-human | 0/11 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\reel-script | planned | 0/9 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-abi | blocked-on-human | 0/0 | — | |
 | C:\Users\XZNON\Knowscroll-v2\steering\features\system-runtime-facts | verified | 1/1 | — |   ⚠ claims verified with no passing proof |

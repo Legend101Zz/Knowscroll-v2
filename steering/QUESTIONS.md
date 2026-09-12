@@ -467,3 +467,78 @@ noticed.
 > gives: `_lib.mjs` is shared machinery read by five scripts.
 
 **Answer:**
+
+---
+
+### Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives
+
+Raised 2026-09-12, session 06, by the ritual itself: `PROMPT_SESSION_00.md` §C.4 says three things
+cannot be self-approved and instead flip a feature to `blocked-on-human` with a line here. The
+reviewer ruled **(a)** — the gate contradicts a founding-doc decision — and **(c)** — it touches an
+already-open question. Both were then verified against `DECISIONS.md` directly rather than taken on
+the reviewer's word. The full verdict is recorded under **`steering/features/reel-engine.md` § Gate
+review**. This entry carries only the part that needs you.
+
+**The decision that needs an owner, not an author.** **D-077 was written and ratified earlier in this
+same session, and it is defective.** It declares `StructuredCall` as *the* one port for every
+structured model call. But **D-006** (2026-09-03) already says:
+
+> *"All **text and vision** through one `LanguageModelPort`; the model id is recorded in every
+> receipt."*
+
+So a port for text already existed, ratified, for nine days. D-077 carries **no `Supersedes`**, which
+makes two ports for one job in the decision record — and makes D-077's own confirmation, *"declared
+in exactly one file"*, unprovable no matter what the source looks like. **`DECISIONS.md` is
+append-only, so D-077 cannot be edited; only a new entry can resolve it.**
+
+**It is worse than a naming collision, and that is the useful part.** The signature
+`StructuredCall = <T>(prompt, schema) => Promise<T>` cannot carry what three ratified decisions
+require of every model call:
+
+- **D-006** — the **model id** in every receipt. Not in the signature.
+- **D-064** — *"a test that the plan score's model call is the **reconciler** role and never the
+  witness role."* Nothing in the port can carry a role.
+- **D-005** — a **`model_receipt` row per call** with `result.steps`, `response.messages` and
+  `usage`. The port returns only `T`, and `packages/providers` may write no durable state, so **the
+  receipt has no way out of the port.** Gate 2 promises structured calls get receipts; as signed,
+  they cannot.
+
+**And D-005 is the live decision about this wire, which D-077 never mentions.** *"Vercel AI SDK v7 is
+the language-model layer; the job table is the harness"* (2026-09-03) names `generateText` +
+`Output.object(schema)` for the shot list, script, judge verdict and reconciliation — **exactly
+D-077's call sites** — and is unsuperseded. D-077's framing, *"written before the harness is
+chosen"*, therefore overstates the openness: **the language-model layer was chosen nine days ago.**
+C-11 reweights **pi as Phase 2's interactive shell**; it does not reopen this wire.
+
+**Three ways out. Each is a real choice and I am not making it.**
+
+1. **`StructuredCall` becomes a narrow alias over `LanguageModelPort`** — the structured-output shape
+   of a port that already exists, not a second port. Smallest change, keeps D-006 and D-005 intact,
+   and D-077's *"declared exactly once"* becomes provable once "the port" means one thing. Costs a
+   superseding entry that admits D-077 overstated its own scope.
+2. **Widen the port to `(prompt, schema, role) => Promise<{ value, receipt }>`** and let it be the
+   single language-model port, explicitly superseding D-006's naming. Satisfies D-006's model id,
+   D-064's role and D-005's receipt in one shape. Costs: the biggest edit to ratified ground, and it
+   makes `packages/contracts` own a receipt type the worker persists.
+3. **Supersede D-077 outright** and route every structured call through D-005's AI SDK
+   `Output.object` directly, with no port of our own. Fewest types. Costs the keyless-run assertion
+   its cheapest implementation, since there is then no one seam to fake.
+
+> **My default, if you say nothing: (1).** It is the only one that changes no ratified decision's
+> meaning, and the defect is genuinely that D-077 claimed ground D-006 already held — not that
+> D-006 was wrong. But (2) is the one that makes the three failing `Confirmed-by` clauses pass
+> *by construction* rather than by a second mechanism, so if you expect receipts and roles to be
+> load-bearing soon, it is the better buy.
+
+**Also blocking, and cheaper.** Bar (c) named **slice 6**, which requires D-072's expansion mode —
+and **O-20 / T-10** says plainly that *"'configure the least-rewriting value' currently names a
+setting we cannot select."* That is **M-8**, a single schema read costing $0, still unrun. It is the
+cheapest thing on this list and it unblocks a slice.
+
+**Not blocking any more.** Bar (c) also named **slice 4**'s drift edge, on the grounds that
+`pnpm drift` was red before it started (**Q15**, **T-11**). **Fixed this session** — see `_lib.mjs`,
+commit `44f9bd4`; drift reaches its module-boundary checks for the first time and the residue is
+7 real problems, not 139 false ones. The reviewer flagged honestly that `_lib.mjs` was not in its
+evidence pack.
+
+**Answer:**

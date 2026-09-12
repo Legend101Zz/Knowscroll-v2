@@ -1162,3 +1162,80 @@ happens, `reel-engine` reading "Ready" in STATE is not ready. After that: the fr
 (**M-7**, one ffprobe; **M-8**, one schema read — both $0 and both still open), then **T-11/Q15**,
 where the drift edge two decisions rest on does not exist on a tool that cannot run on this machine.
 **C-11 and `hermes` are not urgent**, which is this session's actual result.
+
+## 2026-09-12 — session 06 continued, the reviewer finds the decision this session ratified
+
+**Intent.** Take agenda items 1, 2 and 4: run the gate approval the ritual requires, settle
+`planReel`'s shape, and deal with `pnpm drift`.
+
+**Changed.** `scripts/_lib.mjs` — the `frontMatter` CRLF defect, two bugs in one function.
+`scripts/drift.mjs` — D-079's split vocabulary. `steering/DECISIONS.md` — **D-078** and **D-079**.
+`steering/QUESTIONS.md` — **Q17**. `steering/features/reel-engine.md` — status flipped to
+`blocked-on-human`, gates marked CHANGES REQUIRED, and the reviewer's verdict recorded in full.
+
+**Observed.**
+
+- **`pnpm drift` had never run to completion on this machine, and the reason was two bugs, not one.**
+  `frontMatter` split on `'\n'`, leaving a trailing `\r` that `.` cannot match — `\r` is a JS line
+  terminator — and that `$` cannot sit before without the `m` flag. Every match returned `null`, so
+  the function handed back an **empty object that is still truthy**, and drift's `!fm` guard never
+  fired: 139 docs reported *"front matter has no status:"* while plainly having one. Splitting on
+  `/\r?\n/` fixed 48 of them and exposed the second: `end` indexes the `\n` of the closing
+  `"\r\n---"`, so the slice keeps the `\r` before it and **the last key alone still failed** — which
+  is why every steering file reported only `authority:` missing. **The consequence is what matters:
+  the module-boundary checks sit after the front-matter loop and were never reached, so every edge
+  `drift.mjs` was written to enforce has been dead since it was written** — including the ones D-034
+  and D-077 rest on. They run now and find nothing, because no code exists.
+- **The remaining 79 were a vocabulary nobody ratified.** 32 documents say `status: proposed` and 20
+  say `authority: architecture-proposal`; `CLAUDE.md` requires both keys and never defines their
+  legal values — `drift.mjs` decided that alone. **D-079** splits the rule: closed enums under
+  `steering/`, presence-only under `docs/`. 79 → 7, and the 7 are real content gaps left untouched.
+  Its `Confirmed-by` is an **asymmetry**, so it was run as a pair: the same front matter gives 2
+  problems under `steering/` and 0 under `docs/`, while a `docs/` file missing `authority:` gives 1.
+- **The adversarial review was run the way §C.4 specifies — evidence pack, no repository — and it
+  came back CHANGES REQUIRED on all four gates.** It ruled bars **(a)** and **(c)**, which flips the
+  feature to `blocked-on-human`. Every load-bearing finding was then checked against `DECISIONS.md`
+  directly rather than believed.
+- **The most serious finding is against a decision this very session wrote.** **D-077** declared
+  `StructuredCall` as *the* one port for structured model calls. **D-006, ratified nine days ago,
+  already said "All text and vision through one `LanguageModelPort`."** D-077 carries no
+  `Supersedes`, so there are now two ports for one job in the decision record, and D-077's own
+  confirmation — *declared in exactly one file* — is unprovable regardless of what the source says.
+  Worse, the signature carries **no model id** (D-006), **no role** (D-064 requires a test that the
+  plan score's call is the reconciler and never the witness) and **no receipt** (D-005's
+  `model_receipt` per call) — and since adapters may write no durable state, Gate 2's promise that
+  *"a structured call gets a receipt too"* cannot be kept by the port as signed. **Q17** carries the
+  three ways out; the choice is the owner's.
+- **D-005 was the live decision about this wire the whole time.** *"Vercel AI SDK v7 is the
+  language-model layer; the job table is the harness"*, 2026-09-03, unsuperseded, naming
+  `generateText` + `Output.object(schema)` for exactly D-077's call sites. So D-077's framing —
+  *written before the harness is chosen* — was wrong on its face. **The harness question I spent the
+  first half of this session dissolving had been answered for Phase 1 nine days before it was asked.**
+- **The fake-provider defect repeated inside one day, in the same shape.** This morning the gap was
+  structured calls; this afternoon the reviewer found **narration**. D-008 makes it a separate
+  **MiniMax T2A** call with word-level timestamps and D-019 records it as covered by the token plan
+  with **no fallback**, so the real path reads a credential. The fake answers MP4s, witness
+  observations and structured calls, and nothing else — so slice 9, assertions 10 and 14, and Outcome
+  bullet 5 cannot all hold. Its MP4s are also **silent**, an ffmpeg `color` source having no audio
+  stream, so D-055's audio conform and D-008's ducking are never exercised. **The rule that was
+  missing both times: enumerate a fake's capabilities from every call site that reads a credential,
+  never from the stages you remember.**
+- **D-073 was missing from the slices entirely** — it puts `packages/pipeline/src/split/` inside this
+  package *specifically so `reel-engine` stays provable without another feature*, and D-062's
+  `shotCount` axis requires it.
+- **D-078** settles `planReel`'s return as a **`PlanFork`** carrying its own axis, because D-062
+  requires the axis to be *declared* and a bare pair leaves that declaration homeless.
+
+**Why.** Two of today's three biggest findings are against work written today, one of them against a
+decision ratified two hours earlier. The pattern is not carelessness about details — it is **writing
+a decision without re-reading the ratified ground it stands on.** D-006 and D-005 are nine days old,
+short, and directly on point; nothing about finding them required a reviewer. What the reviewer
+supplied was the *obligation to look*. That is the argument for §C.4's mechanism, and it earned its
+cost on the first use.
+
+**Next.** **Q17 is the blocker and it is the owner's** — which of the three port resolutions, with
+(1) the stated default. Then **M-8**, a $0 schema read that unblocks slice 6 and closes O-20/T-10.
+Then the reviewer's structural findings, none of which need a decision: Gate 0 absent from Gate 2's
+owned list, L4 and Gate 6 claimed but unbuilt, `pipeline → domain` and `pipeline → providers` absent
+from `drift.mjs`, assertion 1 asserting duration where D-054 says frame count **exactly**, assertion
+13 unpassable as the runtime path is drawn, and Gate 4's slices 2–10 carrying no proof of their own.
