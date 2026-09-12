@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-073, D-077, D-078, D-080…D-088 (scope: D-060, D-080, D-088)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-089 (scope: D-060, D-080, D-088, D-089)
 Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES REQUIRED 2026-09-12 (2nd review) · program-design CHANGES REQUIRED 2026-09-12 (2nd review) · slices CHANGES REQUIRED 2026-09-12 (2nd review)
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -21,10 +21,13 @@ Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES 
 > What is left here runs **against a fake provider**, so every stage and every gate in this half is
 > executed before one cent is spent.
 >
-> **The code is built in a different repository** (**D-088**, owner's decision 2026-09-12). This
-> repository keeps the decisions, the gates and the proof; the engine's source lives elsewhere.
-> Nothing about that loosens ritual 6 or the adversarial review. **Q18** is the open part — how that
-> repository reads these decisions and how its journey's result gets recorded here.
+> **The code is built in a different repository** (**D-088**), and **this feature file moves there
+> too — this repository stops tracking it** (**D-089**). Nothing about that loosens ritual 6 or the
+> adversarial review. Three consequences this document must carry rather than imply: `pnpm journey`
+> will not run here, so the Evidence section below is machinery that moves with the file; check 28's
+> `QUESTIONS.md` is in *this* repository while its test is in the other; and **Q18's one open point**
+> is how the engine repository reads `DECISIONS.md`, which does **not** move. Q18's other points are
+> answered: no proof comes back and no steering script is copied.
 >
 > **The paid path is a separate, later feature.** It is gated on Q9 and on this one's proof.
 > Scope note: the owner scoped this repo's current work to the reel creation engine, its pipeline
@@ -42,10 +45,14 @@ note on each piece saying what the picture has to show and what it must never sh
 approved picture for every shot.
 
 Beside them is a plain record of how they were chosen — what each shot was meant to show, which
-checks it passed, which it failed, what happened next, and what it cost. **It cost nothing, and it
-cannot cost anything**, because the part that would spend money is not built in this piece of work
-at all. The pictures are stand-ins. What is being tested is not the pictures. It is whether the rules
-can be followed.
+checks it passed, which it failed, what happened next, and what it cost. **It cost nothing: nothing
+here reaches out of this machine and nothing here reads a secret.** The pictures are stand-ins.
+What is being tested is not the pictures. It is whether the rules can be followed.
+
+**A picture is "approved" when it has been looked at and judged to show what its shot was meant to
+show, and nothing it was told not to show.** A picture that fails is retried once; if the retry also
+fails, the record says so and the reel stops there rather than going on with a picture nobody
+vouched for.
 
 **There is no video at the end of this, on purpose.** Turning approved pictures into something you
 can watch is the next piece of work, not this one.
@@ -65,8 +72,11 @@ best, or the reel went ahead with something missing, the record says so in plain
 can afterwards ask for every reel that had one. Something made worse and not written down did not
 happen — it was a lie.
 
-And nothing may quietly cost money. This is not a promise about care. **Nothing here can reach
-anything that charges**, because none of it is built here.
+And nothing may quietly cost money. This is not a promise about care, and it is **not** the claim
+that the paying part does not exist — it does, in the same place as the stand-in, and a setting
+chooses between them. The claim that holds is narrower and checkable: **a run of this work reaches
+nothing outside the machine and reads no secret**, and it is proved by running the whole thing with
+every secret removed.
 
 ## Gate 2 — Architecture
 
@@ -88,11 +98,28 @@ assembly — belongs to `reel-render`** (D-080) and is not built here.
 is written. That is what makes every gate runnable in a test with no server and no database, which is
 the only way the failure ladders get exercised at all.
 
-**Two boundary rules this feature must add, because the argument above rests on them and neither
-exists.** `scripts/drift.mjs` has five edges and **`packages/pipeline → @knowscroll/domain` is not
-one of them** — the very edge that makes *"no stage touches the database"* true rather than merely
-intended. Nor is `packages/pipeline → @knowscroll/providers`. Both are added here. A claim of
-enforcement that nothing enforces is a wish, in the decision file's own words.
+**The boundary rules this argument rests on do not exist, and the obvious place to add them is the
+wrong one.** Three facts, each checked rather than assumed:
+
+- `scripts/drift.mjs` has five fast edges and **`packages/pipeline → @knowscroll/domain` is not one
+  of them** — the very edge that makes *"no stage touches the database"* true rather than intended.
+  Nor is `packages/pipeline → @knowscroll/providers`.
+- **Those edges could not work in `drift.mjs` anyway.** It walks `ROOT/<from>` and its `walk` opens
+  `if (!existsSync(dir)) return acc;` — run against a missing directory it returns `[]` with no
+  error. **D-088 and D-089 move this code to another repository**, so an edge added here would walk
+  nothing and pass silently forever. That is the same shape as D-034's rule, which D-085 retired for
+  exactly this reason.
+- **`.dependency-cruiser.cjs` already holds seven rules — including `contracts-are-a-leaf` and
+  `no-circular` — and `depcruise` is not installed, so none of them has ever run.** It matches
+  **resolved paths**, not import strings, which means it *can* express both missing edges and can
+  also express an intra-package rule that `drift.mjs` structurally cannot.
+
+**So the boundary checks belong to the engine repository, in `dependency-cruiser`, with the tool
+actually installed** — and Slice 7 adds them there rather than here. D-073's edge (*"the split module
+imports no cinematic type, and no module other than the planner imports it"*) becomes expressible for
+the first time by the same move, since both modules live under one package and only a path matcher
+can separate them. A claim of enforcement that nothing enforces is a wish, in the decision file's own
+words — and this feature has now made that mistake twice.
 
 **What the script hands over, and how the planning code is kept off the truth fields.**
 `reel-script` (D-066) produces the script — prose, claim references, sources, truth state — plus the
@@ -249,14 +276,14 @@ sequenceDiagram
 
 ```ts
 // packages/contracts/src/model.ts — ONE port (D-006), D-084.
-export type ModelRole = 'planner' | 'witness' | 'reconciler' | 'splitter';
+export type ModelRole = 'planner' | 'witness' | 'reconciler';   // no splitter: D-073 is code
 export interface LanguageModelPort {
   structured<T>(p: { prompt: string; schema: z.ZodType<T>; role: ModelRole }):
     Promise<{ value: T; receipt: ModelReceipt }>;   // model id + usage, D-006 + D-005
 }
 
 // packages/contracts/src/reel.ts
-export type PlanVaryOn = 'shotCount' | 'openingShot' | 'pacing' | 'framing';   // closed, D-062
+export type PlanVaryOn = 'shotCount' | 'order' | 'canonicalSubject' | 'angle';  // closed, D-062
 export interface PlanFork { axis: PlanVaryOn; a: KeyframeManifest; b: KeyframeManifest }  // D-078
 
 // packages/contracts/src/script-view.ts — D-085
@@ -281,7 +308,10 @@ export function admit(pot: Pot, estimateUsd: number, now: Date): AdmitResult;
 ```
 
 **Journey test names, written before the code.** One journey, `reel-engine`, per D-020 — but **each
-check is owned by the slice that produces it** (Gate 4), so no slice ships unproven.
+check is owned by the slice that produces it** (Gate 4), so no slice ships unproven. **Checks 34 to
+50 were added after the second review found eleven ratified `Confirmed-by` clauses with no home in
+either feature** — including D-064's zero-survivor path, which appeared in no slice and no check at
+all.
 
 1. `a brief becomes a plan and one approved picture per shot, and the ledger totals $0`
 2. `every verdict carries coverage` — I-6.
@@ -294,7 +324,8 @@ check is owned by the slice that produces it** (Gate 4), so no slice ships unpro
 7. `a file in the plan module that reads an epistemic field fails to compile` — D-085.
 8. `no StructuredCall type is exported as a standalone port` — D-084; it exists only inside
    `LanguageModelPort`.
-9. `no file under packages/pipeline/src imports a provider or a model client` — D-084.
+9. `no file under packages/pipeline/src imports a provider, a model client or the domain` — D-084,
+   and the boundary rules Gate 2 names.
 10. `every structured call writes a model_receipt carrying a model id and a role` — D-006, D-005.
 11. `the plan score's call uses the reconciler role and never witness` — D-064.
 12. `exactly two plans exist and exactly one is selected` — D-061.
@@ -302,7 +333,8 @@ check is owned by the slice that produces it** (Gate 4), so no slice ships unpro
 14. `the two plans carry identical epistemic criteria` — D-062.
 15. `Gate 0 imports no provider and no model client` — D-063, a grep over live source.
 16. `each of Gate 0's four reject conditions rejects a plan built to fail exactly that one` — D-063.
-17. `the splitter never splits a sentence` — D-073.
+17. `the splitter never splits a sentence` — D-073, run over a fixture with abbreviations and quoted
+    speech.
 18. `the same prose split to 4 units and to 6 yields 4 and 6` — D-073, and it is what makes D-062's
     axis possible.
 19. `a plan that weakens an epistemic criterion is rejected before any call` — D-034.
@@ -310,28 +342,58 @@ check is owned by the slice that produces it** (Gate 4), so no slice ships unpro
     (I-10).
 21. `zero survivors costs one repair call and then fails the reel` — D-047; the ledger shows three
     image calls and nothing else.
-22. `a set-consistency failure is recorded with its reason and the reel stops here` — D-050; the
-    fallback itself belongs to `reel-render`.
+22. `a Gate 1S failure takes one informed repair image call when a reserve slot is free, and the reel
+    does not fail` — **D-050 steps 1 and 3, quoted: "The reel does not fail, and the shot is never
+    cut."** The second review found this check previously said the opposite. **Step 2 — discarding
+    the frame and falling back to `text-to-video` — is `reel-render`'s**, because it is a clip call;
+    **step 1's repair is an image call and is this feature's.**
 23. `the image compiler puts the style contract in every outgoing prompt` — D-069.
 24. `the validator refuses a malformed call rather than flagging it` — D-071, I-19.
 25. `total image calls never exceed Config A's ceiling of 6` — D-061.
 26. `a reel's rows share one correlation_id and the cap reads SUM(cost_cents) over that group` —
     D-081.
 27. `a reel whose plans both breach $3.00 leaves one reel.plan row and no keyframes row` — D-083,
-    D-063.
-28. `a refused reel writes a question to QUESTIONS.md` — D-014, I-1.
+    D-063, and the estimate is computed **from the winning plan, never from the brief**, which is the
+    alternative D-083 rejects by name.
+28. `a refused reel writes a question to QUESTIONS.md` — D-014, I-1. **Which repository's
+    `QUESTIONS.md` is Q18's open point**; until it is answered this check asserts the write happens,
+    not where it lands.
 29. `every keyframe exists on disk under the configured root and is a readable image` — D-086, D-087.
 30. `no image file is tracked by git` — D-087.
 31. `the journey passes with the artifact path unset and again with it pointed elsewhere` — D-086.
-32. `no schema type or field is named beat or beats` — D-070.
+32. `no schema type or field is named beat or beats` — D-070, a grep over live source and schemas.
 33. `the run passes with every provider key unset` — the whole point.
+34. `the same brief and the same axis produce the same two plans twice` — D-062's temperature-0
+    replay.
+35. `the plan score contains no term capable of returning a rejecting value` — D-064, I-16.
+36. `the same two plans score identically twice` — D-064's replay test.
+37. `the plan score is never given the two plans in one request` — D-064.
+38. `zero Gate 0 survivors costs one informed repair call and then the reel fails` — D-064, D-047's
+    ladder unchanged in shape. **Absent from the previous list entirely.**
+39. `every claimRef in the prose appears in exactly one unit` — D-073.
+40. `the same prose and the same target produce the same units twice` — D-073's determinism test.
+41. `the two plans of one reel carry identical prose and may carry different unit counts` — D-073.
+42. `a narration unit referenced by two shots fails validation` — D-057's guard, named by D-070.
+43. `a Phase 1 style contract carrying image references fails validation` — D-069.
+44. `two reels in one world planned against one contract version record the same contract id` —
+    D-069.
+45. `removing an entry from the standing policy does not retroactively change an already-planned
+    reel's recorded criteria` — D-068, and the reason the table is versioned.
+46. `a plan whose mustNotShow is smaller than the union is rejected before any paid call` — D-068.
+47. `no Phase 1 reel plans more than 4 image calls` — D-027; a plan of 5 or 6 means subject-keying or
+    the config has drifted. Check 25's ceiling of 6 is the *receipt* limit, not the *plan* limit.
+48. `the witness call's inputs contain no manifest field, enforced at the port` — D-042, I-8. The
+    port takes the observation's inputs as typed fields rather than a free-text prompt the manifest
+    could be serialised into.
+49. `Gate 1S's suspicion check excludes FLF2V pairs` — D-049, and T-2 warns about its behaviour.
+50. `no embedding score alone produces a fail` — D-049, I-16.
 
 **The three least confident decisions.**
 
 1. **The splitter as a module rather than its own feature.** D-073 settled it, and the discomfort is
-   real: the splitter decides where shots begin, which is close to a product decision, and it now has
-   no journey of its own. **Named seam if it proves too big:** it already has its own directory and
-   its own contract, so promoting it to a feature later costs a file move, not a rewrite.
+   real: the splitter decides where shots begin, which is close to a product decision, and it has no
+   journey of its own. **Named seam if it proves too big:** it already has its own directory and its
+   own contract, so promoting it later costs a file move, not a rewrite.
 2. **The stand-in writing real picture files rather than holding objects in memory.** It makes the
    journey touch the filesystem, which is slower and one more thing to go wrong. Chosen because paths
    are this half's entire output to `reel-render`, and a path to nothing would let every path bug
@@ -340,59 +402,67 @@ check is owned by the slice that produces it** (Gate 4), so no slice ships unpro
 3. **Two job kinds rather than three.** `reel.plan` and `reel.keyframes`, with the splitter and the
    epistemic layer inside the plan job. A third job for the script preparation would give finer
    restart granularity. Not taken because both are free and fast, and a job boundary between them
-   would separate the script from the plan that is derived from it for no gain. Recorded because
+   would separate the script from the plan derived from it for no gain. Recorded because
    `reel-render` will add its own kinds and may want the symmetry.
 
 ## Gate 4 — Slices
 
-**Every slice carries its own checks.** The review found that the previous shape put all of them in
-the last slice, so a mistake in slice 4 would have surfaced after three more were built on top of it.
-The check numbers refer to Gate 3's list.
+**Every slice carries its own checks, and every check is produced by the slice it is assigned to.**
+The first review found all checks sitting in the last slice. The second found three assigned to
+slices that could not produce them — **Slice 2 was given checks 26 and 27, which need plans that do
+not exist until Slice 6**, and Slice 6 depended on `rank.ts` whose proof sat in Slice 8. Both are
+corrected below. The check numbers refer to Gate 3's list.
 
-- [ ] **Slice 1 — the shapes, and a schema that refuses bad input.** Every type in
-      `packages/contracts`: the script handover (D-067), `ScriptView` (D-085), the style contract
-      (D-069), `PlanFork` with its closed axis (D-061, D-062, D-078), `LanguageModelPort` with
-      `StructuredCall` on it and `ModelReceipt` (D-006, D-005, D-084), `Pot` (D-082). Plus the
-      migrations, `reel.plan` and `reel.keyframes` registered, and the `degradation` table, which is
-      a table because I-4 requires it queryable.
-      **Proves: 8, 32** — and that each schema rejects a fixture built to violate it. Not a layer
-      with nothing to show: the checks are that the shapes refuse what they should refuse.
+- [ ] **Slice 1 — the shapes, and the refusals they enforce.** Every type in `packages/contracts`:
+      the script handover (D-067), `ScriptView` (D-085), the style contract (D-069), `PlanFork` with
+      **D-062's ratified axis enum** (D-061, D-062, D-078), `LanguageModelPort` with `StructuredCall`
+      on it and `ModelReceipt` (D-006, D-005, D-084), `Pot` (D-082). Plus the migrations,
+      `reel.plan` and `reel.keyframes` registered, and the `degradation` table, which is a table
+      because I-4 requires it queryable.
+      **Proves: 8, 32, 42, 43** — two greps and **two schema refusals**, which is what stops this
+      being a layer: a narration unit referenced by two shots and a style contract carrying image
+      references must both fail validation here, before anything consumes them.
 
 - [ ] **Slice 2 — tracer bullet.** Submit a brief; the worker claims a `reel.plan` row and writes an
-      empty plan record; admission refuses an over-cap reel **before any row exists**.
-      **Proves: 26, 27, 28.**
+      empty plan record; admission refuses a reel **before any row exists** when the brief alone is
+      already over the daily or seed ceiling.
+      **Proves: 28.** Checks 26 and 27 moved to Slice 6 — they need a chain and a winning plan, and
+      estimating from the brief is what D-083 rejects by name.
 
 - [ ] **Slice 3 — the stand-in provider.** Real picture files under the configured root, scripted
       structured answers, scripted witness observations, receipts that cannot omit `fake` — including
       receipts for the free calls.
-      **Proves: 10, 29, 30, 31, 33** (33 re-run at the end, but first proved here).
+      **Proves: 10, 29, 30, 31, 33.**
 
 - [ ] **Slice 4 — the splitter** (D-073). Prose to narration units at a target count, never splitting
-      a sentence.
-      **Proves: 17, 18.**
+      a sentence, deterministically.
+      **Proves: 17, 18, 39, 40.**
 
 - [ ] **Slice 5 — the epistemic layer and the narrowed view** (D-067, D-068, D-085). `mustShow`
-      computed by code; `mustNotShow` as standing policy unioned with the reel's own; and the planning
-      module compiling only against `ScriptView`.
-      **Proves: 5, 6, 7.**
+      computed by code; `mustNotShow` as the standing policy unioned with the reel's own, against a
+      recorded policy version; and the planning module compiling only against `ScriptView`.
+      **Proves: 5, 6, 7, 45, 46.**
 
-- [ ] **Slice 6 — the plan forks and closes.** Two plans on a declared axis at temperature 0 (D-061,
-      D-062); **Gate 0**, counting only, four reject conditions (D-063); the plan score with the
-      reconciler role (D-064); the loser recorded and never promoted (D-065).
-      **Proves: 3, 11, 12, 13, 14, 15, 16, 19.**
+- [ ] **Slice 6 — the plan forks and closes.** Two plans on D-062's declared axis at temperature 0
+      (D-061, D-062); **Gate 0**, counting only, four reject conditions (D-063); the plan score with
+      the reconciler role, no rejecting term, each plan asked independently (D-064); the loser
+      recorded and never promoted (D-065); the zero-survivor ladder (D-064, D-047); subject ranking,
+      because Gate 0's fourth condition estimates cost from it (D-029, D-063).
+      **Proves: 3, 4, 11, 12, 13, 14, 15, 16, 19, 26, 27, 34, 35, 36, 37, 38, 41, 44, 47.**
 
 - [ ] **Slice 7 — prompts and the refusal.** The image compiler applying the style contract (D-069)
-      and the boundary validator that refuses rather than flags (D-071, I-19). Adds the two missing
-      `drift` edges — `pipeline → domain` and `pipeline → providers`.
+      and the boundary validator that refuses rather than flags (D-071, I-19).
       **Proves: 9, 23, 24.**
 
-- [ ] **Slice 8 — pictures and their gates.** L2, Gate 1's four steps, Gate 1S, best-of-2 and the
-      score, the zero-survivor ladder and the set-consistency stop.
-      **Proves: 2, 4, 20, 21, 22, 25.**
+- [ ] **Slice 8 — pictures and their gates.** L2, Gate 1's four steps with the port carrying the
+      observation's inputs as typed fields (D-042, I-8), Gate 1S including its FLF2V exclusion
+      (D-049), best-of-2 and the score, the zero-survivor ladder and D-050's repair call.
+      **Proves: 2, 20, 21, 22, 25, 48, 49, 50.**
 
 - [ ] **Slice 9 — the journey, end to end.** Every check above in one run, with every provider key
       unset.
       **Proves: 1, and re-runs all of them together.**
+
 
 **Moved to `reel-render` by D-080.** What used to be slices 8, 9 and 10 — L3 and Gates 2 to 5, the
 take ladder and the still-hold, the narration audio and captions, and the one-pass assembly with
@@ -425,9 +495,12 @@ this repository **stops tracking the engine features** once they move, which ans
 should be written up as a decision.
 
 **Not blocking.** **Q9** (the real fal video rate) gates the *paid* feature that follows this one.
-**O-20 / M-8** left with `reel-render` — expansion mode is a setting on the video call. **M-1, M-2,
-O-4 and M-7** are measurements this feature makes *reachable*: once the stand-in path runs, swapping
-one provider setting turns them from questions into numbers.
+**O-20 / M-8** left with `reel-render` — expansion mode is a setting on the video call. **M-2 and
+M-7 also left with it**: M-2 is fal concurrency and M-7 is what H3 returns, both video questions,
+and the second review caught this paragraph still claiming them. What this feature genuinely makes
+reachable is **M-1** (gate pass rate) and **O-4** (which image model), since both need the stand-in
+path running and one provider setting changed. **O-21** — which axis is the default — is open and
+Slice 6 needs a value; D-062's enum is closed, so the default is a config choice inside it.
 
 
 ## Gate review — 2026-09-12, adversarial reviewer, evidence pack only

@@ -1449,3 +1449,52 @@ to the engine repository or the purity argument loses its enforcement. Eleven or
 homes across the two features. **And `.dependency-cruiser.cjs` must be in the next pack** — two
 reviews have now asked for it and been unable to rule out that one of the missing edges already
 exists there.
+
+## 2026-09-12 — session 06, the second review's findings fixed, and a defect neither reviewer could see
+
+**Changed.** `reel-engine.md`: the fabricated enum, the dead model role, the inverted check, Gate 1's
+two overclaims, the boundary-rule paragraph, the banner, the `Decisions:` field, the stale
+measurements, and the check list from 33 to **50**. `reel-render.md`: its `Decisions:` field and
+D-050's ownership split.
+
+**Observed.**
+
+- **The file both reviewers asked for and neither got changes the answer.** `.dependency-cruiser.cjs`
+  holds **seven** rules, not five — including `contracts-are-a-leaf` and `no-circular`, which no
+  reviewer knew existed — and it matches **resolved paths**, not import strings. That matters twice
+  over: it *can* express the two missing edges, and it *can* express an intra-package rule, which is
+  the thing `drift.mjs` structurally cannot do and which D-034 and D-073 both need.
+- **And `depcruise` is not installed, so none of those seven rules has ever run.** `drift.mjs` guards
+  the call with `existsSync(node_modules/.bin/depcruise)` and silently skips. So the repository's
+  boundary enforcement is **weaker than either review believed**: five weak specifier-prefix edges
+  running, seven path-based rules configured and dead. Neither reviewer could have found this — the
+  config was withheld from both packs, and the second one said so twice.
+- **The three exact fixes were copied out of the decision text, not retyped.** The enum is D-062's
+  four rows: `shotCount | order | canonicalSubject | angle`. Check 22 now quotes D-050 step 3
+  directly. `'splitter'` is gone from the role list because D-073 makes the splitter code.
+- **Eleven orphaned clauses became seventeen checks**, numbered 34 to 50, because several ratified
+  clauses carry more than one test. **D-064's zero-survivor path — which appeared in no slice and no
+  check at all — is now check 38.**
+- **Two slice assignments were impossible and are corrected.** Slice 2 held checks 26 and 27, which
+  need a chain and a winning plan that do not exist until Slice 6; estimating from the brief instead
+  is the alternative **D-083 rejects by name**. Subject ranking moved into Slice 6, where Gate 0's
+  fourth condition actually uses it, rather than sitting in Slice 8 three slices later.
+- **Gate 1 stopped claiming something false.** It said the paying part *"is not built here"*. It is —
+  in the same package as the stand-in, chosen by a setting. The claim that survives is narrower and
+  checkable: **nothing reaches outside the machine and nothing reads a secret**, proved by running
+  with every secret removed. The first review called this out and the rewrite had asserted it
+  *harder* instead of fixing it.
+- **A gap, not an overlap, and gaps are worse.** D-050 step 1 — the one repair image call — belonged
+  to neither feature. It is `reel-engine`'s, because it is an image call; step 2's fallback is
+  `reel-render`'s, because it is a clip call. Both feature files now say so, and their `Decisions:`
+  ranges are disjoint for the first time.
+
+**Why.** The second review found three defects in a rewrite made hours earlier, and all three were
+the same error: **writing from memory of a ratified document instead of from the document.** The
+enum was a four-row table read in the same session. The fix is procedural, not attitudinal — for
+anything a decision already fixes, copy the text across rather than restate it.
+
+**Next.** A third review, with `.dependency-cruiser.cjs` in the pack this time. Two open items the
+owner should see first: **`depcruise` is uninstalled here**, so seven rules are dead in this
+repository today; and **Q18's one remaining point** — how the engine repository reads `DECISIONS.md`
+— is a live bar (c) on approval and needs an answer before the gates can pass.

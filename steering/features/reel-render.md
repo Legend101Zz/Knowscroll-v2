@@ -6,7 +6,7 @@ authority: plan
 # reel-render — approved stills become a finished video, for $0
 
 Status: planned
-Decisions: D-080 (the split), D-008, D-014, D-015, D-019, D-023, D-025, D-036, D-041…D-059, D-071, D-072
+Decisions: D-080 (the split), D-008, D-014, D-015, D-019, D-023, D-025, D-036, D-051…D-059, D-071, D-072, and **D-050 step 2 only**
 Gates: product pending · architecture pending · program-design pending · slices pending
 
 > **Created 2026-09-12 by D-080**, which cut the engine in two. `reel-engine` ends with approved
@@ -21,6 +21,10 @@ Gates: product pending · architecture pending · program-design pending · slic
 Everything after the stills are approved:
 
 - the clips — one clip per shot, made from an approved still
+- **D-050 step 2 only**: when a picture fails the set-consistency check and no repair slot is free,
+  the frame is discarded and its shot falls back to `text-to-video`, with the reel recording that it
+  was made worse. **Step 1 — the one repair image call — is `reel-engine`'s**, because it is an image
+  call. The second review found this step belonged to neither feature.
 - Gates 2, 3, 4 and 5, and the take ladder when a clip fails one
 - holding a shot as a still when the takes run out, and writing down that it happened
 - the narration audio and the word timings the captions are cut from
@@ -30,7 +34,10 @@ Everything after the stills are approved:
 ## What is not in it
 
 The plan, the two storyboards and their filter and score, the keyframes, Gate 1 and Gate 1S, the
-splitter, and the epistemic layer. Those are `reel-engine`'s.
+splitter, and the epistemic layer. Those are `reel-engine`'s — and so is **D-041 to D-050**, which
+an earlier version of the `Decisions:` line above wrongly claimed while this section disclaimed it.
+The two features' decision ranges are now disjoint, which matters because `pnpm state` reads that
+field as a string and cannot see a contradiction between it and the prose beneath it.
 
 ## What it needs before its gates can be written
 
