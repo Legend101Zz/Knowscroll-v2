@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-089 (scope: D-060, D-080, D-088, D-089)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-090 (scope: D-060, D-080, D-088, D-089)
 Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES REQUIRED 2026-09-12 (2nd review) · program-design CHANGES REQUIRED 2026-09-12 (2nd review) · slices CHANGES REQUIRED 2026-09-12 (2nd review)
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -26,8 +26,10 @@ Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES 
 > adversarial review. Three consequences this document must carry rather than imply: `pnpm journey`
 > will not run here, so the Evidence section below is machinery that moves with the file; check 28's
 > `QUESTIONS.md` is in *this* repository while its test is in the other; and **Q18's one open point**
-> is how the engine repository reads `DECISIONS.md`, which does **not** move. Q18's other points are
-> answered: no proof comes back and no steering script is copied.
+> was how the engine repository reads `DECISIONS.md`, which does **not** move — answered by **D-090**:
+> a submodule at `steering-ref/`, pinned to a commit, with a staleness check that runs **both ways**,
+> because this repository was found eleven commits ahead of its remote and a pin can only read what
+> the remote has. **Q18 is closed**, so no open question blocks these gates.
 >
 > **The paid path is a separate, later feature.** It is gated on Q9 and on this one's proof.
 > Scope note: the owner scoped this repo's current work to the reel creation engine, its pipeline
@@ -489,10 +491,9 @@ none
 **None blocking the gates.** Every decision this feature needs is made — D-077 through D-088 closed
 the last of them, and **Q17 is answered**.
 
-**Q18 blocks the first file, not the gates.** D-088 moved the code to its own repository; Q18 is how
-that repository reads these decisions and how its test result is recorded. The owner has since said
-this repository **stops tracking the engine features** once they move, which answers most of it and
-should be written up as a decision.
+**Q18 is closed.** D-089 settled that this repository stops tracking these features, and **D-090**
+settled how the engine repository reads the decisions: a git submodule, read-only, pinned to a
+commit. No open question blocks these gates.
 
 **Not blocking.** **Q9** (the real fal video rate) gates the *paid* feature that follows this one.
 **O-20 / M-8** left with `reel-render` — expansion mode is a setting on the video call. **M-2 and
