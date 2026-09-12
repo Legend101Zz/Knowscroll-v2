@@ -3552,3 +3552,111 @@ any stage constructs a client of its own. All three are scoped to type names and
 and will always contain the prose.
 
 ---
+
+## D-078 | 2026-09-12 | L1 returns a `PlanFork` that carries its own axis, not a bare pair of manifests
+
+**Chose.** `planReel` returns **`PlanFork`** — `{ axis: PlanVaryOn, a: KeyframeManifest, b: KeyframeManifest }`
+— declared in `packages/contracts`. `PlanVaryOn` is the closed enum D-062 requires. Gate 0, the plan
+score, and the `storyboard` table all read the axis **from the returned object**, never from a
+parameter passed alongside it.
+
+**Why.**
+
+**D-062 requires the axis to be *declared*, and only this shape makes the declaration unforgeable.**
+The rule is that two storyboards differ on **one declared axis from a closed enum** at temperature 0.
+A bare pair satisfies the *count* and says nothing about the *axis*, so the declaration survives only
+as discipline — a field someone must remember to set on the side. Carrying it in the return type
+makes "which axis did these two differ on?" answerable from the value itself, which is what every
+downstream consumer actually needs.
+
+**It corrects a signature that contradicted a ratified decision.** Gate 3 of `reel-engine` wrote
+`planReel(...): Promise<KeyframeManifest>` — **one** manifest — while **D-061** had already ratified
+two storyboards from two structured calls. The signature was simply wrong, and it was written after
+the decision. This entry settles the replacement rather than leaving the correction shapeless.
+
+**Rejected.**
+
+**`Promise<[KeyframeManifest, KeyframeManifest]>`** — a tuple. It enforces exactly two in the type,
+which is genuinely good, and it leaves the axis homeless: Gate 0 and the plan score must be told
+separately what the pair differs on, and `reel-engine`'s assertion 15 would then verify a fact the
+type already guarantees while the fact that matters goes unchecked.
+
+**`Promise<KeyframeManifest[]>`** — an array. Survives a Phase 2 that wants three storyboards, and
+allows one or five today. **D-061 becomes a convention rather than a type**, and I-20 — fork where it
+is free, converge before it is not — loses the cheapest guard it could have had.
+
+**Passing the axis as a separate argument or field beside the pair** — the shape that looks smallest
+and is the one that rots. Two values that must agree, with nothing requiring them to.
+
+**A cost accepted.** This is a third type in `packages/contracts` for what is, structurally, a pair
+plus a string. It is worth it only because the string is the one D-062 calls "declared", and a
+declaration that lives outside the thing it describes is not a declaration.
+
+**Consequence for Phase 2, recorded now.** If the horizontal branch case ever wants more than two
+plans, `PlanFork`'s `a`/`b` is the shape that has to change, and it will change loudly — every
+consumer breaks at compile time rather than silently reading `[0]` and `[1]`. That is the intended
+failure mode, not an oversight.
+
+**Confirmed-by.** The type `PlanFork` is declared in `packages/contracts/src` and its `axis` field is
+typed as `PlanVaryOn`, asserted over live source. `reel-engine`'s journey assertion 15 — exactly two
+storyboards exist and exactly one is selected — reads both manifests from the returned `PlanFork`. A
+test that the `storyboard` table's persisted rows carry the same axis value the `PlanFork` returned,
+so the axis cannot be lost between L1 and the record. All three are scoped to type names, field names
+and live source, and **exempt `steering/DECISIONS.md`, `steering/JOURNAL.md` and `docs/`**.
+
+---
+
+## D-079 | 2026-09-12 | `pnpm drift` holds `steering/` to a closed front-matter vocabulary and `docs/` only to presence
+
+**Chose.** Two rules where there was one. Under **`steering/`**, `status:` must be one of
+`current | superseded | archived` and `authority:` one of
+`product-vision | architecture | research | plan | reference | design` — the existing closed enums,
+unchanged. Under **`docs/`**, both keys must be **present and non-empty**, and their values are not
+constrained. The duplicate-`current`-authority collision check (Failure A) keeps running over both,
+because it triggers on the literal value `current`, which either tree may still use.
+
+**Why.**
+
+**The closed vocabulary was never ratified, and the repo has been voting against it for weeks.**
+`CLAUDE.md` requires that every file under `docs/` and `steering/` carry `status:` and `authority:`.
+It **does not say what the legal values are** — `scripts/drift.mjs` decided that alone. Once the CRLF
+bug was fixed and the check could actually run, 79 problems remained and **52 of them are two
+values**: `status: proposed` on 32 documents and `authority: architecture-proposal` on 20. That is
+not drift. That is a register the rule never admitted.
+
+**The two trees are different kinds of thing and only one is machine-read.** `steering/` is parsed
+and acted on by the scripts — it is the state a future session trusts, and a closed enum there is
+what makes `STATE.md` legible. `docs/` is prose whose front matter is **descriptive**, and some of
+the most useful values are sentences: `authority: none — a session record, not a decision` tells a
+reader exactly what they are holding, and normalising it to `reference` would **delete information**
+to satisfy a check.
+
+**Presence is the part that was ever load-bearing for `docs/`.** A document with no front matter at
+all — `docs/research/KnowScroll-risks.md` today — genuinely cannot be placed by a future session.
+That failure is caught by requiring the keys. Constraining their values catches nothing beyond it.
+
+**Rejected.**
+
+**Widen the enums for both trees** — admit `proposed`, `research`, `draft` and the `*-proposal`
+authorities everywhere. Simplest, and it weakens `steering/` to buy nothing: no steering file wants
+those values, and `status:` there would stop being a clean three-state that `pnpm state` can reason
+about.
+
+**Normalise the 79 documents to the existing vocabulary** — keeps one tight enum, and rewrites front
+matter on 79 founding documents to values that say less than what they replace. It also treats the
+rule as right and the corpus as wrong, when the rule is the thing nobody ratified.
+
+**Drop the front-matter check for `docs/` entirely** — then a document with no front matter stops
+being caught, which is the one failure in that tree worth catching.
+
+**What this deliberately does not fix.** Seven problems survive by design and are real: six `docs/`
+files that carry `status:` and **no `authority:`**, and one that has no front matter at all. They are
+content, not vocabulary, and filling them in is a separate act with an owner's judgement in it.
+
+**Confirmed-by.** `node scripts/drift.mjs` exits **non-zero** for a file added under `steering/` with
+`status: proposed`, and **zero** for the same front matter under `docs/` — the asymmetry is the
+decision, so the test is the pair, not either half. A file under `docs/` with `status:` and no
+`authority:` still fails. `scripts/drift.mjs` contains two distinct vocabulary rules keyed on the
+path, asserted over live source.
+
+---

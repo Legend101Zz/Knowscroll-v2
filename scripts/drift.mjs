@@ -20,8 +20,15 @@ const docFiles = [
   ...walk(join(ROOT, 'docs'), (p) => p.endsWith('.md')),
   ...walk(STEERING, (p) => p.endsWith('.md')),
 ];
+// D-079: two vocabularies, not one. `steering/` is machine-read — pnpm state parses it and a
+// future session trusts it — so its values stay a closed enum. `docs/` front matter is
+// descriptive prose, and some of its most useful values are sentences ("authority: none — a
+// session record, not a decision"); constraining them there would delete information to satisfy
+// a check. Presence is the part that was ever load-bearing for docs: a file with no front matter
+// cannot be placed by a future session, and that is still caught.
 const AUTHORITIES = ['product-vision', 'architecture', 'research', 'plan', 'reference', 'design'];
 const STATUSES = ['current', 'superseded', 'archived'];
+const isSteering = (f) => rel(f).replace(/\\/g, '/').startsWith('steering/');
 const currentByAuthority = new Map();
 
 for (const f of docFiles) {
@@ -31,10 +38,11 @@ for (const f of docFiles) {
     problems.push(`${rel(f)}: no front matter — every doc needs status: and authority:`);
     continue;
   }
+  const closed = isSteering(f);
   if (!fm.status) problems.push(`${rel(f)}: front matter has no status:`);
-  else if (!STATUSES.includes(fm.status)) problems.push(`${rel(f)}: status "${fm.status}" is not one of ${STATUSES.join(' | ')}`);
+  else if (closed && !STATUSES.includes(fm.status)) problems.push(`${rel(f)}: status "${fm.status}" is not one of ${STATUSES.join(' | ')} (steering/ is a closed vocabulary — D-079)`);
   if (!fm.authority) problems.push(`${rel(f)}: front matter has no authority:`);
-  else if (!AUTHORITIES.includes(fm.authority)) problems.push(`${rel(f)}: authority "${fm.authority}" is not one of ${AUTHORITIES.join(' | ')}`);
+  else if (closed && !AUTHORITIES.includes(fm.authority)) problems.push(`${rel(f)}: authority "${fm.authority}" is not one of ${AUTHORITIES.join(' | ')} (steering/ is a closed vocabulary — D-079)`);
 
   // Two `current` files claiming the same authority for the same SUBJECT is the ambiguity
   // Failure A describes ("which doc is current?"). Subject defaults to the filename stem,
