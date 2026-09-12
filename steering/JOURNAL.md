@@ -1099,3 +1099,66 @@ only evidence anyone has about what hermes actually is.
 **Next.** Unchanged: **the SDK and `hermes`, together.** C-11/O-9, `06-SDK-CLI-KNOWSCROLL.md`'s
 sketch, and the narrow hermes question above. Put the sequencing worry to the owner first —
 `reel-engine`'s slices 4–8 build machinery an adopted harness would have provided.
+
+## 2026-09-12 — session 06, the sequencing worry dissolves and one type turns out to be the whole seam
+
+**Intent.** The handoff's §2 named a sequencing worry as the first thing to put to the owner:
+`reel-engine`'s slices 4–8 build stage and gate machinery an adopted harness would have supplied, so
+the build may be ordered ahead of **C-11**, the question that decides its shape. The owner asked to
+start there.
+
+**Changed.** `steering/DECISIONS.md` gains **D-077**. `steering/features/reel-engine.md`: Gate 2's
+fake provider and its "Provider calls" and "Env keys" paragraphs, Gate 3's file locations and
+signatures, Gate 4's slices 1 and 3, two new assertions (21, 22), the Outcome list, the `Decisions:`
+header, and a session note. No code — gates are still unapproved and ritual 6 holds.
+
+**Observed.**
+
+- **The worry did not survive reading its own source.** `contentions.md`'s C-11 already records that
+  *"pi gives the shell; it never gives the core"*, that the Cut, the op vocabulary, the scheduler,
+  incremental render, gates and continuity *"exist in no surveyed harness"*, and — flatly — that
+  C-11 *"does not block L5 and it is not due until Phase 2."* Gate 0, the plan score, L2, Gate 1,
+  Gate 1S, L3 and Gates 2–5 are ours under every outcome. The handoff generalised from a true worry
+  about **one** slice to a false worry about **five**.
+- **One type was the entire seam.** `StructuredCall` — already present in Gate 3's `planReel`
+  signature as an injected parameter, and defined nowhere. **D-077** declares it once in
+  `packages/contracts`, harness-agnostic, so whichever harness C-11 picks arrives as an adapter in
+  `packages/providers`. The cost is recorded rather than discovered later: pi has no first-class
+  JSON-schema output, so under pi the adapter is the *inferred* `submit_result` workaround, and
+  C-11's own first spike question is the unrun measurement of it.
+- **The feature could not have run as specified, and the reason it hid is worth more than the fix.**
+  Gate 2 listed three things the fake provider returns — MP4s, `WitnessObservation`s, receipts — and
+  **no structured text responses**. But L1 must produce two storyboards before Gate 0 has anything to
+  filter (D-061, D-063), and D-064's plan score needs the reconciler's answers. The phrase that hid
+  it was *"no provider calls that cost money"*, which is **true** of an M3 call — the token plan
+  covers it. **The binding constraint was never the price; it was the key.** Gate 2's own closing
+  assertion, that a run with every provider key unset must pass, is what made it a defect rather than
+  a preference, and nothing else in the gate would have caught it.
+- **A second defect, one line away.** Gate 3's `planReel` returned **one** manifest while D-061 says
+  two storyboards. Ratified decision versus written signature, and the signature was wrong.
+  Corrected to two, and **the shape deliberately left open** — pair, array, or a `PlanFork` carrying
+  the axis is slice 5's call with the owner. Recording the correction without also making the shape
+  choice is the distinction this repo learned the hard way on 2026-09-12.
+- **A third, smaller.** Structured calls had no receipt. **$0 is a cost, not an absence** — a run
+  that made four plan calls must be able to say so, and the fake receipt rule (`fake: true` cannot be
+  absent) applies to them identically.
+- **A sixth environment lesson, and it nearly produced a false alarm.** `sed`, `awk` and `grep` in
+  this Git Bash **strip `\r` on read**, so every line-ending check through them reports LF and is
+  worthless. This session briefly concluded that `Edit` had written LF into a CRLF file and started
+  to "normalise" it. Raw byte counts — `tr -cd '\r' | wc -c` against `tr -cd '\n' | wc -c` — showed
+  369/369 and 3554/3554: both files were fully CRLF and `Edit` had preserved them throughout. **Check
+  line endings by counting bytes, never with a line-oriented tool.**
+
+**Why.** Three of the four items above are the same failure the handoff's §5 already named: a defect
+found not by a check but by writing the next thing down carefully enough that the previous thing had
+to be true. The fourth is the inverse — a worry inherited from a handoff and believed without reading
+the document it summarised. **A handoff is a pointer, not a finding.** C-11 had already answered the
+load-bearing half, in writing, for a day.
+
+**Next.** Unchanged in substance and now better ordered. **Point 4 of this session's agenda is the
+real blocker and nothing in it is technical:** both features' Gates 1–4 are written by their author
+and ritual 6 forbids an implementation file until an *adversarial reviewer* approves them. Until that
+happens, `reel-engine` reading "Ready" in STATE is not ready. After that: the free measurements
+(**M-7**, one ffprobe; **M-8**, one schema read — both $0 and both still open), then **T-11/Q15**,
+where the drift edge two decisions rest on does not exist on a tool that cannot run on this machine.
+**C-11 and `hermes` are not urgent**, which is this session's actual result.

@@ -6,7 +6,7 @@ authority: plan
 # reel-engine — a reel is made end to end, through every gate, for $0
 
 Status: planned
-Decisions: D-001, D-002, D-005, D-006, D-007, D-008, D-014, D-015, D-023…D-072 (scope: D-060)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-008, D-014, D-015, D-023…D-072, D-077 (scope: D-060)
 Gates: product pending · architecture pending · program-design pending · slices pending
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
@@ -102,20 +102,45 @@ enforce it.
 D-065), `style_contract` (versioned, per world — D-069; **authored by `reel-script`, read here**), `depiction_policy` (versioned — D-068). `degradation` is its own table rather than a column because I-4
 requires it to be **queryable** — "every reel with a held shot" must be a query, not a scan of JSON.
 
-**Provider calls.** In this feature, **none that cost money.** `packages/providers` gains a
-`FakeProvider` selected by configuration, which:
+**Provider calls.** In this feature, **none at all** — no video, no image, and **no model call
+either.** The earlier wording here was "none that cost money", which is true of an M3 call, since
+the token plan covers it, and that is exactly how the gap below hid: a structured plan call costs
+nothing and still needs a credential, so it would have failed the keyless assertion this gate ends
+with. `packages/providers` gains a `FakeProvider` selected by configuration, which:
 
 - returns **real MP4 files** produced locally by ffmpeg (`color` source, known duration, known
   geometry), so Gate 2's ffprobe/blackdetect/freezedetect and all of L5's conform-and-assemble run
   against genuine bytes rather than a stub;
 - returns **scripted `WitnessObservation` objects**, so a journey can drive a gate to accept, to
   fail on a veto, to fail best-of-2 twice (D-047), or to fail set-consistency (D-050), on purpose;
+- **answers every `StructuredCall` with a scripted object that satisfies the schema it was asked
+  for.** This is the half the first draft of this gate omitted, and without it the feature cannot
+  run: L1 needs **two** storyboards to exist before Gate 0 has anything to filter (D-061, D-063),
+  and D-064's plan score needs the reconciler's answers to Gate 7's questions. Both are structured
+  model calls, neither costs money, and both need a key. The fake answers them by script, so a
+  journey can hand L1 two storyboards that differ on a chosen `planVaryOn` axis, or one Gate 0 must
+  reject, without a network;
 - records a receipt with `costUsd: 0` and a `fake: true` flag that **cannot be absent** — a receipt
   with neither a real `request_id` nor the flag fails validation, so a fake run can never be
-  mistaken later for a paid one.
+  mistaken later for a paid one. A structured call gets a receipt too: **$0 is a cost, not an
+  absence**, and a run that made four plan calls must say so.
 
-**Env keys.** None read. The fake provider needs no credential, and that is an assertion: a journey
-run with every key unset must still pass.
+**One port for every structured model call, and it is written before the harness is chosen**
+(**D-077**). `StructuredCall` — prompt and schema in, a validated object of that schema out — is
+declared once in `packages/contracts` and **injected** into every stage that needs a model to answer
+in a shape. `planReel(brief, call: StructuredCall)` below is the rule, not an example: **no stage
+constructs a model client and no stage names a provider.** This is D-006's one-port-for-vision move
+applied to the language model, and it is the only place in this feature the **C-11** harness question
+touches. It is settled here deliberately: C-11 records that *"pi gives the shell; it never gives the
+core"* and that it *"does not block L5 and it is not due until Phase 2"*, so whichever harness wins
+arrives as an adapter inside `packages/providers`. D-077 records the cost accepted — pi has no
+first-class schema output, so under pi the adapter is the inferred `submit_result` workaround, and
+nobody has measured it.
+
+**Env keys.** None read — **not for video, not for images, and not for the language model.** The
+fake provider needs no credential, and that is an assertion: a journey run with every key unset must
+still pass. That assertion is what makes the omission above a defect rather than a preference; it
+could not have passed against a real plan call, and nothing else in the gate would have said so.
 
 **Expected runtime path.**
 
@@ -150,7 +175,12 @@ sequenceDiagram
   spread across `if` statements cannot be asserted.
 - `packages/pipeline/src/rank.ts` — D-029's subject ranking and D-032's `varyOn`. Separate file,
   **no model call reachable from it**, because D-034's determinism test has to point at something.
-- `packages/providers/src/fake/*.ts` — the fake provider.
+- `packages/contracts/src/call.ts` — **`StructuredCall`, declared exactly once** (D-077). Its own
+  file rather than a line in `reel.ts`, because D-077's confirmation counts declarations across live
+  source and a one-file rule is the cheapest thing to assert. It names no provider and imports no
+  client; it is a function type.
+- `packages/providers/src/fake/*.ts` — the fake provider, including the **scripted `StructuredCall`
+  implementation** that lets L1, Gate 0's inputs and D-064's reconciler run with no credential.
 - `packages/domain/src/budget.ts` — admission. Called **before** enqueue, never after.
 - `apps/worker/src/reel.ts` — the runner. The only place that knows both a stage and a table.
 
@@ -163,8 +193,14 @@ export const RenderManifest:   z.ZodObject</* … */>;   // L5's document, D-059
 export const WitnessObservation: z.ZodObject</* … */>; // D-041, one type for still and clip
 export const Verdict:          z.ZodObject</* … */>;   // carries coverage, I-6
 
-// packages/pipeline/src/stages/plan.ts
-export function planReel(brief: Brief, call: StructuredCall): Promise<KeyframeManifest>;
+// packages/contracts/src/call.ts — the one port, D-077. Declared here and nowhere else.
+export type StructuredCall = <T>(prompt: string, schema: z.ZodType<T>) => Promise<T>;
+
+// packages/pipeline/src/stages/plan.ts — two storyboards, D-061; the axis is D-062's.
+// NOTE: this returned one manifest until 2026-09-12, which contradicts D-061 outright.
+// Corrected to two. The exact shape — a pair, an array, or a PlanFork carrying the axis —
+// is NOT settled and is slice 5's to decide with the owner.
+export function planReel(brief: Brief, call: StructuredCall): Promise<[KeyframeManifest, KeyframeManifest]>;
 
 // packages/pipeline/src/rank.ts
 export function rankSubjects(m: KeyframeManifest): RankedSubject[];  // no model, deterministic
@@ -229,11 +265,16 @@ D-020.
 - [ ] Slice 1 — contracts and tables: every schema in `packages/contracts` — the `Script` handover
       (D-067), the style contract (D-069), **two** keyframe manifests with `planVaryOn` (D-061,
       D-062), the render manifest (D-059) — plus the migrations, `reel.generate` added to
-      `JOB_KINDS`, and the `degradation` table, which is a table because I-4 requires it queryable
+      `JOB_KINDS`, and the `degradation` table, which is a table because I-4 requires it queryable.
+      **Also `StructuredCall` in `packages/contracts/src/call.ts` (D-077)** — the one port every
+      structured model call passes through, written here so slices 5, 6 and 7 are not waiting on
+      C-11, which is not due until Phase 2
 - [ ] Slice 2 — tracer bullet: submit a brief, the worker claims the job and writes an empty render
       manifest; budget admission refuses an over-cap reel before enqueue (I-1)
-- [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, receipts that
-      cannot omit `fake`
+- [ ] Slice 3 — the fake provider: real ffmpeg MP4s, scripted witness observations, **a scripted
+      `StructuredCall` that answers L1, Gate 0's inputs and D-064's reconciler with no credential**,
+      and receipts that cannot omit `fake` — including receipts for the structured calls, since $0
+      is a cost and not an absence
 - [ ] Slice 4 — **the epistemic layer, inside the engine** (D-067): claim-derived `mustShow`
       computed from the script by code; `mustNotShow` as standing policy ∪ per-reel additions
       (D-068); and **the `pnpm drift` edge D-034 has always required and nothing implements** —
@@ -263,6 +304,15 @@ D-020.
 19. `no schema type or field is named beat or beats` — D-070.
 20. `both compilers include the style contract in every outgoing prompt` — D-069.
 
+**Two assertions added by D-077**, which is also what closed Gate 2's fake-provider gap:
+
+21. `StructuredCall is declared in exactly one file` — D-077, a count over live source. More than one
+    declaration means the port has been forked, which is how a seam stops being a seam.
+22. `no file under packages/pipeline/src imports a provider or a model client` — D-077, the import
+    graph, widening assertion 4's `rank.ts` check to the whole package. This is the assertion that
+    catches a stage constructing its own client, which assertion 14 would only catch by failing
+    obscurely at runtime with a missing key.
+
 ## Outcome
 
 - [ ] A whole reel is produced end to end against the fake provider, and the ledger says $0.00
@@ -270,7 +320,8 @@ D-020.
 - [ ] Each failure ladder lands at the step the design names, and the receipts prove nothing
       downstream was attempted
 - [ ] The assembler is a pure function of its render manifest
-- [ ] The run passes on a machine with no provider credentials at all
+- [ ] The run passes on a machine with no provider credentials at all — **including no language
+      model key**, because every structured call goes through one faked port (D-077)
 
 ## Evidence (newest first; appended by `pnpm journey`, never typed by hand)
 
@@ -292,3 +343,27 @@ engine, its pipeline and its SDK, and asked for Gates 1–4 before the SDK quest
 adversarial reviewer rather than by their author, and ritual 6 forbids an implementation file until
 that happens. Found while writing Gate 2: **D-034 claims a `pnpm drift` rule that does not exist**;
 slice 4 adds it.
+
+**2026-09-12 — session 06.** Opened on the handoff's sequencing worry — that slices 4–8 build stage
+and gate machinery an adopted harness would have supplied, so the build might be ordered ahead of
+**C-11**, which decides its shape. **The worry did not survive reading C-11.** That section already
+records that *"pi gives the shell; it never gives the core"*, that the Cut, the scheduler,
+incremental render, gates and continuity *"exist in no surveyed harness"*, and that C-11 *"does not
+block L5 and it is not due until Phase 2."* Gate 0, the plan score, L2, Gate 1, Gate 1S, L3 and
+Gates 2–5 are ours under every outcome. **One type was the whole seam** — settled as **D-077**.
+
+**Three defects found while settling it, none by a check** — the same way §5 of the handoff describes
+finding the previous three:
+
+1. **Gate 2's fake provider could not run the feature.** It listed MP4s, `WitnessObservation`s and
+   receipts, and **not structured text responses** — yet L1 needs two storyboards before Gate 0 has
+   anything to filter, and D-064's plan score needs the reconciler's answers. Hidden by the phrase
+   *"no provider calls that cost money"*, which is true of an M3 call and irrelevant, because the
+   binding constraint is the **key**, not the price. Fixed here; the gate now says **none at all**.
+2. **Gate 3's `planReel` returned one manifest**, contradicting **D-061** outright. Corrected to two.
+   **The exact shape is deliberately left open** — pair, array, or a `PlanFork` carrying the axis is
+   slice 5's decision with the owner, not this session's.
+3. **Structured calls had no receipt.** $0 is a cost, not an absence; a run that made four plan calls
+   must say so. Slice 3 now requires it.
+
+Gates remain **written and unapproved**. Nothing here approves them.

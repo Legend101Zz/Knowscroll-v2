@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 74b8bf1  (2 uncommitted files)
+- **Commit:** a93a65a  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 76 (D-074, D-075, D-076, …)
-- **Last session:** 2026-09-12 — session 05g, hermes gets its three known facts
+- **Decisions:** 77 (D-075, D-076, D-077, …)
+- **Last session:** 2026-09-12 — session 06, the sequencing worry dissolves and one type turns out to be the whole seam
 
 ## Ready — work that is not waiting on anyone
 

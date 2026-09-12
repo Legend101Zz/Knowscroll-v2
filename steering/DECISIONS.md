@@ -3485,3 +3485,70 @@ how a figure is "described", which is the unrunnable kind of `Confirmed-by` that
 each had to be rewritten for.
 
 ---
+
+## D-077 | 2026-09-12 | Every structured model call goes through one `StructuredCall` port, defined before the harness is chosen
+
+**Chose.** A single port — `StructuredCall`, a function from a prompt and a schema to a validated
+object of that schema — declared **once**, in `packages/contracts`, and **injected** into every stage
+that needs a model to answer in a shape. `planReel(brief, call: StructuredCall)` is the existing
+example and becomes the rule: no stage constructs a model client, and no stage names a provider. The
+port is written **now**, in `reel-engine` slice 1, **before C-11 decides which harness runs behind
+it**.
+
+**Why.**
+
+**The harness question does not block this feature, and the repo already said so.** C-11's reweight
+is explicit that *"pi gives the shell; it never gives the core"* — the Cut, the op vocabulary, the
+scheduler, incremental render, gates and continuity *"exist in no surveyed harness"* and are ours
+under every outcome. The same section closes that C-11 *"does not block L5 and it is not due until
+Phase 2."* So the sequencing worry raised in the engine's handoff — that slices 4–8 build machinery
+an adopted harness would have supplied — is true of **none** of Gate 0, the plan score, L2, Gate 1,
+Gate 1S, L3 or Gates 2–5. It is true of exactly one thing: the type a structured call has.
+
+**One type is therefore the whole seam, and it is cheap to get right.** D-006 already routes every
+vision call through one port to one model; this is the same move for the language model, and it is
+the narrowest commitment that unblocks slices 5, 6 and 7. Deferring it instead would block most of
+the feature to protect a decision that is not due for a phase.
+
+**The port survives every candidate, which is the test a port has to pass.** C-11 records that the
+planner and the gates *"stay schema-shaped whatever runs the loop"*. The AI SDK offers schema-shaped
+output directly. pi does not offer it first-class — `sdk.md` has no JSON-schema output option and the
+workaround is an *inferred* terminal `submit_result` tool — so under pi the port is implemented by
+that workaround rather than by a native call. That is an adapter inside `packages/providers`, which
+is where adapters live.
+
+**And it is what makes the feature's keyless assertion reachable at all.** The fake provider answers
+the port. Because the port is one type rather than a client constructed at each call site, faking it
+is one implementation, not seven.
+
+**Rejected.**
+
+**Defer `StructuredCall` until C-11 is answered** — blocks slices 5, 6 and 7, which is most of the
+feature, and leaves slice 1 shipping a contracts package with a hole in it. It protects a Phase 2
+decision at Phase 1's expense.
+
+**Answer C-11 first, then build** — costs a session on a question C-11 itself defers to Phase 2, and
+the spike is three source-reading questions nobody has started. The build it would unblock is a build
+that makes no model call.
+
+**Let each stage construct its own model client** — the shape that has no seam at all. It would make
+the harness choice a change at every call site, and it would make the keyless run unprovable, since
+each site would read a credential.
+
+**A cost accepted, recorded so it is not rediscovered as a surprise.** This picks a schema-shaped
+port while the candidate C-11's reweight just promoted is the one candidate without first-class
+schema output. If pi wins, pi adapts to this port rather than the reverse, and the cost of that
+adaptation is **unmeasured** — C-11's first spike question (*can `pi-ai`'s `constrainedSampling`
+produce D-035's manifest against MiniMax-M3*) is exactly the measurement, and it is still unanswered.
+This entry does not pre-empt C-11; it constrains C-11's answer to arrive as an adapter.
+
+**Confirmed-by.** The type `StructuredCall` is declared in exactly one file under
+`packages/contracts/src`, asserted by a count over live source. A grep over `packages/pipeline/src`
+finds no import of any provider or model-client package — the same import-graph check
+`reel-engine`'s assertion 4 already makes for `rank.ts`, widened to the package. `reel-engine`'s
+journey assertion that the run passes with **every provider key unset** (Gate 2, "Env keys") fails if
+any stage constructs a client of its own. All three are scoped to type names and live source and
+**exempt `steering/DECISIONS.md`, `steering/JOURNAL.md` and `docs/`**, which are append-only records
+and will always contain the prose.
+
+---
