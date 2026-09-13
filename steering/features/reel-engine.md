@@ -7,7 +7,7 @@ authority: plan
 
 Status: blocked-on-human
 Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-090 (scope: D-060, D-080, D-088, D-089)
-Gates: product CHANGES REQUIRED 2026-09-12 (2nd review) · architecture CHANGES REQUIRED 2026-09-12 (2nd review) · program-design CHANGES REQUIRED 2026-09-12 (2nd review) · slices CHANGES REQUIRED 2026-09-12 (2nd review)
+Gates: product CHANGES REQUIRED 2026-09-12 (3rd review) · architecture CHANGES REQUIRED 2026-09-12 (3rd review) · program-design CHANGES REQUIRED 2026-09-12 (3rd review) · slices CHANGES REQUIRED 2026-09-12 (3rd review)
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
 > `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
@@ -680,6 +680,75 @@ overlap in ranges their own prose disclaims, and D-050's repair image call sits 
 **Not checkable from the pack, and still not supplied:** `.dependency-cruiser.cjs`, which `drift.mjs`
 delegates to when installed — so the five-edge count is exact for the fast pre-check only, and
 `pipeline → domain` may already be covered there. **This is the second review to ask for it.**
+
+
+## Gate review 3 — 2026-09-12, third pass, evidence pack with the boundary config included
+
+**Verdict: CHANGES REQUIRED on all four. Bars (a) and (c) fire.** Seventeen findings. The pack finally
+carried `.dependency-cruiser.cjs`, which reviews 1 and 2 both asked for.
+
+**What held.** **The quoting discipline.** The reviewer checked every enum and every quoted clause in
+checks 34–50 and the enums in 1–33 against source and found **every quotation accurate**. All three
+defects review 2 found were verified fixed: `PlanVaryOn` is D-062's ratified four, check 22 quotes
+D-050 step 3 correctly, the dead `'splitter'` role is gone. Gate 4's mapping was re-counted —
+4+1+5+4+5+19+3+8+1 = 50, each check in exactly one slice. Bar (b) verified clean. O-20/M-8 confirmed
+genuinely discharged: D-072's expansion mode is *"required on every fal **H3** call"*, a video
+setting, so it did leave with `reel-render`.
+
+**What broke, and the diagnosis is the valuable part.** *"The author stopped writing from memory of a
+decision's text and started writing from memory of the design. Same root cause, one layer up."* The
+new defects are not misquotations — they are **claims the design cannot deliver**.
+
+1. **The port cannot carry vision, and this is D-077's defect a third time.** D-006 is *"All **text
+   and vision** through one `LanguageModelPort`"* and its table routes the **Visual Witness and
+   keyframe judge** to `MiniMax-M3`, *"the only vision model"*. Gate 3's port is
+   `structured<T>(p: { prompt: string; schema; role })` — **no image input**. The witness judges a
+   still at Gate 1 step 3 (D-042) and cannot be called on this port. **D-084 exists because the
+   narrow signature could not carry what three decisions require; the material written to implement
+   D-084 recommitted the same defect one level down.**
+2. **Check 48 contradicts the signature 105 lines above it.** It asserts *"the port takes the
+   observation's inputs as typed fields rather than a free-text prompt the manifest could be
+   serialised into"*. The signature is `prompt: string`. The D-042 quote is accurate; the mechanism
+   offered cannot produce the check.
+3. **The boundary argument contradicts Q18's own closed answer.** `QUESTIONS.md:629` records that
+   `drift` **was rewritten in the engine repository** — *"because module boundaries can only be
+   checked where the code is"* — and **gained a `--prove` mode that writes a deliberate violation of
+   every rule and fails if any rule stays silent**, which is precisely the silent-pass failure Gate 2
+   spends a page arguing against. **That text was read in this session and quoted aloud, and Gate 2
+   was still written proposing a second, uninstalled checker without mentioning it.** The gate cites
+   Q18 four times and contradicts its recorded answer.
+4. **D-073's edge is still swapped in prose with no superseding entry** — review 2 said this and it
+   is unfixed. D-085 is scoped to D-034 by its own words. And the swap is only half-valid anyway:
+   *"the split module imports no cinematic **type**"* is type-granularity, while every
+   dependency-cruiser rule is `from:{path}` → `to:{path}`. Gate 3 also puts the cinematic types in
+   the same file as the script handover, so a path rule blocking one blocks what it needs.
+5. **Gate 1 tells the owner the reel always stops.** *"the record says so and the reel stops there"*
+   is D-047's ladder only; D-050 step 3 and D-027 both say it usually completes — and **the
+   document's own check 22 says so.**
+6. **Nine more homeless ratified clauses, after the pass whose purpose was to home eleven** — D-078's
+   axis-persistence test, D-062's schema rejection, D-027's 5th-call completion, D-049's receipt
+   presence, **D-084's own *"no module outside `packages/providers`"*** (check 9 covers only
+   `packages/pipeline/src`), D-086's `.gitignore` and escape tests, D-087's no-fixtures run, D-069's
+   id-in-every-receipt, D-068's recorded policy version.
+7. **I-15 appears nowhere** — *"one vision call per generated image, and everything downstream cites
+   it"*, whose two named consequences are that Gate 1's verdict carries its `WitnessObservation` on
+   **accept** and that the witness runs at temperature 0. Both are Slice 8's and neither is checked.
+8. **Checks 26, 27 and 13 moved to slices that also cannot produce them.** Slice 6 names no
+   admission, no estimate and no enqueue; 13 needs image receipts that first exist in Slice 8.
+9. **Slice 7's description does not contain the work Gate 2 assigns it** — two meanings of
+   "boundary" one page apart, the provider-call validator and the module rules.
+10. **D-091 absent; the two `Decisions:` fields still overlap** on D-014, D-015, D-023, D-050, D-071,
+    D-072 while the sibling asserts they are disjoint.
+
+**Bar (c) narrows to one thing the owner must rule.** Q17 and Q18 both verified closed. **O-21** —
+which `planVaryOn` is the default — is open, and the gate admits *"Slice 6 needs a value"*. The
+gate's argument that any value in a closed enum is safe and the choice is config is probably right,
+**but a document cannot grant itself that waiver.** One line in `QUESTIONS.md` naming a provisional
+default pending M-1 closes it.
+
+**Unverifiable from the pack, and load-bearing:** whether `depcruise` is actually uninstalled. The
+pack carries no `package.json`. Gate 2 asserts *"none of them has ever run"* as fact and rests its
+argument on it.
 
 ## Session notes
 

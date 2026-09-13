@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 1fbff48  (3 uncommitted files)
+- **Commit:** 996cc80  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 91 (D-089, D-090, D-091, …)
-- **Last session:** 2026-09-12 — session 06, the home directory in STATE.md was a Windows path bug
+- **Last session:** 2026-09-12 — session 06, third review: the quoting held, the design did not
 
 ## Ready — work that is not waiting on anyone
 

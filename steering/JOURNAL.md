@@ -1619,3 +1619,50 @@ should be audited for what it embeds**, and this one had been embedding an absol
 since the day it was written, in plain sight at the top of every session.
 
 **Next.** Unchanged — the third review's verdict.
+
+## 2026-09-12 — session 06, third review: the quoting held, the design did not
+
+**Changed.** `reel-engine.md` — third verdict recorded, gates marked CHANGES REQUIRED (3rd).
+
+**Observed.**
+
+- **The fix that worked, worked.** The reviewer checked every enum and every quoted clause in checks
+  34–50 against source and found **all of them accurate**. Copying from the decision text instead of
+  retyping from memory ended the fabrication class outright. Review 2's three introduced defects are
+  all verified fixed, and Gate 4's mapping re-counted to exactly 50 with no gaps or doubles.
+- **And the same error reappeared one level up, which is the finding worth keeping.** *"The author
+  stopped writing from memory of a decision's **text** and started writing from memory of the
+  **design**."* The new defects are not misquotations — they are **claims the design cannot
+  deliver**: a check asserting a typed-field port against a `prompt: string` signature 105 lines
+  above it; a boundary rule claimed expressible that the tool's own granularity forbids; Gate 1
+  describing an outcome its own check contradicts.
+- **The port cannot carry vision, and that is D-077's defect for the third time today.** D-006 is
+  *"All text **and vision** through one `LanguageModelPort`"* and routes the **Visual Witness and
+  keyframe judge** to M3, *"the only vision model"*. The signature I wrote takes `prompt`, `schema`,
+  `role` — **no image**. **D-084 exists because a narrow signature could not carry what three
+  decisions require, and the material written to implement D-084 repeated it.**
+- **The worst one is not a mistake of knowledge.** Q18's closed answer records that `drift` was
+  **already rewritten in the engine repository with a `--prove` mode** that writes a deliberate
+  violation of every rule and fails if any stays silent — exactly the silent-pass failure Gate 2
+  spends a page arguing against. **I read that text this session and quoted it to the owner**, then
+  wrote Gate 2 proposing a second, uninstalled checker without mentioning it. The gate cites Q18 four
+  times and contradicts its recorded answer. Reading something is not the same as carrying it into
+  the next thing written.
+- **Nine more homeless ratified clauses after the pass whose purpose was to home eleven** — including
+  **D-084's own** *"no module outside `packages/providers` constructs a model client"*, which check 9
+  narrowed to `packages/pipeline/src`. And **I-15 appears nowhere**, though both its named
+  consequences — the verdict carrying its observation on *accept*, the witness at temperature 0 — are
+  Slice 8's.
+- **Findings by round: 33, 20, 17.** Converging, slowly, and each round has introduced new defects
+  while fixing old ones. That is the number that decides whether a fourth pass is the right move or
+  whether the document is simply too large for one author to hold consistent.
+
+**Why.** Three rounds have now each produced a different failure at a different altitude: wrong
+citations, then wrong quotations, now wrong claims about a design the citations are accurate about.
+The reviews are not finding sloppiness; they are finding the limit of what one writer can keep true
+across 91 decisions, 50 checks and two features.
+
+**Next.** The owner's call: a fourth pass fixing all seventeen, or narrow to the **four bar-(a)
+items** that actually block approval and let the engine repository's real code surface the rest.
+**O-21 needs one line** from the owner — a provisional default axis pending M-1 — which is the whole
+of bar (c).
