@@ -1,7 +1,7 @@
 ---
 status: current
 authority: reference
-generated: 2026-09-12
+generated: 2026-09-13
 ---
 
 # STATE — read this first
@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 6387735  (2 uncommitted files)
+- **Commit:** d365dff  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 91 (D-089, D-090, D-091, …)
-- **Last session:** 2026-09-12 — session 07, the engine repository is built, and it can see only 76 of 89 decisions
+- **Last session:** 2026-09-12 — session 06, Q18 closed by another session, and a duplicate decision withdrawn
 
 ## Ready — work that is not waiting on anyone
 

@@ -1547,3 +1547,41 @@ session-start hook says so before every first turn. Then
 decision about CI, because every check over there runs locally and nothing enforces them on a
 push. And `reel-engine`'s gates, whose second review landed findings while this session ran —
 when they are approved the feature files move (D-089) and slice 1 is the schemas. Not before.
+
+## 2026-09-12 — session 06, Q18 closed by another session, and a duplicate decision withdrawn
+
+**Intent.** Close the last open question blocking the gates, then run the third review.
+
+**Changed.** `reel-engine.md`'s banner and `Decisions:` field. Nothing else — a **D-090 I had already
+appended was removed before commit.**
+
+**Observed.**
+
+- **This repository has two writers now, and I collided with the other one.** Session 07 was building
+  the engine repository and appending here at the same time. It had already written **D-090** (the
+  submodule) and **D-091** (the design documents are *copied*, not moved), and closed **Q18**. My own
+  D-090 took the same number and said less. It was removed before commit, so `DECISIONS.md` is
+  byte-identical to `6387735` and the append-only record was never broken. **The rule this earns:
+  read the tail of an append-only file immediately before appending, never from memory of its length.**
+- **Their entry is better than mine and the reason is empirical.** It adds a staleness check that runs
+  **both directions**, because the first file written over there hit the case all three of my options
+  missed: **this repository is twelve commits ahead of its remote**, so a submodule pin could read 76
+  decisions while 91 exist — **D-088 and D-089 among the missing, the two that say why the engine
+  repository exists at all.** A pin cannot reach what was never pushed, and a check that only asks the
+  remote cannot see the gap.
+- **Session 07 rewrote the boundary checker rather than copying it, and its `--prove` mode caught a
+  real defect immediately** — a doubled backslash collapsed while the file was being written, leaving
+  a regex matching any character where a literal dot was meant. **The rule read correctly and was
+  wrong.** That is the same class as this session's fabricated enum and inverted check: plausible
+  text, wrong content, invisible to its author.
+- **The third review stalled and was killed after ten minutes**, with no verdict, as it began pulling
+  decisions out of a 227KB file. Relaunched with instructions to look decisions up one at a time
+  rather than read the file whole, and to return a partial verdict rather than none. **The pack
+  finally contains `.dependency-cruiser.cjs`**, which two reviewers asked for and neither received.
+
+**Why.** The collision is worth more than the decision it cost. An append-only file with one writer
+is a record; with two it is a shared resource, and nothing in the ritual said so until today.
+
+**Next.** The third review's verdict. Then, whatever it says: **push this repository** — twelve
+commits are unpushed and the engine repository's pin can see none of them, which makes its submodule
+a pointer to a version of the project from before the engine was decided on.
