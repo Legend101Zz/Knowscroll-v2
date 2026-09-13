@@ -2,7 +2,7 @@
 // before `pnpm install` has ever been executed.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
-import { join, dirname, relative } from 'node:path';
+import { join, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,7 +74,12 @@ export const rel = (p) => relative(ROOT, p);
 export function parseFeature(path) {
   const text = read(path);
   if (!text) return null;
-  const slug = path.split('/').pop().replace(/\.md$/, '');
+  // basename, not split('/'): walk() builds paths with the platform separator, so on Windows
+  // split('/') splits nothing and every slug became the whole absolute path. That is how the
+  // owner's home directory came to be rendered throughout STATE.md and pushed to a public
+  // repository every session. `pnpm journey` is unaffected — it takes its slug from argv, not
+  // from here — so the damage was confined to what STATE.md displays and how features sort.
+  const slug = basename(path, '.md');
   const grab = (label) => text.match(new RegExp(`^${label}:\\s*(.+)$`, 'm'))?.[1]?.trim() ?? null;
   // NOTE the absent `m` flag. With it, `$` matches at every line end, so the lazy
   // `[\s\S]*?` satisfied the `(?=\n##\s|$)` lookahead at the FIRST newline and every section

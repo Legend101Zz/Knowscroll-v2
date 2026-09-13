@@ -1585,3 +1585,37 @@ is a record; with two it is a shared resource, and nothing in the ritual said so
 **Next.** The third review's verdict. Then, whatever it says: **push this repository** — twelve
 commits are unpushed and the engine repository's pin can see none of them, which makes its submodule
 a pointer to a version of the project from before the engine was decided on.
+
+## 2026-09-12 — session 06, the home directory in STATE.md was a Windows path bug
+
+**Changed.** `scripts/_lib.mjs#parseFeature` — one line, `basename(path, '.md')` instead of
+`path.split('/').pop()`. `STATE.md` regenerated.
+
+**Observed.**
+
+- **It was not a cosmetic choice, it was a bug, and it had been publishing the owner's home
+  directory every session.** `walk()` builds paths with the platform separator, so on Windows every
+  path is backslash-delimited; `split('/')` then splits nothing and `.pop()` returns the whole
+  string. **Every feature's `slug` was its full absolute path**, which is why `STATE.md` rendered
+  `C:\Users\<name>\Knowscroll-v2\steering\features\reel-engine` in its Ready list, its Blocked list
+  and its features table — and `STATE.md` is committed to a **public** repository on every run.
+- **The blast radius is smaller than it first looked, and saying so mattered.** I wrote a comment
+  claiming `pnpm journey <slug>` could never match a feature by name. **That is false** —
+  `journey.mjs` reads its slug from `argv` and builds a path from it directly, never touching
+  `parseFeature`. Checked before committing and the comment was corrected. A wrong explanation left
+  in the code is worse than no comment: the next reader inherits it as fact.
+- **What was genuinely affected:** what `STATE.md` displays, and the sort order of `allFeatures()`,
+  which sorted by a string beginning `C:\Users\…` for every entry and so was sorting by nothing.
+- **The fix is `basename`, not a cleverer split.** My first attempt was `split(/[\/]/)`, which is
+  wrong in a subtle way — an unescaped `/` inside the character class of a regex *literal* is a
+  parsing hazard, and the test showed it producing exactly the broken output it was meant to fix.
+  `node:path`'s `basename` already knows the platform's separators.
+- **The history keeps the leak.** Old `STATE.md` revisions still carry the path, and removing that
+  needs a rewrite of published history. Not worth it for a Windows username, but it is the reason to
+  fix this kind of thing before the first push rather than after the fourteenth.
+
+**Why.** The username is trivial. The pattern is not: **a generated file that is committed publicly
+should be audited for what it embeds**, and this one had been embedding an absolute filesystem path
+since the day it was written, in plain sight at the top of every session.
+
+**Next.** Unchanged — the third review's verdict.
