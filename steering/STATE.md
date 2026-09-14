@@ -11,14 +11,13 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** c92ed45  (3 uncommitted files)
+- **Commit:** 2e10287  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 106 (D-104, D-105, D-106, …)
-- **Last session:** 2026-09-14 — session 06 resumed, reel-contract's gates approved
+- **Last session:** 2026-09-14 — session 06 resumed, the engine repository's resolver fixed and the approved contract moved there
 
 ## Ready — work that is not waiting on anyone
 
-- **reel-contract** — planned, slice 1 of 5
 - **reel-render** — planned, slice 1 of ?
 - **reel-script** — planned, slice 1 of 9
 
@@ -37,7 +36,6 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| reel-contract | planned | 0/5 | — | |
 | reel-engine | blocked-on-human | 0/9 | — | |
 | reel-render | planned | 0/0 | — | |
 | reel-script | planned | 0/9 | — | |

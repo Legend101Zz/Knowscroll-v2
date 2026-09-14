@@ -2144,3 +2144,27 @@ design against something fixed.
 **Next.** The owner shares the contract with the orchestrator. Then: the engine repository's resolver fix and
 submodule bump; the D-105 move; and `reel-engine`'s fix pass, which inherits a long hand-off list from this
 contract.
+
+## 2026-09-14 — session 06 resumed, the engine repository's resolver fixed and the approved contract moved there
+
+**Intent.** The owner said do all three follow-ups: fix the engine repository's boundary resolver, move the approved
+contract there under D-105, and bump its pin.
+
+**Changed.** Here: `steering/features/reel-contract.md` removed (D-105). In the engine repository, commit
+`efd2a4e`: `.dependency-cruiser.cjs` gains `exportsFields: ['exports']`, and `drift --prove` gains a by-package-name
+probe. The contract is copied to its `docs/features/reel-contract.md`, with its pin bump to follow this push.
+
+**Observed.**
+
+- **The fix was proven against itself first.** With the new by-name probe and the old config, all 8 cross-package
+  rules reported SILENT and `--prove` exited 1 — inside the engine repository, not only in the scratch experiment.
+  With the one setting added, all caught and the legal shape clean both ways.
+- **The engine repository had no stated home for moved feature files.** `docs/features/` chosen, beside `docs/design/`,
+  and recorded there as a setup decision, since that repository's rules put setup choices in its own `S-` entries.
+- **Moving through a formatter needed a content check.** The engine repository formats markdown outside `docs/design/`.
+  The moved file was verified to keep all 15 headings, all 27 checks and every word of the original.
+- **D-105's `Confirmed-by` now holds here**: no `reel-contract.md` in `steering/features/`, and `pnpm state` no longer
+  lists it.
+
+**Next.** In the engine repository: the `S-` entry, the pin bump, its journal, `check.mjs` green, commit. Then
+`reel-engine`'s fix pass — step 4, put to the owner.
