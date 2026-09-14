@@ -4245,3 +4245,128 @@ that an input with an unsupported version produces a refusal result, not a throw
 named `lane`, `tier`, `deadlineClass`, `epoch` or `warm` exists in version 1's schemas.
 
 ---
+
+## D-096 | 2026-09-14 | Truth data stays in KnowScroll; the engine receives derived criteria and opaque claim ids
+
+**Chose.** Sources, claim content, truth states and exposure **stay in KnowScroll**. The **epistemic
+layer runs on the KnowScroll side, before the engine is called**: it computes the claim-derived
+`mustShow` from the script (D-034), unions the standing depiction policy with the reel's own
+`mustNotShow` additions (D-068), and computes the reel's truth state (D-074). **The engine receives**
+the narration prose with **opaque claim ids** on each sentence, the derived `mustShow` and
+`mustNotShow` **as given**, the depiction-policy version they were computed against, and the style
+contract. It never receives a source, a claim's text, or a truth state.
+
+**Supersedes:** **D-067**, on where the epistemic layer lives and on *"the full script crosses into the
+engine"*. **Re-affirms I-14.** D-034's substance is unchanged and now holds at the contract boundary:
+the engine receives criteria as given, may add cinematic criteria, and may never weaken or remove one.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**D-067's own reason stopped being true.** D-067 held that *"a full script reaching `reel-engine` does
+not cross I-14's line"* because I-14 *"is about the harness, and the harness is parked"* — and at the
+time `reel-engine` lived in KnowScroll. **D-088 and D-089 then moved it into its own repository, whose
+packages are `@cutroom/*` and which the owner says becomes part of Cutroom.** A script with sources and
+truth states entering that repository is what I-14 forbids: *"Otherwise every future consumer inherits
+KnowScroll's epistemology."* Neither D-088 nor D-089 mentioned I-14, and nothing noticed the conflict
+until the first review of `reel-contract`.
+
+**The owner rejected this exact option two days earlier, and the reason he gave no longer applies.**
+D-067's *Rejected* reads: *"Derived criteria plus opaque claim refs … an artificial opacity between two
+halves of our own engine buys nothing."* After D-088 they are not two halves of one engine in one
+repository; they are KnowScroll and Cutroom. By his own reasoning the boundary is now real.
+
+**The cost D-067 named is mostly avoided.** It worried that opacity makes *"the script harder to compose
+prompts from (D-033 composes from observations and the manifest entry)"*. The prose and the criteria
+still cross — only sources, claim content and truth states stay behind — so prompt composition keeps
+what it composes from.
+
+**Ids are enough for everything the engine does with claims.** The splitter's rule *"never orphan a
+`claimRef`"* (D-073), Gate 0's coverage count (D-063) and the plan score's coverage term (D-064) all
+count and group by id; none reads a claim's content.
+
+**Rejected.** **Narrow I-14 so the reel engine is not "the harness"** — less rework today, and it lets
+KnowScroll's epistemology into the repository that is meant to serve other consumers, which is the one
+thing I-14 exists to stop; harder to reverse once Cutroom has another user. **Keep D-067 as written** —
+it rests on a fact D-088 changed.
+
+**Consequences, recorded so they are not rediscovered.** `reel-engine`'s epistemic slice leaves it and
+the work moves to the KnowScroll side — **where on that side is not decided here**; `reel-script` is the
+natural owner, since the script and its criteria are then produced in one step and cannot be committed
+apart. D-085's narrowed script view has nothing to narrow inside the engine, since the truth fields
+never arrive. The engine repository's `plan-no-epistemic` rule names a folder that will not exist.
+
+**Confirmed-by.** No type or schema in `@cutroom/reel-contract`, or anywhere in the engine repository,
+has a field named `source`, `sources`, `truthState`, `claimText` or `exposure`, asserted over live
+source. Claim references in the request are opaque id strings. A test that a plan whose criteria are
+narrower than the ones supplied is rejected before any paid call.
+
+---
+
+## D-097 | 2026-09-14 | A budget refusal is written to the engine repository's own questions file, and returned to the caller
+
+**Chose.** When the engine refuses or stops a reel because a cap would be or has been exceeded, it does
+both: it **returns the refusal to the caller with the figures** — estimate, ceiling, which cap — and it
+**writes the question to a `QUESTIONS.md` in the engine repository**. The KnowScroll repository's
+`steering/QUESTIONS.md` is not written to by the engine.
+
+**Clarifies D-014** — *"Exceeding any cap stops the job and writes a question to `QUESTIONS.md`"* — on
+*which* file, now that the job runs in another repository. The duty itself is unchanged.
+
+**Why. The owner chose it on 2026-09-14**, over having the orchestrator write it in KnowScroll.
+
+**The engine is the thing that knows a cap was hit, and it writes where it runs.** D-089 already says
+the engine answers to nothing in the KnowScroll repository; reaching across to write a steering file
+would make it depend on a repository it is meant to be independent of.
+
+**Returning the refusal as well keeps the caller honest.** The orchestrator must not retry a refused reel
+blindly; a refusal that carries its figures lets it decide without asking again.
+
+**A cost the owner accepted.** Questions now live in two places. The engine repository has no steering
+system to surface open questions at the start of a session, so something there must — its session-start
+hook is the obvious place, and that is that repository's work.
+
+**Rejected.** **The orchestrator writes it, in KnowScroll** — one questions file, and it moves a duty
+D-014 put on the job that stopped onto a caller that did not stop anything.
+
+**Confirmed-by.** In the engine repository, a test that a refused-for-budget run appends one entry to its
+`QUESTIONS.md` and returns a refusal carrying the estimate, the ceiling and the cap that fired. No code in
+the engine repository writes to any path outside it.
+
+---
+
+## D-098 | 2026-09-14 | The engine runs as its own service, and the contract is plain data over its API
+
+**Chose.** In Phase 1 the engine runs as **its own process** — the engine repository's `apps/api` takes
+requests and serves results, and its `apps/worker` does the work. **A caller reaches it over HTTP on the
+local machine.** The contract is therefore **plain JSON**: every request, response, event and result is
+serialisable, validated by schema at both ends, with money in integer cents. **KnowScroll never loads
+engine code.**
+
+**Why. The owner chose it on 2026-09-14**, over KnowScroll importing the engine as a library.
+
+**The repositories are separate so the systems can be.** D-088 split them; a library import would join
+them again at runtime, and KnowScroll would carry the engine's dependencies — its image and video
+clients, ffmpeg, its database — inside its own worker.
+
+**The engine repository was already shaped this way.** It has `apps/api` for *"submitting work and
+reading records"* and `apps/worker` for the runner, and D-005 forbids the API from importing a provider
+(*"`pnpm drift` forbids `apps/api → providers`"*). A service is what those two apps are.
+
+**Plain data is what makes the contract checkable from both sides.** A schema validated on the way out of
+KnowScroll and again on the way into the engine catches a mismatch at the boundary, not three stages in.
+
+**Rejected.** **KnowScroll loads the engine as a library** — simpler to start, and the two repositories
+would be separate only on disk. **A message queue shared by both** — a second piece of infrastructure
+for five users on one machine.
+
+**Consequences.** `@cutroom/reel-contract` describes messages and routes, not an in-process interface.
+Re-attaching after a restart is ordinary: a run is addressable by id. Cancelling is a request, not an
+`AbortSignal`. **Binding the API to the local machine only, with no authentication, is Phase 1's
+assumption** and is recorded as such, not as a design. **How KnowScroll obtains the contract package**
+is the orchestrator's concern and is not decided here.
+
+**Confirmed-by.** Every schema in `@cutroom/reel-contract` round-trips through `JSON.stringify` and
+`JSON.parse` unchanged, asserted by a test. No `@cutroom/*` package is a dependency of any package in the
+KnowScroll repository. The engine's API binds to a loopback address, asserted by a test.
+
+---

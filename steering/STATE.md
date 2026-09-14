@@ -11,19 +11,19 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 31fd900  (2 uncommitted files)
+- **Commit:** a066029  (4 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 95 (D-093, D-094, D-095, …)
-- **Last session:** 2026-09-14 — session 06 resumed, the contract's review finds two ratified positions pointing opposite ways
+- **Decisions:** 98 (D-096, D-097, D-098, …)
+- **Last session:** 2026-09-14 — session 06 resumed, the contract rebuilt on truth-stays-in-KnowScroll
 
 ## Ready — work that is not waiting on anyone
 
+- **reel-contract** — planned, slice 1 of 5
 - **reel-render** — planned, slice 1 of ?
 - **reel-script** — planned, slice 1 of 9
 
 ## Blocked on the owner
 
-- **reel-contract** — blocked-on-human
 - **reel-engine** — blocked-on-human
 - **system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
 - **truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
@@ -37,7 +37,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| reel-contract | blocked-on-human | 0/5 | — | |
+| reel-contract | planned | 0/5 | — | |
 | reel-engine | blocked-on-human | 0/9 | — | |
 | reel-render | planned | 0/0 | — | |
 | reel-script | planned | 0/9 | — | |

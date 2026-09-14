@@ -1915,3 +1915,37 @@ without its reasoning, and so missing what the conclusion depended on.
 **Next.** One owner decision — whether truth data may enter the Cutroom repository — decides the
 contract's input shape and whether `reel-engine` keeps its epistemic layer. Nothing on either feature can
 be fixed well until it is made.
+
+## 2026-09-14 — session 06 resumed, the contract rebuilt on truth-stays-in-KnowScroll
+
+**Intent.** The owner chose A — truth data stays in KnowScroll — then chose that the engine writes its own
+budget questions and runs as its own service. Rewrite the contract against those and every first-review
+finding.
+
+**Changed.** **D-096** (truth data stays in KnowScroll; supersedes D-067's placement; re-affirms I-14),
+**D-097** (a budget refusal is written to the engine repository's own `QUESTIONS.md` and returned to the
+caller), **D-098** (the engine is its own service; the contract is plain JSON over HTTP). `reel-contract.md`
+Gates 1–4 rewritten; status back to `planned`, awaiting its second review.
+
+**Observed.**
+
+- **The owner was told, before D-096 was written, that he had rejected this exact option two days earlier
+  in D-067** — and why that reason no longer applied. Reading D-067's *Rejected* block, not only its
+  *Chose*, is what surfaced it.
+- **One attribution was wrong in the draft and fixed before append:** D-005 does not put every provider call
+  in the worker; it forbids `apps/api → providers`.
+- **Choosing a service dissolved three review findings at once.** "In-process" versus "import nothing
+  else" is gone; re-attaching after a restart is just a lookup by id; cancel is a request, not an
+  `AbortSignal`.
+- **Two findings could only be fixed by adding storage the engine did not have.** Numbered, replayable events
+  need an append-only record, since D-002's job row is updated in place; idempotency needs the `requestId`
+  and a body hash stored somewhere. Both are written as consequences for `reel-engine`, not hidden.
+- **A refusal before any run now has no run.** Version, invalid, conflict and unsupported are synchronous and
+  carry no `runId`; a budget refusal needs the plan's estimate, so it is a run whose result is `refused`.
+- **D-095's "every schema" was met by construction rather than argument:** exactly five schemas are exported
+  and each carries `contractVersion`; nested shapes are types inside them.
+- **A header citation audit** found D-005 and D-088 cited but unused, and I-1 and I-4 used but uncited.
+  Fixed.
+
+**Next.** The contract's second review. The engine repository's resolver fix, which check 8 depends on.
+Then `reel-engine`'s fix pass, which now has a long, specific list of consequences to absorb.
