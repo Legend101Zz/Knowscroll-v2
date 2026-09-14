@@ -2185,3 +2185,20 @@ probe. The contract is copied to its `docs/features/reel-contract.md`, with its 
 
 **Next.** In the engine repository: `reel-contract` Slices 2–5. Here: `reel-engine`'s plan, still unrevised against
 today's decisions.
+
+## 2026-09-14 — session 06 resumed, the contract's code is finished in the engine repository
+
+**Changed.** Nothing in this repository except this entry. In the engine repository, commits `09dbb36`, `466d55a`,
+`3059445` and `73f0032`: `reel-contract` Slices 2–5 — a stand-in service in its `tests/`, and checks 11–27.
+
+**Observed.**
+
+- **All five slices are done and every check passes together** — 55 tests, and the by-package-name boundary probe
+  that is check 10. Each slice's tests failed before its code, and each was then broken on purpose and caught.
+- **Slice 5's restart test passed before any change**, because Slice 2 gave the stand-in durable storage on
+  purpose. It was proven by six deliberate breaks to that storage instead, all caught.
+- **Nothing can mark the feature verified.** Its file says evidence is appended by a journey and never typed;
+  the engine repository has no journey runner, and D-089 says no proof comes back here. Status and evidence were
+  left untouched. Put to the owner.
+
+**Next.** The owner decides how an engine feature is marked verified. Then `reel-engine`'s plan fix pass.
