@@ -37,7 +37,8 @@ Gates: product pending · architecture pending · program-design pending · slic
 
 ## What it needs before its gates can be written
 
-Every item in `reel-plan.md`'s *Deferred — to `reel-stills`* list, and in particular:
+Every item in `reel-plan`'s *Deferred — to `reel-stills`* list — that feature now lives in Cutroom's
+`docs/features/reel-plan.md` — and in particular:
 
 1. **`reel-plan` approved and built.** This feature's input is its output.
 2. **Criterion types.** D-043 types every criterion `presence` or `event` and says an untyped criterion fails

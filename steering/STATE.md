@@ -11,19 +11,19 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 8bac8a8  (2 uncommitted files)
+- **Commit:** 7a40970  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 106 (D-104, D-105, D-106, …)
-- **Last session:** 2026-09-14 — session 06 end, the handoff rewritten for the reel-engine fix pass
+- **Decisions:** 115 (D-113, D-114, D-115, …)
+- **Last session:** 2026-09-14 — session 07, reel-engine split, reel-plan approved and moved, Cutroom decides for itself
 
 ## Ready — work that is not waiting on anyone
 
 - **reel-render** — planned, slice 1 of ?
 - **reel-script** — planned, slice 1 of 9
+- **reel-stills** — planned, slice 1 of ?
 
 ## Blocked on the owner
 
-- **reel-engine** — blocked-on-human
 - **system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
 - **truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 - **validation-gate** — blocked-on-human
@@ -36,9 +36,9 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| reel-engine | blocked-on-human | 0/9 | — | |
 | reel-render | planned | 0/0 | — | |
 | reel-script | planned | 0/9 | — | |
+| reel-stills | planned | 0/0 | — | |
 | system-runtime-abi | blocked-on-human | 0/0 | — | |
 | system-runtime-facts | verified | 1/1 | ✓ 2026-09-03 | |
 | system-truth | verified | 4/4 | ✓ 2026-09-03 | |

@@ -2227,3 +2227,33 @@ asked when implementation starts.
   first code waits on its gates being approved, which under a smaller rewrite is one or two sessions away.
 
 **Next.** The owner's choice of method in §3.1 of the handoff, then the `reel-engine` rewrite.
+
+## 2026-09-14 — session 07, reel-engine split, reel-plan approved and moved, Cutroom decides for itself
+
+**Intent.** The owner asked to resume from the handoff. §3.1's choice came first, then the plan it led to, then a
+change to where Cutroom's decisions are made.
+
+**Changed.** `DECISIONS.md` — **D-107 to D-115**. `steering/features/` — `reel-engine.md` removed; `reel-plan.md`
+written, approved, and moved to Cutroom's `docs/features/`; `reel-stills.md` a stub; `reel-render.md`'s pointers
+updated. `docs/founding/reel-creation-engine/reel-engine-reviews.md` — the old reviews, word for word (D-109).
+`handoff.md` — an out-of-date banner. In Cutroom: S-017, `CLAUDE.md`, a `video-edits` stub, `reel-plan.md`.
+
+**Observed.**
+
+- **The owner's answers, each one decision:** sentences are detected in KnowScroll (D-107); `reel-engine` becomes
+  `reel-plan` and `reel-stills` (D-108); its reviews move out (D-109); `shotCount` only, other axes `unsupported`
+  (D-110); Gate 0's length 35–45 s (D-111); the 4 and 6 pair (D-112); a repair plan kept beside the two (D-113),
+  starting from the plan closest to passing (D-114); **Cutroom's decisions are made in Cutroom from now on** (D-115).
+- **Several owner questions needed a second pass in plainer words** — "plan" meant two things (the document and
+  the shot list), and "why are plans failing" needed the four Gate 0 reasons spelled out before the choice made sense.
+- **Writing by removing promises worked again.** Three narrow checks: ten findings (all word changes but one, the
+  receipts, which the owner settled), then two, then approval.
+- **Running the tool beat reading it, again.** An experiment against Cutroom's dependency-cruiser found its config
+  **excludes `node_modules`**, so no npm-import rule could ever fire, and that it refuses nested-repeat patterns.
+  No review could have found either.
+- **Found and carried, not fixed:** the approved contract's `Criterion` has no `presence`/`event` type, which D-043
+  requires — `reel-stills`' to settle with the owner.
+- **KnowScroll's `drift.mjs` still reports the same 7 old front-matter problems**; nothing new.
+
+**Next.** Push this repository (unpushed: 3 commits), then bump Cutroom's pin. The work continues in Cutroom:
+`reel-plan` Slice 1, then `video-edits`' gates.
