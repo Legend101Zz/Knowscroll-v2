@@ -6,9 +6,9 @@ authority: plan
 # reel-contract — how anything outside the engine asks it for a reel, and what it gets back
 
 Status: planned
-Decisions: I-4, I-14, D-015, D-020, D-056, D-062, D-069, D-086, D-093, D-094, D-095, D-096, D-098, D-099, D-100, D-101, D-102, D-105, D-106
-Named only as work handed to the engine features, not relied on here: D-034, D-054, D-059, D-063, D-073, D-082, D-085, D-097, D-103, D-104
-Gates: product REVISED 2026-09-14, awaiting 4th review · architecture REVISED 2026-09-14, awaiting 4th review · program-design REVISED 2026-09-14, awaiting 4th review · slices REVISED 2026-09-14, awaiting 4th review
+Decisions: D-015, D-020, D-042, D-056, D-062, D-063, D-064, D-069, D-073, D-083, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-105, D-106, I-4, I-14
+Named only in Pending, as notes or as work handed to the engine features: D-034, D-054, D-059, D-082, D-085, D-103, D-104
+Gates: product REVISED 2026-09-14, awaiting 5th review · architecture REVISED 2026-09-14, awaiting 5th review · program-design REVISED 2026-09-14, awaiting 5th review · slices REVISED 2026-09-14, awaiting 5th review
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -44,13 +44,17 @@ engine — the orchestrator first — should be able to work from this alone.
 - **what to ask while it works** — numbered updates, available at any time, so if you lose track or either
   side restarts, you carry on from the last number you saw;
 - **what you get at the end** — the video, with its narration and captions; or which rule stopped it and at
-  which step; or that it would cost too much, with the figures; or that you cancelled it. **The engine never
-  sends where the claims came from — showing that to a viewer is KnowScroll's job**;
+  which step; or that it would cost too much, with the figures; or that you cancelled it; or that something
+  went wrong inside the engine, said plainly. **The engine never sends where the claims came from — showing
+  that to a viewer is KnowScroll's job**;
 - **how it was made** — for every picture, which checks it passed or failed and what was made worse,
   available afterwards;
 - **what it would cost** — ask for a plan only. That makes no pictures and no video and costs nothing to
-  generate, and gives the planned cost. The real reel can cost more if making it needs extra attempts, but it
-  never goes past the limit you gave: if it would, it stops and tells you, with the figures.
+  generate, and gives the planned cost — or says that every possible plan is over the per-reel limit. Asking
+  for the real reel afterwards with the same words, claims, instructions and look plans the same way, as long
+  as nothing about the engine has been changed in between. The real reel can cost more if making it needs
+  extra attempts, but never goes past the limit you gave: if it would, it stops and tells you, with the
+  figures.
 
 **Surfaces.** None. An agreement between programs.
 
@@ -69,8 +73,9 @@ behaviour behind each answer — how plans are filtered, where a budget limit is
 records for itself — is `reel-engine`'s and `reel-render`'s, and is listed at the end as work handed to them.
 
 **How to reach it** (D-098). The engine is a service on **the same machine**, reached over **HTTP** with
-**JSON** bodies; money is **integer cents**; routes carry the version in the path (`/v1`). *Version 1 assumes
-the loopback address and no authentication.*
+**JSON** bodies; money is **integer cents**; routes carry the version in the path (`/v1`); timestamps are
+**ISO 8601 in UTC**. **The base URL is configuration on both sides** — version 1 fixes no port. *Version 1
+assumes the loopback address and no authentication.*
 
 **The package** (D-094, D-099). `@cutroom/reel-contract` holds the message types, their schemas, the route
 table as types, and `CONTRACT_VERSION`. It depends on **`zod` only** and imports no other `@cutroom/*` package,
@@ -87,9 +92,20 @@ with a version the engine does not support is refused. Version 1 carries Phase 1
 - **`mustShow` and `mustNotShow`**, already computed, with the depiction-policy version they were computed
   against;
 - the **world id** and the **style contract** (id, version, text);
-- **options**: `until` — `plan`, `stills` or `video`; **`budgetCents`, required** — the most this run may
-  spend (D-100); and optionally `planVaryOn`, one of `shotCount`, `order`, `canonicalSubject`, `angle`,
-  which the engine chooses itself when absent.
+- **options**: `until` — `plan`, `stills` or `video`; **`budgetCents`, required, a positive integer** — the
+  most this run may spend on generation (D-100); and optionally `planVaryOn`, one of `shotCount`, `order`,
+  `canonicalSubject`, `angle`, which defaults to **`shotCount`** when absent (D-092).
+
+**What the narration must satisfy**, because a reel is 4 to 6 shots of about 40 seconds (D-063) and a shot is
+never cut mid-sentence (D-073):
+
+- **at least 4 sentences**, and **at least 6 when `planVaryOn` is `shotCount`** — its two plans cut the same
+  sentences into 4 and 6 shots (D-092);
+- **every claim in the claim list is referenced by at least one sentence** — a claim no shot can show makes
+  every plan fail (D-063);
+- **every `Criterion.claimId`, where present, is in the claim list**;
+- narration that still cannot be fitted into 4–6 shots of about 40 seconds is refused as invalid, with the
+  reason.
 
 **What must not be sent** (D-096, I-14). Sources, claim text, truth states, exposure. **Every schema is
 strict**: a body containing any field the contract does not define is refused, never silently stripped.
@@ -98,18 +114,20 @@ strict**: a body containing any field the contract does not define is refused, n
 
 | When | Call | Success | Failure |
 |---|---|---|---|
-| to start | `POST /v1/runs` | `202` `SubmitResponse` accepted | `409` refused — conflict · `422` refused — version, invalid, unsupported |
-| to find a run again by your own name | `GET /v1/runs?requestId=` | `200` `RunStatus` | `404` `ErrorResponse` |
+| to start | `POST /v1/runs` | `202` `SubmitResponse` accepted | `422` refused — version, invalid, unsupported · `409` refused — conflict. **Validity is checked first**: an invalid body is `422` even if its `requestId` was used before |
+| to find a run again by your own name | `GET /v1/runs?requestId=` | `200` `RunStatus` | `404` unknown · `400` empty or missing `requestId` — `ErrorResponse` |
 | to check where it is | `GET /v1/runs/:runId` | `200` `RunStatus` | `404` `ErrorResponse` |
-| to follow it | `GET /v1/runs/:runId/events?since=n` | `200` `EventsPage` | `404` unknown run · `400` bad `since` — `ErrorResponse` |
+| to follow it | `GET /v1/runs/:runId/events?since=n` | `200` `EventsPage`; `since` absent means `0` | `404` unknown run · `400` a `since` that is not a whole number ≥ 0 — `ErrorResponse` |
 | when events say it has finished | `GET /v1/runs/:runId/result` | `200` `RunResult` | `404` `ErrorResponse`; `409` `RunStatus` if not finished |
-| for the record of how it was made | `GET /v1/runs/:runId/record` | `200` `RunRecord` | `404` `ErrorResponse` |
-| to stop it | `POST /v1/runs/:runId/cancel` | `200` `RunStatus` — a finished run returns its finished status | `404` `ErrorResponse` |
+| for the record of how it was made | `GET /v1/runs/:runId/record` | `200` `RunRecord` once finished | `404` `ErrorResponse`; `409` `RunStatus` if not finished |
+| to stop it | `POST /v1/runs/:runId/cancel` | `200` `RunStatus` — `running` until the stop takes effect, then `finished`; a finished run returns its finished status | `404` `ErrorResponse` |
+| — | any route | — | `500` `ErrorResponse` with `error: 'internal'` when the engine cannot answer at all |
 
 **Rules a caller can rely on.**
 
 - **Taken or refused at once.** A refused request creates no run and has no `runId`. A malformed body may have
-  no `requestId` either, and the refusal says so.
+  no `requestId` either, and the refusal says so. **`unsupported`** means the engine is running but cannot yet
+  produce the requested `until` — for example a `video` request before the video half is built.
 - **Asking twice.** The same `requestId` with the same content — compared as JSON values, so key order and
   spacing do not matter, while strings are compared exactly as sent — returns the same run with
   `replayed: true`. The same `requestId` with different content is refused as a conflict. **An estimate
@@ -117,21 +135,32 @@ strict**: a body containing any field the contract does not define is refused, n
 - **Following a run.** Events are numbered from 1 per run and never renumbered; `since=n` returns exactly the
   events after `n`. The last event says the run has finished. A run and its events survive either side
   restarting.
-- **Budget answers** (D-100). A run whose planned cost is over its limit **finishes as refused for budget**,
-  before any picture is made, carrying which limit applied, the estimate and the limit. A run that would pass
-  its limit while being made **finishes as stopped for budget**, carrying the same plus what was spent.
-  **A plan-only request is never refused for budget** — it spends nothing on generation and simply reports
-  the estimate; the caller decides.
-- **The estimate.** It is the planned cost. The same request content, with nothing reconfigured on the engine
-  in between, plans the same way (D-062). The real run can cost more through extra attempts, and never past
-  `budgetCents`.
-- **What comes back.** Pictures and the video are **absolute file paths on the engine's machine** (D-086),
-  never bytes; the video is one progressive MP4 (D-056) with narration and captions, and **no sources card**
+- **Budget answers** (D-100, D-097). Every budget answer carries **which limit applied, the estimate, your
+  ceiling and the per-reel cap**.
+  - **Every plan over the per-reel cap.** The engine's plans are filtered at the per-reel cap (D-063); when none
+    survives, the engine tries once more and then gives up (D-064, D-083). **The run finishes as refused for
+    budget with `limit: 'reel'`**, having made no picture. This applies to plan-only requests too.
+  - **The chosen plan over your ceiling.** For a full run, it **finishes as refused for budget with
+    `limit: 'ceiling'`**, before any picture is made. **A plan-only request is not refused against your
+    ceiling** — it spends nothing on generation and reports the estimate, and the caller decides.
+  - **Passing a limit while being made.** The run **finishes as stopped for budget**, carrying the same figures
+    plus what was spent.
+- **The estimate.** It is the planned cost of **reaching the requested `until`**. Planning calls are not
+  generation spend and are not counted, so a plan-only result's `costCents` is `0`. **Two requests with the same
+  narration, claims, criteria, style, world and `planVaryOn` plan the same way** (D-062) — whatever their
+  `requestId` and `until` — as long as nothing is reconfigured on the engine in between. The real run can cost
+  more through extra attempts, and never past `budgetCents`.
+- **When something goes wrong inside the engine.** A run that cannot continue for a reason that is neither a
+  budget limit nor one of the engine's rules — a provider outage, a crash — **finishes as failed**, with a
+  detail. A request the engine cannot answer at all gets `500`.
+- **What comes back.** Pictures and the video are **absolute file paths on the engine's machine**, never bytes; the video is one progressive MP4 (D-056) with narration and captions, and **no sources card**
   (D-101). **Version 1 promises nothing about how long files stay** — a caller that needs a file afterwards
   copies it.
-- **The record.** For every picture, each check with its outcome — `accept`, `accept_with_label` or `fail`
-  (I-4) — and the ids of the observation and reconciliation behind it, so KnowScroll can trace every picture
-  as D-015 requires; and every degradation.
+- **The record.** One entry **per picture made** — including both candidates for a shot, since both are
+  checked (D-042) — with its `pictureId`, its shot, whether it was chosen, **the ids of the observation and
+  reconciliation behind it, always present** so KnowScroll can trace every picture as D-015 requires, and each
+  check with its outcome — `accept`, `accept_with_label` or `fail` (I-4). Chosen pictures in a result carry the
+  same `pictureId`. Plus every degradation.
 
 **Where this is proven** (D-105). A journey in the engine repository, against a stand-in service; this file
 moves there once approved.
@@ -179,7 +208,7 @@ export interface NarrationSentence { text: string; claimIds: ClaimId[] }
 export interface Criterion { id: string; text: string; claimId?: ClaimId }
 export interface Criteria { mustShow: Criterion[]; mustNotShow: Criterion[]; depictionPolicyVersion: string }
 export interface StyleContract { id: string; version: number; text: string }
-export interface RunOptions { until: 'plan' | 'stills' | 'video'; budgetCents: number; planVaryOn?: PlanVaryOn }
+export interface RunOptions { until: 'plan' | 'stills' | 'video'; budgetCents: number /* positive integer */; planVaryOn?: PlanVaryOn }
 export interface SubmitRequest extends V {
   requestId: string; worldId: string;
   narration: NarrationSentence[]; claims: ClaimRef[];
@@ -194,10 +223,10 @@ export type SubmitResponse = V & (
 export type RunStatus  = V & { runId: string; requestId: string; state: 'running' | 'finished'; lastSeq: number };
 export type EventsPage = V & { runId: string; events: RunEvent[]; nextSince: number };
 
-export interface StillRef { shotId: string; path: string }       // absolute, on the engine's machine
+export interface StillRef { pictureId: string; shotId: string; path: string }   // absolute, on the engine's machine
 export interface VideoRef { path: string }
 export interface Degradation { shotId: string; reason: string }
-type BudgetFigures = { limit: 'reel' | 'ceiling'; estimateCents: number; limitCents: number };
+type BudgetFigures = { limit: 'reel' | 'ceiling'; estimateCents: number; ceilingCents: number; capCents: number };   // D-097
 
 type Finished = V & { runId: string; requestId: string; costCents: number };
 export type RunResult = Finished & (
@@ -207,6 +236,7 @@ export type RunResult = Finished & (
   | ({ status: 'refused'; reason: 'budget' } & BudgetFigures)
   | ({ status: 'stopped'; reason: 'budget'; spentCents: number } & BudgetFigures)
   | { status: 'stopped'; reason: 'rule'; rule: string; step: string; detail: string }
+  | { status: 'failed'; detail: string }                     // neither budget nor a rule: outage, crash
   | { status: 'cancelled' }
 );
 
@@ -222,13 +252,16 @@ export type RunEvent = V & { runId: string; seq: number; at: string } & (
 // record.ts
 export type RunRecord = V & {
   runId: string;
-  verdicts: Array<{ gate: string; step?: string; shotId?: string; outcome: 'accept' | 'accept_with_label' | 'fail';
-                    observationId?: string; reconciliationId?: string }>;
+  pictures: Array<{
+    pictureId: string; shotId: string; chosen: boolean;
+    observationId: string; reconciliationId: string;          // always present (D-015)
+    checks: Array<{ gate: string; step?: string; outcome: 'accept' | 'accept_with_label' | 'fail' }>;
+  }>;
   degradations: Degradation[];
 };
 
 // errors.ts
-export type ErrorResponse = V & { error: 'not-found' | 'invalid'; detail: string };
+export type ErrorResponse = V & { error: 'not-found' | 'invalid' | 'internal'; detail: string };
 ```
 
 **Checks, written before the code.** One journey, `reel-contract` (D-020, D-105). They come in two kinds, and
@@ -241,35 +274,35 @@ say which:
 
 *Shape — run anywhere*
 
-1. `every top-level message schema and the event schema require contractVersion; no other nested schema declares one` — D-106.
+1. `every top-level message schema and the event schema require contractVersion, and removing it from any of them fails validation; no other nested schema declares one` — D-106.
 2. `every message round-trips through JSON.stringify and JSON.parse unchanged` — D-098.
 3. `no field is named lane, tier, deadlineClass, epoch or warm` — D-095.
 4. `no field is named source, sources, truthState, claimText, exposure or endCard` — D-096, D-101.
 5. `every schema rejects a field it does not define, such as sources` — strictness at the schema.
 6. `the request schema rejects a sentence referencing an id missing from the claim list, and a claim id listed twice` — D-102.
 7. `the request schema rejects an unknown planVaryOn, and planVaryOn 'order' with no main claim; it accepts planVaryOn absent` — D-062, D-102.
-8. `the request schema rejects a missing budgetCents` — D-100.
+8. `the request schema rejects a missing, zero, negative or fractional budgetCents; fewer than 4 sentences; fewer than 6 sentences with planVaryOn shotCount or absent; a listed claim no sentence references; a criterion claimId not in the claim list` — D-100, D-063, D-092.
 9. `the package's only runtime dependency is zod` — D-094.
 10. `@cutroom/reel-contract imports no other @cutroom package`, proven by a `drift:prove` case that imports **by package name** — D-094. **Blocked until the engine repository's resolver can see package-name imports; no other check waits on it.**
 
 *Behaviour — against the stand-in*
 
-11. `a submit with an unsupported contractVersion is refused 422 'version' with no runId`.
+11. `a submit with an unsupported contractVersion is refused 422 'version' with no runId; an invalid body whose requestId was used before is refused 422, not 409`.
 12. `a malformed submit is refused 422 'invalid', with or without a requestId; a body carrying sources is refused, not stripped`.
 13. `the same requestId and the same content in a different key order returns the same runId with replayed true; different content is refused 409 'conflict'`.
 14. `a submit for an until the service cannot produce is refused 422 'unsupported'`.
-15. `an accepted submit returns 202 before any stage finishes`.
-16. `unknown runId or requestId on every route returns 404 ErrorResponse`.
-17. `events are numbered from 1 and never renumbered; since=n returns exactly the events after n; a non-numeric since returns 400`.
-18. `every event in a page carries contractVersion, and a page containing an event with a different version is refused` — D-106.
-19. `result before the run finishes returns 409 with RunStatus; after, a RunResult whose fields match its until`.
+15. `unknown requestId returns 404 and an empty requestId returns 400 on the lookup route`.
+16. `an unknown runId returns 404 ErrorResponse on status`.
+17. `an accepted submit returns 202 before any stage finishes; events are numbered from 1 and never renumbered; since=n returns exactly the events after n; since absent means 0; a since that is not a whole number ≥ 0 returns 400; an unknown runId returns 404 on events, result and record`.
+18. `every event the stand-in serves carries contractVersion and at in ISO 8601 UTC` — D-106.
+19. `result and record before the run finishes return 409 with RunStatus; after, a RunResult whose fields match its until and a RunRecord`.
 20. `stills and video are absolute paths, never bytes, and a video result has no end-card field` — D-101.
-21. `record returns each picture's verdicts with outcome and observation and reconciliation ids` — D-015, I-4.
-22. `a plan-only request completes with an estimate and is never refused for budget, even above budgetCents`.
-23. `a run refused for budget finishes with limit, estimateCents and limitCents, and no stills stage event` — D-100.
-24. `a run stopped for budget finishes with limit, estimateCents, limitCents and spentCents` — D-100.
-25. `a rule stop names the rule and the step`.
-26. `cancel stops further stages and finishes as cancelled; cancelling a finished run returns 200 with its finished status`.
+21. `record has one entry per picture made, both candidates of a shot included, each with observationId and reconciliationId, and every chosen picture's pictureId appears in the result's stills` — D-015, D-042, I-4.
+22. `a plan-only request above its ceiling completes with an estimate and costCents 0; a plan-only request whose plans all exceed the per-reel cap finishes refused for budget with limit 'reel'` — D-063, D-064, D-083.
+23. `a full run refused for budget finishes with limit, estimateCents, ceilingCents and capCents, and no stills stage event` — D-097, D-100.
+24. `a run stopped for budget finishes with the same figures plus spentCents` — D-100.
+25. `a rule stop names the rule and the step; an internal failure finishes as failed with a detail; a route the engine cannot serve returns 500 ErrorResponse internal`.
+26. `cancel returns RunStatus running and later finished; no stage starts after it; the result is cancelled; cancelling a finished run returns 200 with its finished status; cancel on an unknown runId returns 404`.
 27. `after the stand-in restarts, the run is found by requestId and events resume after the last seen number without gaps or repeats`.
 
 **The three least confident decisions.**
@@ -280,19 +313,25 @@ say which:
    a claim, and no schema can tell. *Rejected:* criteria as ids only — nothing could plan a shot from an id.
 3. **No promise about how long files stay.** Honest for version 1, and it pushes copying onto callers.
    *Rejected:* a retention period — nothing yet decides one, and a promise nothing enforces is not a contract.
+4. **Files are returned as absolute paths, not bytes or URLs.** Every caller is on the engine's machine
+   (D-098), so a path is the cheapest correct answer. *Rejected:* bytes in the response — large bodies for no
+   gain; a download URL — a second route family version 1 does not need.
 
 ## Gate 4 — Slices
 
 - [ ] **Slice 1 — the package and its schemas.** `@cutroom/reel-contract`, strict schemas, route types,
-      version. **Proves: 1–9, and 10 once the engine repository's resolver fix has landed.**
+      version, and **the new `reel-contract-is-a-leaf` rule in the engine repository's boundary config**, with a
+      `drift:prove` case importing by package name. **Proves: 1–9, and 10 once the engine repository's resolver
+      fix has landed.**
 - [ ] **Slice 2 — ask, and be answered at once.** A stand-in service in `tests/` with durable storage from the
-      start, answering submit and the lookup routes. **Proves: 11, 12, 13, 14, 15, 16.**
+      start, answering submit, the lookup by `requestId`, and status. **Proves: 11, 12, 13, 14, 15, 16.**
 - [ ] **Slice 3 — follow and receive.** Events, status, result and record for a completed run of each
       `until`. **Proves: 17, 18, 19, 20, 21.**
 - [ ] **Slice 4 — the answers that are not a reel.** Plan-only estimates, budget refusal and stop, rule stop,
       cancel — each outcome forced through the stand-in. **Proves: 22, 23, 24, 25, 26.**
 - [ ] **Slice 5 — restart, and the journey.** Stop and restart the stand-in on the same storage, then run every
-      check. **Proves: 27, and re-runs 1–26.**
+      check. **Proves: 27, and re-runs 1–26. The journey cannot pass until check 10 can — so the engine
+      repository's resolver fix blocks this feature's verification, not only one check.**
 
 ## Outcome
 
@@ -311,8 +350,15 @@ none
 **None blocking.** The owner confirmed on 2026-09-14 that the contract covers only what a caller needs, which
 is D-093's definition. D-106 corrected D-104.
 
-**Prerequisite owned by the engine repository:** the resolver setting that lets its boundary rules see
-package-name imports. Check 10 waits on it.
+**Prerequisite owned by the engine repository, and it blocks this feature's journey:** the resolver setting
+that lets its boundary rules see package-name imports. Check 10 waits on it, and the journey runs every
+check.
+
+**Two notes on D-106, recorded rather than hidden.** Its mismatch test — a page whose event carries another
+version is refused — **cannot fail while `CONTRACT_VERSION` is the single literal `1`**: any other value is
+rejected by the literal first. It becomes meaningful when a second version exists, and is not used as a check
+here until then. And D-106 narrowed the `Confirmed-by` of D-095, which the owner chose, without asking him;
+it changes wording, not what D-095 chose.
 
 **Q19** (how a viewer sees sources) is open and not touched: this contract promises no sources.
 
@@ -321,17 +367,19 @@ this file on purpose:**
 
 - **Proving the real engine keeps the contract.** Behaviour checks here run against a stand-in; the engine
   features prove their own implementation, including the answers above.
-- **Budget internals** (D-100): the per-reel cap read from `steering/BUDGET.md` through `steering-ref`; which
-  questions file a refusal or a stop writes to (D-097, D-100); how Gate 0's $3.00 threshold (D-063) relates to
-  that cap so a `limit: 'reel'` refusal is reachable; D-100's own literal "$3.00"; D-082's admission moving to
-  the orchestrator.
+- **Budget internals** (D-100): the per-reel cap read from `steering/BUDGET.md` through `steering-ref`, and Gate
+  0's threshold (D-063) and D-100's own text both written as the literal "$3.00" — the engine must use one
+  figure for both, so the `capCents` a caller receives is the one Gate 0 applied; which questions file a refusal
+  or a stop writes to (D-097, D-100); D-082's admission moving to the orchestrator.
 - **Storage behind the rules above**: runs with their request ids and content comparison; an append-only event
   record per run; keeping files at the paths returned.
 - **The estimate's reproducibility** (D-062) — proven against the real planner, not a stand-in.
 - **Boundary rules inside the engine**: amending `contracts-are-a-leaf` so `@cutroom/contracts` may import the
   contract (D-099); D-103 retired D-085 but not D-034's drift test, which is binding again — the engine
   repository's `plan-no-epistemic` rule should be re-examined against it, not deleted on this file's say-so.
-- **Sentences arrive already split**; how D-073's splitter tests read now that it groups given sentences.
+- **Sentences arrive already split.** D-073's splitter tests — including the one over a fixture with
+  abbreviations and quoted speech — still run and still bind; they now test grouping of given sentences, and
+  sentence detection happens before the engine.
 - **The epistemic slice leaving the engine** (D-096), the style contract recorded as received, the world id
   recorded, and no `depiction_policy` table.
 - **No end card** (D-101) — D-054's frame count and D-059's manifest, both `reel-render`'s.
@@ -470,10 +518,39 @@ append-a-card option would need.
 **re-describing engine internals** — Gate 0's threshold, which questions file, which drift rule — and
 citing the decisions that govern them. A caller needs none of that.
 
+## Gate review 4 — 2026-09-14, fourth pass, after the cut to caller-facing scope
+
+**Verdict: CHANGES REQUIRED; bar (a) fires; (b) and (c) do not.** The cut worked: the reviewer judged the
+engine-internal hand-offs legitimately out of scope, and checks 9, 28 and the optional ceiling fixed. What
+remained was **caller-facing** — the right kind of finding for this document. Verified against source and
+fixed in the revision above:
+
+- **Budget answers contradicted D-063, D-064 and D-083.** A plan-only request was promised never to be refused
+  for budget, but D-063 filters every plan at $3.00 and D-064 fails the reel when none survives. Now: every plan
+  over the per-reel cap is `refused` with `limit: 'reel'`, plan-only included; plan-only is not refused against
+  the caller's ceiling.
+- **D-097's figures.** A budget answer now carries the estimate, the ceiling and the cap.
+- **D-086 was cited for "paths, not bytes"**, which it does not decide. Citation removed; the choice is a
+  least-confident decision with its rejected alternatives.
+- **No answer for failure** — added `failed` and a `500 internal` error.
+- **The record could not name a picture** — one entry per picture made, with required observation and
+  reconciliation ids, joined to results by `pictureId`.
+- **The estimate promise could never apply** — re-stated over the content that determines a plan, excluding
+  `requestId` and `until`.
+- **A client builder's guesses** — base URL, `unsupported`, empty `requestId`, absent `since`, timestamp format,
+  record while running, cancel's state, 422-before-409, planning spend, what an estimate covers, narration
+  minimums, unreferenced claims — each now stated.
+- **Slices** — checks 15 and 16 moved to where their routes exist; the resolver fix recorded as blocking the
+  journey; Slice 1 named as the one that writes the new boundary rule.
+- **D-106's mismatch test cannot fail** while the version is a single literal — recorded in Pending and not
+  used as a check.
+
 ## Session notes
 
-**2026-09-14.** Written after four reviews of `reel-engine` showed the caller-facing surface missing
-entirely, and after the owner chose its placement (D-094) and scope (D-095). The decisions whose words
-this file quotes — D-014, D-056, D-062, D-066, D-067, D-081, D-083 — were re-read from
-`DECISIONS.md` before it was written; the others are cited for what they decide, not quoted. Gates are
-**written, not approved**.
+**2026-09-14.** Created at the owner's request (D-093), then reviewed four times. Review 1 found the input
+shape rested on a misreading of D-067; the owner's answers became D-096–D-098. Review 2 found D-094 and
+D-098 in conflict and duties D-096 had left behind; the owner's answers became D-099–D-102, with D-103–D-105
+recording consequences. Review 3 confirmed most fixes and traced the residue to the contract restating engine
+internals; the owner confirmed the contract is for callers only, and D-106 corrected D-104. Review 4 found
+caller-facing gaps — the budget answers against D-063/D-064/D-083, a missing figure against D-097, no failure
+answer, pictures the record could not name — fixed in this revision. Gates are **written, not approved**.

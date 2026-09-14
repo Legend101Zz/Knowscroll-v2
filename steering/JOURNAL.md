@@ -2051,3 +2051,27 @@ shape checks and behaviour checks, HTTP status codes for every route, `budgetCen
 - **An owner quotation was turned into a paraphrase** rather than silently correcting a typo inside quote marks.
 
 **Next.** The contract's fourth review.
+
+## 2026-09-14 — session 06 resumed, the contract's fourth review: the findings are finally caller-facing
+
+**Changed.** `reel-contract.md` — review 4 recorded; Gates 2–4 revised against it; session note rewritten;
+the header's citations now derived from the body by script rather than typed.
+
+**Observed.**
+
+- **The cut to caller-facing scope did what it was for.** The reviewer accepted every engine-internal hand-off
+  as legitimately out of scope. What it found instead were things a caller needs — which is the right kind of
+  finding for a contract, and the first review round where that was true.
+- **One promise I added during the cut contradicted three ratified decisions.** "A plan-only request is never
+  refused for budget" was written to fill a gap the third review found, without re-reading D-063 and D-064,
+  which filter every plan at $3.00 and fail the reel when none survives. The re-reading rule was applied to
+  decisions but not to a new sentence of prose.
+- **A client builder's list of guesses was long and entirely fair**: base URL, what `unsupported` means, empty
+  query parameters, timestamp format, 422 before 409, whether planning counts as spend, narration minimums.
+  None needed a decision; all were silent.
+- **D-106's own mismatch test cannot fail** while the version is a single literal. Recorded, not dressed up as a
+  check.
+- **Header citations are now generated from the body** — three rounds of hand-maintained citation lines each
+  drifted.
+
+**Next.** A fifth review.

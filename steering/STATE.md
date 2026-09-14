@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 8a6dc93  (4 uncommitted files)
+- **Commit:** 0299bf9  (3 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 106 (D-104, D-105, D-106, …)
-- **Last session:** 2026-09-14 — session 06 resumed, the contract cut to what a caller sees
+- **Last session:** 2026-09-14 — session 06 resumed, the contract's fourth review: the findings are finally caller-facing
 
 ## Ready — work that is not waiting on anyone
 
