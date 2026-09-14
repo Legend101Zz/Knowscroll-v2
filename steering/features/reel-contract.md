@@ -8,7 +8,7 @@ authority: plan
 Status: planned
 Decisions: D-020, D-042, D-047, D-056, D-062, D-063, D-064, D-069, D-073, D-083, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-105, D-106, I-4, I-14
 Named only in Pending, as notes or as work handed to the engine features: D-015, D-034, D-054, D-059, D-082, D-085, D-103, D-104
-Gates: product REVISED 2026-09-14, awaiting final narrow check · architecture REVISED 2026-09-14, awaiting final narrow check · program-design REVISED 2026-09-14, awaiting final narrow check · slices REVISED 2026-09-14, awaiting final narrow check
+Gates: product APPROVED 2026-09-14 adversarial-reviewer · architecture APPROVED 2026-09-14 adversarial-reviewer · program-design APPROVED 2026-09-14 adversarial-reviewer · slices APPROVED 2026-09-14 adversarial-reviewer
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -51,8 +51,8 @@ engine — the orchestrator first — should be able to work from this alone.
   available afterwards;
 - **what it would cost** — ask for a plan only. That makes no pictures and no video, and tells you what the
   reel would cost to make as planned — or that every possible plan is over the per-reel limit. Asking for the
-  real reel afterwards with the same words, claims, instructions and look plans the same way, as long as
-  nothing about the engine has been changed in between. Making it can need extra attempts; if that passes or
+  real reel afterwards with the same request, changed only in its name, how far it goes and the most it may
+  spend, plans the same way, as long as nothing about the engine has been changed in between. Making it can need extra attempts; if that passes or
   would pass your limit, it stops and tells you, with the figures.
 
 **Surfaces.** None. An agreement between programs.
@@ -152,8 +152,8 @@ strict**: a body containing any field the contract does not define is refused, n
   generation spend only; planning is not generation, so a plan-only result's `costCents` is `0`. **Two requests
   with the same narration, claims, criteria, style, world and `planVaryOn` plan the same way** (D-062) — whatever
   their `requestId` and `until` — as long as nothing is reconfigured on the engine in between.
-- **When a rule ends the reel.** Where the engine's decisions say *"the reel fails"* — a plan or a picture that
-  still fails its checks after the allowed retry (D-047, D-064) — the run **finishes as stopped for a rule**,
+- **When a rule ends the reel.** Where the engine's decisions say *"the reel fails"* — a picture, or a plan for a
+  reason other than cost, that still fails its checks after the allowed retry (D-047, D-064) — the run **finishes as stopped for a rule**,
   naming the rule and the step.
 - **When something goes wrong inside the engine.** `failed` is only for faults — a provider outage, a crash.
   A request the engine cannot answer at all gets `500`.
@@ -587,6 +587,30 @@ omits `failed`.
 **The pattern, recorded.** Five reviews of this document. Each revision fixed what it was told and added new
 prose that no one re-read against the decisions it touched. The re-reading rule was applied to decisions and
 not to the sentences written in the gates.
+
+## Gate review 6 — 2026-09-14, the narrow final check the owner chose
+
+**Verdict: APPROVED on all four gates. Bars (a), (b) and (c) do not fire.**
+
+Run as the owner specified after review 5: three questions only — does any caller-facing statement contradict
+a ratified decision; does it touch an open question; could a competent engineer build a working client from
+Gates 2 and 3 alone. Items on the *Known and deferred* list were accepted by the owner and were not findings.
+
+- **Review 5's three contradictions were confirmed gone**, and their replacements checked: the at-submit fit
+  refusal now a rule stop at `plan` (D-063, D-064, D-083, D-073 respected); the default axis no longer in the
+  contract (D-092); D-106's test restored clause by clause. The estimate matches D-083's wording; the budget
+  answers match D-063, D-064, D-083, D-097 and D-100; *"at least 4 sentences"* follows from D-063 and D-073.
+- **One Gate 1 sentence contradicted D-062** — it said a later real request "with the same words, claims,
+  instructions and look" plans the same way, omitting the axis and the world. **Fixed by replacing words, adding
+  no promise**: "with the same request, changed only in its name, how far it goes and the most it may spend",
+  matching Gate 2. The reviewer's optional narrowing was also applied: a rule stop covers *"a picture, or a plan
+  for a reason other than cost"*, so an all-cost failure goes only to the budget refusal that carries D-097's
+  figures. **The reviewer confirmed Gate 1 approved and the narrowing firing nothing.**
+- **No open question touched** — Q19 is left entirely open; Q9's billing rate is assumed nowhere.
+- **No client-breaking gap.**
+
+**Still true after approval:** check 10 and therefore the journey wait on the engine repository's resolver fix;
+under D-105 this file moves to the engine repository — not yet done.
 
 ## Session notes
 

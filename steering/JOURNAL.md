@@ -2120,3 +2120,27 @@ one narrow final check; small leftovers go on a written deferral list.
   whether Gate 1 short-circuits, Q9's billing rate, and D-106 narrowing an owner-chosen `Confirmed-by`.
 
 **Next.** The narrow final check.
+
+## 2026-09-14 — session 06 resumed, reel-contract's gates approved
+
+**Changed.** `reel-contract.md` — one Gate 1 sentence replaced and one Gate 2 clause narrowed on the reviewer's
+wording; all four gates marked APPROVED; review 6 recorded.
+
+**Observed.**
+
+- **The method change worked.** Five full adversarial reviews each fixed what they were given and found new edges
+  in the text added to fix them. The owner's choice — remove promises, add none, then a narrow final check with a
+  written deferral list — reached approval in one round. The one remaining finding was fixed by replacing words,
+  and the reviewer confirmed it.
+- **The last contradiction was the familiar kind**: a Gate 1 sentence restating a Gate 2 rule loosely. Gate 2 had
+  the conditions right; Gate 1 dropped two of them.
+- **Approval does not make it runnable yet.** Check 10, and so the journey, wait on the engine repository's resolver
+  fix. And D-105 says this file now moves to the engine repository — a cross-repository act not taken without the
+  owner.
+
+**Why.** This is the first feature in the reel engine to clear its gates. Its caller — the orchestrator — can now
+design against something fixed.
+
+**Next.** The owner shares the contract with the orchestrator. Then: the engine repository's resolver fix and
+submodule bump; the D-105 move; and `reel-engine`'s fix pass, which inherits a long hand-off list from this
+contract.
