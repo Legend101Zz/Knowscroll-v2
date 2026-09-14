@@ -52,9 +52,15 @@ here reaches out of this machine and nothing here reads a secret.** The pictures
 What is being tested is not the pictures. It is whether the rules can be followed.
 
 **A picture is "approved" when it has been looked at and judged to show what its shot was meant to
-show, and nothing it was told not to show.** A picture that fails is retried once; if the retry also
-fails, the record says so and the reel stops there rather than going on with a picture nobody
-vouched for.
+show, and nothing it was told not to show.** What happens when one fails depends on which picture
+it is:
+
+- **The main picture** — the one the whole reel is built around — is tried twice at once. If both
+  fail, it gets one more try that is told exactly why the first two failed. **Only if that fails too
+  does the reel stop**, before any other picture is made.
+- **Any other picture** that does not match the rest is tried once more if there is room left in the
+  reel's allowance. If there is not, **the reel carries on** and that shot is written down as made
+  worse, with the reason. It is never dropped, and the reel does not fail because of it.
 
 **There is no video at the end of this, on purpose.** Turning approved pictures into something you
 can watch is the next piece of work, not this one.

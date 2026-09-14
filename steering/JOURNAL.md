@@ -1741,3 +1741,34 @@ false premise rather than a change to the design. That is the method, not the lu
 
 **Next.** A fourth review. The other thirteen third-review findings are deliberately unfixed, by the
 owner's choice, and the next reviewer should be told so, or it will report them as regressions.
+
+## 2026-09-14 — session 06 resumed, a fifth blocker I had miscounted, and the engine repository audited
+
+**Intent.** The owner asked whether the engine repository still honours the Cutroom and decoupling
+requirements, and when contracts and implementation can start.
+
+**Changed.** Gate 1's failure paragraph in `reel-engine.md`. Nothing in the engine repository.
+
+**Observed.**
+
+- **I told the owner there were four blocking findings. Review 3 listed five.** Its bar-(a) list
+  included Gate 1 saying *"the reel stops there"* — which contradicts **D-050 step 3** (*"The reel
+  does not fail"*) and **D-027**. I reported four and fixed four, and a fourth review would have failed
+  on the fifth at once. Caught only because answering *"when can we start"* meant re-reading what
+  blocks. Gate 1 now says it in plain words from D-047 and D-050: the main picture gets two tries and
+  one informed retry, and only then does the reel stop; any other picture is retried if there is room
+  and otherwise the reel carries on with that shot recorded as made worse.
+- **The engine repository, audited by running it, not by reading its README.** 14 of 14 tests pass.
+  `drift --prove` reports *"15 rules proven to fire, and silent on a legal shape"*. Packages are
+  `@cutroom/*` precisely so nothing is renamed when Cutroom's core arrives (S-003). Ports are types in
+  `contracts` with implementations in `providers` (S-010), which is the seam that keeps the framework
+  question cheap. Zero source files — correct.
+- **Two gaps against what the owner asked for.** No package has its own `test` script — tests run
+  from the root by glob. And **nothing asserts the isolation the setup prompt named**: delete
+  `packages/providers`, the pipeline's tests still pass. The boundary rules make it structurally true;
+  no test proves it. Both are cheap and belong in the first slice that has source.
+
+**Why.** A miscounted blocker is the same failure as a fabricated enum, one level up again — a summary
+written from memory of a list rather than from the list.
+
+**Next.** Push, then the fourth review.
