@@ -7,6 +7,12 @@ project: KnowScroll reel creation engine
 
 # Session Handoff
 
+> **Out of date since session 07, 2026-09-14 — read `steering/JOURNAL.md`'s latest entries first.** The owner
+> answered §3.1 (split, written by removing promises): `reel-engine` is now **`reel-plan`** (gates written,
+> narrow-checked) and **`reel-stills`** (stub), D-107…D-114. **D-115: decisions about Cutroom are now written in
+> Cutroom's `DECISIONS.md`**, not here; D-001…D-114 stay here and bind it. A first Cutroom-native feature,
+> `video-edits`, is a stub in Cutroom's `docs/features/`. Everything below describes the state before that.
+
 _Rewritten 2026-09-14 at the end of session 06. **106 decisions exist; D-023…D-106 are this engine's.**
 One engine feature is verified (`reel-contract`, in the engine repository). `reel-engine` is the next job and
 is blocked on one choice by the owner._

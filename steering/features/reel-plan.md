@@ -5,10 +5,10 @@ authority: plan
 
 # reel-plan — the engine answers a request for a plan, for $0
 
-Status: planned
+Status: gated
 Decisions: D-001, D-002, D-005, D-006, D-014, D-019, D-020, D-027, D-029, D-031, D-034, D-035, D-047, D-057, D-061, D-062, D-063, D-064, D-065, D-070, D-073, D-078, D-081, D-083, D-084, D-088, D-089, D-092, D-096, D-097, D-098, D-099, D-100, D-102, D-103, D-105, D-106, D-107, D-108, D-110, D-111, D-112, D-113, D-114, I-3, I-7, I-14, I-16, I-20, S-010, S-012, S-014, S-016
 Named only in the deferral list: D-026, D-028, D-033, D-036, D-037, D-042, D-043, D-048, D-049, D-050, D-068, D-069, D-071, D-086, D-087, I-9, I-15
-Gates: product pending · architecture pending · program-design pending · slices pending
+Gates: product APPROVED 2026-09-14 adversarial-reviewer · architecture APPROVED 2026-09-14 adversarial-reviewer · program-design APPROVED 2026-09-14 adversarial-reviewer · slices APPROVED 2026-09-14 adversarial-reviewer
 
 > **Created 2026-09-14 by D-108**, which replaced `reel-engine` with this feature and `reel-stills`. The old
 > file's plan is in this repository's git history at `7e50f79`; its four reviews and session notes are in
@@ -83,15 +83,16 @@ sequenceDiagram
   API->>Domain: store run + request, job row reel.plan, event run.accepted
   API-->>Caller: 202 accepted { runId }  or  409/422 refused
   Worker->>Domain: claim reel.plan
-  Worker->>Pipeline: planReel(request, model, settings)
+  Worker->>Pipeline: planReel(request, recording port, cap, settings)
   Pipeline->>Pipeline: group sentences into 4 and into 6 units (D-073, D-107, D-112)
   Pipeline->>Pipeline: one structured call per grouping, planner role, temperature 0 (D-061, D-062, D-035)
   Pipeline->>Pipeline: rank subjects, count image calls, estimate (D-029, D-083)
   Pipeline->>Pipeline: Gate 0 on each plan, all four conditions (D-063, D-114)
   Pipeline->>Pipeline: two survivors: plan score, reconciler role, one plan per call (D-064)
   Pipeline->>Pipeline: none: one informed repair call, then Gate 0 (D-064, D-114)
-  Pipeline-->>Worker: PlanOutcome
-  Worker->>Domain: one transaction: plans, verdicts, receipts, events, result
+  Worker->>Domain: each model_receipt as its call returns, through the recording port it passed (D-005)
+  Pipeline-->>Worker: PlanOutcome, carrying the PlanFork (D-078)
+  Worker->>Domain: one transaction: plans, verdicts, events, result
   Worker->>Worker: per-reel cap refusal: append a question (D-097, D-100)
   Caller->>API: GET events / result / record
 ```
@@ -163,7 +164,7 @@ caller receives** — one figure, read once per job.
 
 ### Gate 0 (D-063, D-111, D-114)
 
-Counting only; **no model call, no port type reachable**. On each plan it checks **all four conditions** and
+Counting only; **no model call, and it imports no port type by name**. On each plan it checks **all four conditions** and
 records every one that fails (D-114):
 
 1. **coverage** — every claim in the request's claim list is referenced by a sentence in some shot's unit;
@@ -175,8 +176,9 @@ records every one that fails (D-114):
 
 **Conditions 1 and 2 cannot fail on a plan this feature builds**: D-070's guard makes every unit a shot, the
 contract makes every claim referenced by a sentence, and criteria are copied by code. They are kept because
-D-063 requires them, as backstops against a defect, and tested on plans built to break them. **In practice a
-plan here fails Gate 0 on shape or on cost.**
+D-063 requires them, as backstops against a defect, and tested on plans built to break them. **In practice,
+at the default rates, a plan here fails Gate 0 on shape**: the dearest possible plan is 4 × 15 + 45 × 4 = 240
+cents, under a 300-cent cap. Tests of condition 4 set the rates higher.
 
 `GATE_ORDER` is the literal `['0']`. `reel-stills` appends its gates.
 
@@ -226,19 +228,23 @@ SQLite through Drizzle, migrations under the existing tooling (S-012). **Tables 
   row, of kind `reel.plan`, whose `correlation_id` is the run id;
 - `plan` — run id, role `a`, `b` or `repair`, unit count, axis, the plan as JSON, its Gate 0 verdict, its plan
   score when it has one, its estimate, whether selected (D-065, D-113);
-- `model_receipt` — run id, plan id where the call was about one plan, role, model id, temperature, usage,
-  `fake` (D-005, D-006).
+- `model_receipt` — run id, role, model id, temperature, usage, `fake` (D-005, D-006).
 
 **How the contract's rules are kept.**
 
 - **Asking twice** — a submit with a used `requestId` compares its canonical JSON value with the stored one:
   equal returns the stored run with `replayed: true`, different is `409 'conflict'`. Validity is checked first.
 - **Events** — numbered from 1 per run in the same transaction that writes them; `since=n` reads `seq > n`.
+- **Receipts** — the worker hands `planReel` a **recording port**: the stand-in wrapped so that **each
+  `model_receipt` is written as its call returns** (D-005, D-084). Receipts therefore survive a thrown call, a
+  failed run and an interrupted job — every call that returned has one.
 - **A restart** — a `reel.plan` job claimed and not finished is run again from the start. **A job writes its
-  plans, verdicts, receipts, `stage.finished`, `run.finished` and the result in one transaction**, so an
-  interrupted job leaves nothing of its own behind but `stage.started`, which is not written twice.
-- **Cancel** — sets the flag. The worker reads it before the plan stage starts and again before committing; if
-  set, the run finishes `cancelled` and nothing else is committed.
+  plans, verdicts, `stage.finished`, `run.finished` and the result in one transaction**, so an interrupted job
+  leaves behind only `stage.started`, which is not written twice, and the receipts of the calls that returned.
+- **A thrown call** — the worker finishes the run `failed`, with the error as its detail; the receipts already
+  written stay.
+- **Cancel** — sets the flag. The worker reads it before the plan stage starts; if set, the run finishes
+  `cancelled` and no stage starts.
 
 **Events a plan run emits:** `run.accepted`; `stage.started` and `stage.finished` for `plan`; one `verdict` per
 plan, `gate: '0'`, outcome `accept` or `fail`, no `shotId`; `run.finished`. **The record** is a `RunRecord`
@@ -267,9 +273,24 @@ present** (S-014).
 | `contracts-are-a-leaf` | also permits `packages/reel-contract/` | D-099 — `PlanVaryOn` and `Criterion` are declared only in the contract |
 | `plan-no-epistemic` | **deleted** | D-096: no epistemic module exists in the engine. **D-103 names D-096's criteria-narrowing test as D-034's enforcement** — Gate 0's condition 2, checked below |
 | `split-no-cinematic` | **replaced by `split-imports-only-itself`**: nothing under `packages/pipeline/src/split/` imports a file outside that folder | Review 4 ran the old rule and found it cannot fire: every import of `@cutroom/contracts` resolves to its `index.ts`, whose path never contains `cinematic`. A splitter that imports nothing outside its folder imports no cinematic type by any path — D-073's `Confirmed-by` |
-| `split-imported-only-by-plan`, `split-entered-through-its-index` | `cinematic` removed from their `from` paths | No gate creates `packages/pipeline/src/cinematic/`; left in, `drift --audit` fails once the pipeline has source |
+| `split-entered-through-its-index` | `cinematic` removed from its `from` path | No gate creates `packages/pipeline/src/cinematic/`; left in, `drift --audit` fails once the pipeline has source |
 | **`pipeline-npm-only-zod`** — new | nothing under `packages/pipeline` imports from `node_modules` except `zod` | Review 4: `ai`, `drizzle-orm` or `better-sqlite3` passed every rule. `drift:prove` already builds package links under `node_modules` in its temporary tree for its by-name cases |
+| `options.exclude` | `node_modules` removed from it | Without this, neither new rule can see an npm import (below) |
 | **`model-client-only-in-providers`** — new | nothing outside `packages/providers` imports `ai` or `@ai-sdk/*` | D-084's *"no module outside `packages/providers` constructs a model client"*, and D-005's layer is the one client it could be |
+
+**Two facts about the tool, found by running it on 2026-09-14** in a miniature pnpm-shaped workspace against
+the engine repository's installed dependency-cruiser, not recalled:
+
+- **The config's `options.exclude` removes every `node_modules` path from the graph**, so a rule about npm
+  imports can never fire. **`node_modules` comes out of `exclude`**; `doNotFollow` still stops the tool going
+  inside. With that change the two new rules fired on all five violating imports — `ai` from the pipeline and
+  from `apps/worker`, `@ai-sdk/openai`, `drizzle-orm`, and an uninstalled `ai` — and stayed silent on
+  `zod` under pnpm's store, on both workspace links, and on `ai` from `packages/providers`. The real engine
+  repository with the changed config and both rules reported no violations.
+- **The tool refuses a pattern with a repeat inside a repeated group** (*"has an unsafe regular
+  expression. Bailing out."*). The patterns are flat alternations: `node_modules/zod/|node_modules/\.pnpm/zod@`
+  for the allowance, and `^ai$|^@ai-sdk/|node_modules/ai/|node_modules/@ai-sdk/|node_modules/\.pnpm/ai@|node_modules/\.pnpm/@ai-sdk\+`
+  for the client.
 
 **What these rules do not catch, stated rather than implied:** a call to the global `fetch` inside the
 pipeline, which is not an import. See *Deferred*.
@@ -287,13 +308,14 @@ pipeline, which is not an import. See *Deferred*.
 - `packages/pipeline/src/plan/index.ts` — `planReel`; `plan/prompts.ts` — the planning, repair and score
   prompts; `plan/score.ts` — the plan score; `plan/repair.ts` — D-114's choice.
 - `packages/pipeline/src/gates/index.ts` — `GATE_ORDER`; `gates/gate0.ts` — Gate 0.
-- `packages/pipeline/src/rank.ts` — D-029's ranking and the image-call count. **No port type reachable.**
+- `packages/pipeline/src/rank.ts` — D-029's ranking and the image-call count. **Imports no port type by name.**
 - `packages/pipeline/src/estimate.ts` — the estimate.
 - `packages/providers/src/fake/model.ts` — the stand-in.
 - `packages/domain/src/schema.ts` — the tables (S-012's configured path); `queue.ts`; `runs.ts`;
   `budget.ts` — reading the per-reel cap.
 - `apps/api/src/server.ts` — routes, bound to loopback.
-- `apps/worker/src/plan-job.ts` — the runner; `apps/worker/src/questions.ts` — appending a question.
+- `apps/worker/src/plan-job.ts` — the runner; `apps/worker/src/recording-port.ts` — the port that writes each
+  receipt as its call returns; `apps/worker/src/questions.ts` — appending a question.
 - `tests/reel-plan-*.test.ts` — the journey's tests (S-016).
 
 **Signatures.**
@@ -346,14 +368,20 @@ export function plannedImageCalls(ranked: readonly string[]): number // ≤ 4, D
 export const GATE_ORDER = ['0'] as const
 export function gate0(plan: Plan, request: SubmitRequest, capCents: number, s: PlanSettings): Gate0Verdict
 
-// packages/pipeline/src/plan/index.ts
+// packages/pipeline/src/plan/index.ts — returns the PlanFork (D-078); plan rows take fork.axis
+export interface PlanRecord {
+  fork: PlanFork; repair: Plan | null // D-113
+  verdicts: { a: Gate0Verdict; b: Gate0Verdict; repair: Gate0Verdict | null }
+  scores: { a: PlanScore; b: PlanScore } | null // only when both survived, D-113
+}
 export type PlanOutcome =
-  | { kind: 'selected'; plans: Plan[]; verdicts: Gate0Verdict[]; scores: (PlanScore | null)[]; selected: number; receipts: ModelReceipt[] }
-  | { kind: 'refused-budget'; plans: Plan[]; verdicts: Gate0Verdict[]; receipts: ModelReceipt[]; estimateCents: number }
-  | { kind: 'stopped-rule'; plans: Plan[]; verdicts: Gate0Verdict[]; receipts: ModelReceipt[]; rule: string; detail: string }
+  | (PlanRecord & { kind: 'selected'; selected: 'a' | 'b' | 'repair'; estimateCents: number })
+  | (PlanRecord & { kind: 'refused-budget'; estimateCents: number }) // lowest of the three
+  | (PlanRecord & { kind: 'stopped-rule'; rule: 'gate-0'; detail: string })
+  | { kind: 'stopped-rule'; rule: 'split'; detail: string } // too few sentences: no fork, no call, D-112
 export function planReel(
   request: SubmitRequest, model: LanguageModelPort, capCents: number, settings: PlanSettings,
-): Promise<PlanOutcome> // a thrown error from the port propagates; the worker finishes the run as failed
+): Promise<PlanOutcome> // receipts are written by the port the worker passes; a thrown error propagates
 
 // packages/domain/src/budget.ts — D-100
 export function readReelCapCents(budgetMdPath: string): number
@@ -369,7 +397,7 @@ _Shapes and boundaries_
 2. `PlanVaryOn and Criterion are declared only in @cutroom/reel-contract, and contracts-are-a-leaf permits @cutroom/contracts to import it and nothing else internal, proven by a drift:prove case by package name` — D-099.
 3. `no type named StructuredCall is exported as a standalone port` — D-084.
 4. `no type named ScriptView exists in the engine repository` — D-103.
-5. `no field or type in the engine's source is named source, sources, truthState, claimText, exposure, beat or beats` — D-096, D-070.
+5. `no field or type in packages/ or apps/ is named source, sources, truthState, claimText, exposure, beat or beats` — D-096, D-070.
 6. `a PlanFork whose axis is absent or not in the enum fails validation, and every stored plan row carries its fork's axis` — D-062, D-078.
 7. `the planning call's schema refuses an answer with a unit that has two shots or none` — D-070, D-057.
 8. `drift, drift:prove and drift --audit pass with this feature's source; each rule this feature changes or adds fires in drift:prove` — D-073, D-084, D-099, D-103, S-014.
@@ -414,19 +442,19 @@ _Score, selection and repair_
 35. `the plan score returns a number for every input, including every answer 'no', and has no path that rejects` — D-064, I-16.
 36. `the same two plans score identically twice` — D-064.
 37. `every model call writes a model_receipt with model id, role, temperature and fake` — D-005, D-006, D-084.
-38. `a completed run has exactly one selected plan; the unselected plan keeps its Gate 0 verdict, and its score when both survived; a run ending at the plan step has none selected` — D-061, D-065, D-113.
+38. `a completed run has exactly one selected plan; the unselected plan keeps its Gate 0 verdict, and its score when both survived; a run stopped or refused at the plan step has none selected` — D-061, D-065, D-113.
 39. `when both plans fail, the repair call is given the grouping D-114 picks — fewer failed conditions, then lower estimate, then the 4-unit plan, each tie built on purpose — and both verdicts; the run records three plans, one marked repair` — D-064, D-113, D-114.
 40. `a repair that survives Gate 0 is selected and the run completes` — D-064, D-047.
 
 _How a run ends_
 
 41. `a run whose three plans all fail on cost finishes refused for budget with limit 'reel', the lowest estimate, the ceiling and the cap; appends one entry to the questions file; and leaves one job row` — D-097, D-100, D-083.
-42. `a run whose repair fails for a reason other than cost alone finishes stopped for a rule, gate-0 at the plan step, and writes no question` — D-064, D-100.
+42. `a run whose repair fails and in which not every plan failed on cost finishes stopped for a rule, gate-0 at the plan step, and writes no question` — D-064, D-100.
 43. `a plan-only run whose estimate is above its ceiling completes with the estimate and costCents 0, and writes no question` — the contract's rule, D-100.
-44. `a stand-in scripted to throw finishes the run as failed with a detail` — the contract's rule.
+44. `a stand-in scripted to throw on the second call finishes the run as failed with a detail, and the first call's model_receipt is kept` — the contract's rule, D-005.
 45. `cancel before the plan stage starts finishes the run cancelled with no stage.started event; cancelling a finished run returns its finished status` — the contract's rule.
 46. `after the API and worker restart mid-run, the run is found by requestId, events resume without gaps or repeats, and the run finishes` — D-098, the contract's rule.
-47. `the journey's tests pass in a child process whose environment holds only PATH and what the operating system needs to start Node` — Gate 1.
+47. `every other test of the journey passes in a child process whose environment holds only PATH and what the operating system needs to start Node` — Gate 1.
 
 **The four least confident decisions.**
 
@@ -452,19 +480,20 @@ _How a run ends_
       Planning does not exist yet, so the worker finishes every run as `failed` with the detail *"planning is
       not built"* — a contract-valid answer that no check asserts, and that Slice 3 replaces.
       **Proves: 10, 11, 12, 13, 14, 15, 16.**
-- [ ] **Slice 2 — the shapes, the rules and the splitter.** `cinematic.ts`, `model.ts`, `settings.ts`; the
-      boundary-rule changes with their `drift:prove` cases; the splitter.
-      **Proves: 1, 2, 3, 4, 5, 6, 8, 9, 17, 18.**
-- [ ] **Slice 3 — two plans, Gate 0, the score, and a completed plan.** The stand-in; the planning call and its
-      schema; receipts; ranking; the estimate; the cap from `BUDGET.md`; Gate 0; the plan score; selection. A
-      run with two survivors completes with an estimate.
-      **Proves: 7, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43.**
-- [ ] **Slice 4 — the answers that are not a plan.** Too few sentences; the repair ladder; the budget refusal
-      and its question; the rule stop; a thrown model call.
-      **Proves: 20, 39, 40, 41, 42, 44.**
+- [ ] **Slice 2 — the shapes and the rules.** `cinematic.ts`, `model.ts`, `settings.ts`; the boundary-rule
+      changes with their `drift:prove` cases. **No pipeline source yet**, so no folder a rule names is dead.
+      **Proves: 1, 2, 3, 4, 5, 8, 9.**
+- [ ] **Slice 3 — the splitter, two plans, Gate 0, the score, and a completed plan.** The splitter and
+      `plan/` together, so `drift --audit` never sees one without the other; the stand-in and the recording
+      port; the planning call and its schema; ranking; the estimate; the cap from `BUDGET.md`; Gate 0; the plan
+      score; selection; plan rows. A run with two survivors completes with an estimate.
+      **Proves: 6, 7, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37.**
+- [ ] **Slice 4 — the answers that are not a plan.** Too few sentences; the repair ladder; the budget refusal,
+      its figures and its question; the rule stop; a thrown model call.
+      **Proves: 20, 28, 38, 39, 40, 41, 42, 43, 44.**
 - [ ] **Slice 5 — cancel, restart, no secrets, and the journey.** **Proves: 45, 46, 47, and re-runs 1–44.**
 
-Every check appears in exactly one slice: 7 + 10 + 21 + 6 + 3 = 47.
+Every check appears in exactly one slice: 7 + 7 + 21 + 9 + 3 = 47.
 
 ## Outcome
 
@@ -532,3 +561,67 @@ That list, written after its third review, had ten items.
 
 **Not blocking.** **Q9** — the real video rate — sets the default of one setting here and gates spending
 anywhere. **Q19** is untouched.
+
+## Gate review 1 — 2026-09-14, the narrow check the owner chose
+
+**Verdict: Gate 1 APPROVED; Gates 2, 3 and 4 CHANGES REQUIRED. Bars (a) and (d) fire; (b) and (c) do not.**
+Run on an evidence pack only, answering four questions: contradicts a decision; spends; depends on an open
+question; buildable with failable checks. Deferred and least-confident items were not findings.
+
+**Ten findings, all fixed in this file the same day:**
+
+1. **`planReel` returned plans, not D-078's `PlanFork`.** Now returns a `PlanRecord` carrying the fork and the
+   repair plan; plan rows take `fork.axis`.
+2. **Check 38 could not pass** — every completed run here also ends at the plan step. Now "stopped or refused
+   at the plan step", D-113's wording.
+3. **Check 42 disagreed with Gate 2's rule** for a repair failing on cost and shape. Now "not every plan failed
+   on cost".
+4. **Receipts of calls that returned were lost** on a thrown call or a cancel before commit, against D-005.
+   **The owner chose to keep them**: the worker passes a recording port that writes each receipt as its call
+   returns; cancel is read only before the stage starts. Check 44 now asserts the receipt is kept.
+5. **Slice 2 left `drift --audit` red** — the splitter without `plan/` makes a rule's folder dead (S-014). The
+   splitter and checks 17–18 moved to Slice 3.
+6. **Check 28 needs a budget refusal** to see `capCents` — moved to Slice 4.
+7. **Check 6 passed vacuously over zero plan rows** in Slice 2 — moved to Slice 3.
+8. **"No port type reachable" could not hold** through `contracts`' index — now "imports no port type by name",
+   what D-063's grep-level check asks.
+9. **Check 47 would run itself** — now "every other test".
+10. **Check 5 would scan the contract's tests**, which build a body with `sources` — now `packages/` and
+    `apps/`.
+
+**Also corrected:** the rule table named `cinematic` in `split-imported-only-by-plan`, which has none; and Gate 0's
+"fails on shape or on cost" hid that at default rates the dearest plan is 240 cents, so cost cannot fail
+without changed rates.
+
+**Unverifiable from the pack, then run the same day:** whether `pipeline-npm-only-zod` and
+`model-client-only-in-providers` fire on a real npm import, stay silent on workspace links and on `zod` under
+pnpm's store, and fire on an uninstalled `ai`. **As first written they could not fire at all** — the config
+excludes `node_modules` — and the first pattern was refused as unsafe. Both are corrected in Gate 2's rule
+section, with the experiment's results.
+
+**What held:** D-107–D-114 followed closely; D-029's ranking capped at 4; D-064's closed questions, role, one plan
+per call and temperature 0; D-062's required axis; D-100's single cap figure; D-099's leaf amendment; the budget
+answers against the approved contract; the sixteen-rule count and `--audit` behaviour against the real config.
+
+## Gate review 2 — 2026-09-14, second narrow check
+
+**Verdict: Gates 1 and 3 APPROVED; Gates 2 and 4 CHANGES REQUIRED, one finding each. Bars (a), (b), (c) do not
+fire.** All ten findings of review 1 verified fixed, and the npm-rule patterns verified character for character
+against the experiment script.
+
+- **N1 — the recording port could not fill a receipt's plan id**: it sees only prompt, schema, role and
+  temperature, and plan rows are written later, or never on a thrown run. No check needed the column. **Removed.**
+- **N2 — checks 38 and 43 each had a clause Slice 3 cannot produce**: runs stopped or refused, and question
+  writing, arrive in Slice 4. **Both moved to Slice 4**: 7 + 7 + 21 + 9 + 3 = 47.
+- **Not blocking, fixed:** "all six violating imports" was five.
+
+**Considered, not findings:** a cancel during the plan stage finishes `completed` (the contract promises only that
+no further stage starts); a restarted run repeats its calls and so has extra receipts (nothing counts them);
+`--audit` names no folder for either npm rule, so neither can go dead.
+
+## Gate review 3 — 2026-09-14, final confirmation
+
+**Verdict: APPROVED on all four gates.** The reviewer confirmed N1 and N2 fixed as described — the receipt
+table line carries no plan id and no check reads one; checks 38 and 43 sit in Slice 4, which builds the stopped
+and refused runs and the question writing their clauses need; every check 1–47 in exactly one slice,
+7 + 7 + 21 + 9 + 3 = 47 — and found no new problem.

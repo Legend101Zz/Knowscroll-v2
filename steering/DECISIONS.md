@@ -4905,3 +4905,49 @@ rule, and that the call receives both Gate 0 verdicts. A test that a plan failin
 every one of them recorded in its verdict.
 
 ---
+
+## D-115 | 2026-09-14 | Decisions about Cutroom are made in Cutroom from now on; D-001…D-114 stay here and bind it until Cutroom supersedes one
+
+**Chose.** From 2026-09-14, **no new decision about the engine or Cutroom is written in this repository.**
+New ones are written in **Cutroom's own `DECISIONS.md`**. The decisions already here, **D-001 to D-114, stay
+here unchanged** and keep binding Cutroom, which reads them through its pinned `steering-ref` (D-090),
+**until a Cutroom decision supersedes one by naming it**. **New Cutroom features are planned and reviewed in
+Cutroom.** The engine feature files still here — `reel-plan`, `reel-stills`, `reel-render` — **stay until
+their gates are approved, then move** (D-089, D-105, unchanged on timing); a decision any of them needs is
+written in Cutroom and cited from here. **This repository keeps deciding KnowScroll's side**: `reel-script`,
+the epistemic layer, the orchestrator, the player, and how a viewer sees a reel's sources (Q19). **This is the
+last decision about Cutroom written here.**
+
+**Supersedes:** **D-088**, on *"`steering/DECISIONS.md` remains the single authority for both"*, on rejecting
+*"Copy the decisions into the engine repository"* only in so far as Cutroom now writes its own, and on its
+`Confirmed-by` clause *"The engine repository contains no file named `DECISIONS.md`"* — which was already
+untrue, since Cutroom's `S-` setup decisions live in one. **D-089**, on *"`steering/DECISIONS.md` does not
+move. It remains the single authority for both repositories"* and *"It remains where a choice between
+alternatives is settled, for both repositories."* **Nothing is copied**: D-088's reason against two copies of
+one authority still holds, and is why the old decisions stay where they are.
+
+**Why. The owner chose it on 2026-09-14**, in the owner's words: *"lets stop making decisions for cutroom here, and do
+work there"* — and chose to leave the old decisions here for Cutroom to read, over copying them, and to move
+the three feature files only once each is approved.
+
+**The work already moved; the deciding had not.** Cutroom holds the engine's code, its boundary rules, its
+setup decisions, its journey and its first verified feature. Every engine choice still had to be written here
+and pulled through a pin before the repository it binds could see it.
+
+**One copy stays true.** The old decisions are not duplicated, so nothing can drift; Cutroom already reads
+them through `steering-ref`. A Cutroom decision that changes one names it, the way D-entries here name what
+they supersede.
+
+**A cost, stated so it is not discovered.** This repository cannot see Cutroom's decisions. A D-entry here may
+be superseded over there without any mark here. **For engine questions, Cutroom's `DECISIONS.md` is read
+after this file, and wins where it names an entry.** This is the same trade D-089 made for proof.
+
+**Rejected.** **Copy the engine decisions into Cutroom** — everything in one place there, and two copies of the
+same entries, the ambiguity D-088 exists to prevent. **Keep deciding here** — the owner's objection: the work
+happens there. **Move the three feature files now** — the owner chose to keep D-089's timing.
+
+**Confirmed-by.** Cutroom's `DECISIONS.md` carries an entry accepting this, and its `CLAUDE.md` says where
+engine decisions and new features are written. No entry appended to this file after D-115 has the engine, a
+Cutroom package or Cutroom's rules as its subject.
+
+---
