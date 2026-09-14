@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 8c6ab20  (4 uncommitted files)
+- **Commit:** d695460  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 95 (D-093, D-094, D-095, …)
-- **Last session:** 2026-09-14 — session 06 resumed, the engine gets an outward contract
+- **Last session:** 2026-09-14 — session 06 resumed, the experiment: the engine's boundary rules cannot see a package-name import
 
 ## Ready — work that is not waiting on anyone
 

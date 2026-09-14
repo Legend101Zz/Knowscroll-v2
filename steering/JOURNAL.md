@@ -1829,3 +1829,59 @@ engine repository to settle how its checker really behaves, then fix `reel-engin
   a refusal and the caller records it. All three are written into the new file's Pending section.
 
 **Next.** Review the contract; run the experiment; then the `reel-engine` fix pass.
+
+## 2026-09-14 — session 06 resumed, the experiment: the engine's boundary rules cannot see a package-name import
+
+**Intent.** Step 2 of the plan the owner accepted: settle, by running the engine repository's real
+tools, the questions four prose reviews could only argue about. In a throwaway folder; the engine
+repository was read and never written (`git status` clean afterwards).
+
+**Method.** A miniature copy of the engine layout — packages with the engine's exact `package.json`
+shape (`"exports": { ".": "./src/index.ts" }`, no `main`), workspace links placed where pnpm places
+them — cruised with **the engine repository's own `dependency-cruiser` 17.4.3 and its own
+`.dependency-cruiser.cjs`**. Node was checked to resolve each link before any result was believed.
+
+**Observed — each line is a run, not a reading.**
+
+- **Q0, the one nobody asked. With the engine's real config, an import by package name does not
+  resolve, and no rule fires.** `import { client } from '@cutroom/providers'` inside the pipeline
+  came back `couldNotResolve=true`, violations `NONE` — while `import.meta.resolve` in Node resolved
+  the same specifier to `packages/providers/src/index.ts`. Same for `@cutroom/domain`. **The cause is
+  one missing setting: `enhancedResolveOptions.exportsFields: ['exports']`.** Tested alone it is
+  sufficient; `conditionNames` alone and `extensions` alone are not. With it, `pipeline-no-providers`
+  fires.
+- **Why `--prove` never caught it.** Every one of its fifteen cases imports by **relative path**
+  (`'../../providers/src/index.ts'`). Cross-package code will import by **package name**. So the
+  rules are proven to fire on a shape real code will not use, and are blind on the shape it will.
+  This is the *configured-but-dead* failure the engine repository was built to prevent, one layer
+  deeper: **proven, and still dead**.
+- **Q1 — review 4 was right.** With resolution fixed, the splitter importing `NarrationUnit` from
+  `@cutroom/contracts` resolves to `packages/contracts/src/index.ts`, and `split-no-cinematic` stays
+  silent even though that index re-exports `cinematic.ts`. **A path rule cannot forbid a type that
+  arrives through a re-exporting index.**
+- **Q3 — review 4 was right.** `import 'ai'`, `import 'drizzle-orm'` and a bare `fetch()` inside the
+  pipeline: no violation. No rule names an npm model or database client, and a global call has no
+  import to match.
+- **Q4 — review 4 was right.** On `observe(p: { image: ImageRef })`, TypeScript 5.9.3 rejects an extra
+  `manifest` field only on a **fresh object literal**. The same object passed as a variable compiles,
+  and so does `{ image: { path: 'a blue bicycle' } }`. **Check 48's "fails to compile" holds for one
+  spelling of the call.**
+- **Q2 — review 4 was right.** Running the engine's own `namedFolders` over its real rules:
+  `plan-no-epistemic` and `split-entered-through-its-index` both name
+  `packages/pipeline/src/cinematic`. `reel-engine`'s plan creates no such folder, and `--audit` marks a
+  rule **DEAD** when a named folder is missing while its package has source — so both go red with the
+  pipeline's first file.
+- **Q5 — a defect in the contract written today.** `@cutroom/contracts` importing
+  `@cutroom/reel-contract` **trips `contracts-are-a-leaf`**. `reel-contract`'s Gate 2 table allows
+  exactly that import. **Q6:** `@cutroom/reel-contract` importing `@cutroom/contracts` — the thing
+  D-094 forbids — trips **no** rule. D-094's enforcement does not exist yet.
+
+**Why.** Four prose reviews argued about how these tools behave. Twenty minutes of running them
+confirmed four of review 4's claims, found two defects in today's contract, and found the largest
+problem of the day — that the engine's boundary rules cannot see the imports real code will write —
+which no reviewer raised, because no reviewer could run anything.
+
+**Next.** Tell the owner. The engine repository needs one resolver setting and `--prove` cases that
+import by package name — that repository's own work, not done from here. `reel-contract` needs its
+Gate 2 import direction fixed and a rule for D-094. Then the `reel-engine` fix pass, now with evidence
+in place of argument.
