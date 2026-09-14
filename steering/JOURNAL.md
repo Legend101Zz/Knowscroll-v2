@@ -2096,3 +2096,27 @@ refuse, reading a document that must stay consistent with 106 decisions, will fi
 that adds text. That is a question of method, and the owner should choose it.
 
 **Next.** Put the method choice to the owner before another pass.
+
+## 2026-09-14 — session 06 resumed, the contract fixed by removing promises
+
+**Intent.** The owner chose: fix the fifth review's findings by deleting or narrowing promises, add none, then
+one narrow final check; small leftovers go on a written deferral list.
+
+**Changed.** `reel-contract.md` Gates 1–4 and Pending.
+
+**Observed.**
+
+- **Removed:** the at-submit refusal of unplannable narration (now a rule stop at `plan`, as D-063/D-064 already
+  decide); the engine's default axis from the contract's text and schema (D-092 keeps it an engine constant); the
+  "at least 6 sentences" rule that depended on that default; "never goes past the limit"; `spentCents`, which
+  duplicated `costCents`; "always present" on the record's ids.
+- **Narrowed to what decisions already say:** the estimate is *"what the reel would cost to generate"* (D-083),
+  not the cost of reaching `until`; "the reel fails" in D-047 and D-064 maps to a rule stop; `failed` is for faults
+  only.
+- **Restored:** D-106's mismatch test, which last round's note had wrongly called unable to fail.
+- **Every edited sentence's decisions were re-read first** — the blind spot named last round was sentences, not
+  entries.
+- **Five items deferred in writing**: clips in the record, which figure a `stills` run is admitted against,
+  whether Gate 1 short-circuits, Q9's billing rate, and D-106 narrowing an owner-chosen `Confirmed-by`.
+
+**Next.** The narrow final check.
