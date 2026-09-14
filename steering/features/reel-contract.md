@@ -5,9 +5,9 @@ authority: plan
 
 # reel-contract — how anything outside the engine asks it for a reel, and what it gets back
 
-Status: planned
+Status: blocked-on-human
 Decisions: I-1, I-4, I-14, D-002, D-014, D-020, D-034, D-056, D-062, D-068, D-069, D-081, D-083, D-086, D-089, D-092, D-093, D-094, D-095, D-096, D-097, D-098
-Gates: product REVISED 2026-09-14, awaiting 2nd review · architecture REVISED 2026-09-14, awaiting 2nd review · program-design REVISED 2026-09-14, awaiting 2nd review · slices REVISED 2026-09-14, awaiting 2nd review
+Gates: product CHANGES REQUIRED 2026-09-14 (2nd review) · architecture CHANGES REQUIRED 2026-09-14 (2nd review) · program-design CHANGES REQUIRED 2026-09-14 (2nd review) · slices CHANGES REQUIRED 2026-09-14 (2nd review)
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -360,6 +360,48 @@ tests itself; and four checks cannot run through a kit that sees only the contra
 
 **Confirmed independently by the experiment the same day:** `@cutroom/contracts` importing
 `@cutroom/reel-contract` trips `contracts-are-a-leaf`, and no rule enforces D-094's direction.
+
+## Gate review 2 — 2026-09-14, second pass
+
+**Verdict: CHANGES REQUIRED on all four gates. Bar (a) fires; (b) and (c) do not.** Most first-review
+findings were verified genuinely fixed — D-074, D-068, undefined types, the optional video, refusals
+with no run, re-attaching, in-process versus import, slice ordering. The new findings are mostly
+**consequences of D-096 and D-098 that nobody traced**, and one contradiction between two decisions
+written the same day. The four below were verified against `DECISIONS.md`.
+
+1. **D-094 and D-098 contradict each other.** D-094: *"A caller such as the Quartermaster depends on
+   this package"*. D-098's `Confirmed-by`: *"No `@cutroom/*` package is a dependency of any package in
+   the KnowScroll repository."* D-098 was written hours after D-094 without re-reading it, and carries
+   no `Supersedes`. And D-098's *"validated by schema at both ends"* needs the schema on the KnowScroll
+   side, which one of the two forbids.
+2. **D-096 left duties behind that need what it keeps out.** **D-008**: *"Captions and the sources end
+   card are burned by ffmpeg from the app's own text"* — the engine no longer receives source text, so
+   the end card silently disappears. **D-076**: *"D-014's $40 seed total and $10/day still bind
+   everything together"*, research included — research stays in KnowScroll, so the engine cannot compute
+   the day or seed caps the contract promises to report. **D-015**: *"every `reel_asset` in the seed
+   library resolves to a `witness_observation` and an `encounter_reconciliation` row"* — those rows now
+   live in the engine and no route reaches them. And **D-062's `order` axis**, *"chronological against
+   claim-first"*, needs to know which claim leads, which opaque ids alone do not say.
+3. **`PlanVaryOn` has nowhere legal to live.** The contract moves it into `reel-contract` and forbids
+   `contracts` importing that package; D-092 puts the default in `contracts/src/cinematic.ts`; D-094's
+   `Confirmed-by` bans declaring caller types in `contracts`. The alternative — amending
+   `contracts-are-a-leaf` so `contracts` may import the contract — was never weighed.
+4. **D-097 and D-014, again.** D-097 says the engine *"refuses **or stops**"* and returns *"estimate,
+   ceiling, which cap"*; `stopped` carries none of them. D-014 says *"Caps live in
+   `steering/BUDGET.md`"*; the contract moved them into engine configuration and called that D-014.
+
+**Also:** Gate 1's *"the real figure, not a guess"* has no mechanism — an estimate is its own run and
+the real run re-plans; a refused `SubmitResponse` requires a `requestId` a malformed body may not have;
+a verdict is `accept | fail` while I-4 has `accept_with_label`; unknown fields are silently stripped by
+default, so a body carrying `sources` would be accepted; the body hash is unspecified (key order alone
+causes false conflicts); unknown `runId`, bad `since` and cancel-after-finish have no typed answer;
+**checks 9–22 prove a stand-in, and nothing requires the same suite against the real service**; D-095
+was satisfied by redefining "schema" inside a gate rather than by a recorded clarification; D-085's
+`Confirmed-by` stays binding and can no longer be met; D-095's reasoning still rests on D-067.
+
+**The pattern, stated once.** Every new decision today solved the question in front of it and was not
+re-read against the decisions written just before it. D-077 against D-006 this morning; D-094 against
+D-098 this afternoon.
 
 ## Session notes
 

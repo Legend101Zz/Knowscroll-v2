@@ -1949,3 +1949,26 @@ Gates 1–4 rewritten; status back to `planned`, awaiting its second review.
 
 **Next.** The contract's second review. The engine repository's resolver fix, which check 8 depends on.
 Then `reel-engine`'s fix pass, which now has a long, specific list of consequences to absorb.
+
+## 2026-09-14 — session 06 resumed, the contract's second review: two of today's decisions contradict each other
+
+**Changed.** `reel-contract.md` — second verdict recorded; status `blocked-on-human` again.
+
+**Observed.**
+
+- **D-094 and D-098, both written today, cannot both hold.** D-094: the Quartermaster *depends on* the
+  contract package. D-098's `Confirmed-by`: *no* `@cutroom/*` package is a dependency of anything in
+  KnowScroll. D-098 was written without re-reading D-094.
+- **D-096 left duties behind that need exactly what it keeps out.** D-008's sources end card needs source
+  text; D-076's $40 and $10/day bind research spend, which stays in KnowScroll; D-015 requires every reel
+  asset to resolve to its witness and reconciliation rows, which now live in the engine with no route to
+  them; D-062's `order` axis needs to know which claim leads. D-096 checked the uses of claims that
+  *count* ids, and missed the ones that *read* sources or *sum* spend.
+- **Most of the first review was genuinely fixed.** The failure is not in the fixes; it is in decisions
+  whose consequences were traced one step and not two.
+
+**Why.** The same shape as this morning's D-077: a decision solves the question in front of it and is not
+read against the decisions written just before it. Recorded as a working rule in memory.
+
+**Next.** Four owner questions — who depends on the contract, who holds the day and seed caps, who makes
+the sources end card, and how the engine knows which claim leads — then a fix pass and a third review.
