@@ -9,8 +9,9 @@ Status: planned
 Decisions: D-080 (the split), D-008, D-014, D-015, D-019, D-023, D-025, D-036, D-051…D-059, D-071, D-072, and **D-050 step 2 only**
 Gates: product pending · architecture pending · program-design pending · slices pending
 
-> **Created 2026-09-12 by D-080**, which cut the engine in two. `reel-engine` ends with approved
-> still images. This feature starts there and ends with a video file.
+> **Created 2026-09-12 by D-080**, which cut the engine in two. Since **D-108** (2026-09-14) the half
+> before this one is two features, `reel-plan` and `reel-stills`; `reel-stills` ends with approved still
+> images. This feature starts there and ends with a video file. Below, `reel-engine` means those two.
 >
 > **Its gates are not written.** They belong to their own session, under ritual 2 — one feature per
 > session. This file exists so the boundary is recorded and `pnpm state` can see it, not because the
@@ -41,7 +42,7 @@ field as a string and cannot see a contradiction between it and the prose beneat
 
 ## What it needs before its gates can be written
 
-1. **`reel-engine` approved and built**, because this feature's input is that feature's output.
+1. **`reel-stills` approved and built**, because this feature's input is that feature's output.
 2. **A fake for the narration audio.** The review of `reel-engine` found that narration is a
    separate MiniMax T2A call with word timings, and D-019 gives it no fallback, so the real path
    needs a credential. The fake must return audio and timings, or the run cannot be keyless.

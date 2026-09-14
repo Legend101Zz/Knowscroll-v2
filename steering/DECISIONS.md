@@ -4612,3 +4612,296 @@ containing an event with a different `contractVersion` is refused as invalid —
 because events carry the field.
 
 ---
+
+## D-107 | 2026-09-14 | Sentences are detected in KnowScroll; the engine groups the sentences it is given
+
+**Chose.** The narration reaches the engine **already split into sentences**, as the approved contract
+sends it. **The engine never detects a sentence boundary.** Its splitter groups **whole given sentences,
+in order,** into narration units at the target count the planner asks for. **Detecting sentences — the
+abbreviations, the quoted speech — is `reel-script`'s**, the feature that writes the words.
+
+**Supersedes:** **D-073**, on *"`reel-script` hands over **claim-referenced prose**"* — it hands over
+sentences — and on its `Confirmed-by` test *"that no unit contains a sentence boundary from another unit,
+run over a fixture with abbreviations and quoted speech"*, which moves to `reel-script`. **The rest of D-073
+stands**: the splitter is a module the planner calls with a target count, it never orphans a `claimRef`,
+it is deterministic, and the two plans of one reel carry identical words and may carry different unit
+counts. *"Never split a sentence"* still binds, and is now tested as grouping: every unit is a run of whole
+given sentences.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**The contract already says so, and it is verified.** `reel-contract` sends *"the narration as
+**sentences**, each referencing claims by opaque id string"*, and its hand-off list says sentence detection
+*"happens before the engine"*. **No decision moved it**: D-073 still put sentence detection inside the
+engine. The contract's third review named the gap and nothing was recorded until now.
+
+**D-096 needs the sentences cut before the engine.** It has the engine receive *"opaque claim ids on each
+sentence"*. A claim id can only be attached to a sentence once the sentence exists, and the side that
+attaches ids is KnowScroll.
+
+**The side that writes the words is the side that knows where a sentence ends.** An abbreviation or a
+quotation is a fact about the text, and the text is `reel-script`'s.
+
+**Rejected.** **The engine detects sentences** — keeps D-073 as written, and reopens a verified contract to
+send prose, with nowhere to attach D-096's per-sentence claim ids. **Both sides detect sentences** — two
+authorities over one boundary, the shape D-073 itself rejected.
+
+**Confirmed-by.** In the engine repository, a test that the splitter's units, joined in order, are exactly
+the sentences it was given — none altered, divided, dropped or reordered. In `reel-script`, a test that
+sentence detection over a fixture with abbreviations and quoted speech produces the expected sentences.
+
+---
+
+## D-108 | 2026-09-14 | `reel-engine` is replaced by two features, `reel-plan` and `reel-stills`, cut after the chosen plan
+
+**Chose.** `reel-engine` becomes two features, each with its own gates, reviews and journey.
+
+- **`reel-plan`** — the engine's service (D-098): the contract's routes, runs found by `requestId`, the
+  event record, cancel; grouping the given sentences into narration units (D-073, D-107); the two plans
+  (D-061, D-062); Gate 0 (D-063); the plan score (D-064); the loser recorded (D-065); generation-only
+  admission and the budget answers (D-100). Its job kind is **`reel.plan`**. It answers `until: 'plan'`,
+  and refuses `stills` and `video` as **`unsupported`**, which the contract already defines. **It makes no
+  picture.**
+- **`reel-stills`** — L2's keyframes (D-027, D-048), Gate 1 (D-042), Gate 1S (D-049), the repair ladders
+  (D-047, D-050), and the stand-in provider's picture files (D-087). Its job kind is **`reel.keyframes`**.
+  It answers `until: 'stills'`, and **builds on `reel-plan`'s verified code rather than stubbing it**.
+- **`reel-render`** is unchanged: everything after the approved stills (D-080).
+
+Neither declares a type a caller passes in or receives back; both reference `reel-contract` (D-093). Both
+move to the engine repository once approved, as D-089 and D-105 already require of engine features.
+
+**Supersedes:** **D-080**, on *"`reel-engine` keeps everything up to and including the approved still
+images"*, on its rejection of *"cutting somewhere else, such as after the plan"*, and on its `Confirmed-by`
+clauses naming `reel-engine`: no slice in **`reel-plan` or `reel-stills`** names L3, an assembly step, or
+Gates 2, 3, 4, 5, 7 or 8, and **`reel-stills`'** journey passes without producing an MP4. **D-080's cut
+between the stills and the clips stands.**
+
+**Why. The owner chose it on 2026-09-14**, so the plan is easier to read and to change.
+
+**One plan has not converged.** `reel-engine`'s four reviews found 33, 20, 17 and 23 problems, and fourteen
+decisions since the last one (D-093…D-106) have made it longer to fix. D-093 split the contract out because
+*"a small plan that is mostly types reviews faster"*, and it did.
+
+**D-080's reason for rejecting this cut is no longer true.** It said *"the plan is cheap and fast and does
+not stand on its own; nothing has been checked yet at that point."* **Since D-098 the engine is a service
+and the contract lets a caller ask for a plan alone** (`until: 'plan'`), so a plan is a result someone can
+use. **Gate 0 and the plan score are checks** (D-063, D-064), and the budget refusal before any paid call
+happens at the plan (D-083). The stills are still the first place a picture is judged; they are no longer
+the first place anything is.
+
+**The cut is where the jobs already split.** D-081 and D-083 made a reel a chain whose first job,
+`reel.plan`, is free and whose next row exists only if admitted. Each feature owns one of those two kinds.
+
+**What D-080 feared from more features is accepted, at a smaller price.** It rejected five features for
+five sets of gates. This is one more set, and each is about half the size of the plan it replaces.
+
+**Rejected.** **One feature, fixed in place** — patched or rewritten, the whole plan is reviewed again at
+full size. **A third feature for the service alone** — a service that plans nothing answers nothing a
+caller can use until `reel-plan` lands.
+
+**Confirmed-by.** `steering/features/reel-plan.md` and `steering/features/reel-stills.md` exist and
+`pnpm state` lists both; `steering/features/reel-engine.md` does not exist. No slice in `reel-plan` names
+L2, Gate 1, Gate 1S or a picture file. `reel-plan`'s journey passes with no picture file written, and a
+submit with `until: 'stills'` to a `reel-plan` build is refused `422 'unsupported'`.
+
+---
+
+## D-109 | 2026-09-14 | `reel-engine`'s review reports and session notes move, word for word, to their own file
+
+**Chose.** The four gate reviews and the session notes in `steering/features/reel-engine.md` move,
+**unchanged**, to **`docs/founding/reel-creation-engine/reel-engine-reviews.md`**, with front matter
+marking it a record. Where later reviews of `reel-plan` and `reel-stills` are kept is not decided here.
+
+**Why. The owner chose it on 2026-09-14.** About 400 of the file's 935 lines are reports of reviews already
+answered or superseded, and they sit between a reader and the plan.
+
+**It cannot go under `steering/features/`.** `allFeatures()` in `scripts/_lib.mjs` walks that folder
+recursively and treats every `.md` file as a feature, so a history file there would be listed by
+`pnpm state`.
+
+**Word for word, because the findings are the lessons.** The handoff's dead ends and several decisions cite
+what these reviews found; a summary would be the author's memory of them, which is the error the handoff
+names three times.
+
+**Rejected.** **Keep the history in the feature file** — the plan stays twice as long as it is. **Delete
+it** — git keeps it, but no reader or reviewer would find it.
+
+**Confirmed-by.** `docs/founding/reel-creation-engine/reel-engine-reviews.md` exists, and its review and
+session-note sections are identical, ignoring line endings, to those sections of
+`steering/features/reel-engine.md` at commit `7e50f79`.
+
+---
+
+## D-110 | 2026-09-14 | `reel-plan` plans on `shotCount` only; a request for another axis is refused as `unsupported`
+
+**Chose.** The first version of `reel-plan` (D-108) builds one of D-062's four axes: **`shotCount`**. A
+request whose `planVaryOn` is **`order`, `canonicalSubject` or `angle`** is refused at submit with
+**`422`, reason `unsupported`**, and no run is created. A request with `planVaryOn` absent uses D-092's
+default, `shotCount`. **The other three stay in D-062's enum and in the contract's schema**; each is built
+later, by a feature whose gates first settle how it works.
+
+**Clarifies** `reel-contract`'s Gate 2, which defines `unsupported` as *"the engine is running but cannot yet
+produce the requested `until`"*: it also covers **a declared `planVaryOn` the engine cannot yet honour**. No
+schema changes, and the contract's check 14 is unchanged. **D-062 and D-092 stand as written.**
+
+**Why. The owner chose it on 2026-09-14.**
+
+**Only `shotCount` has its mechanics decided.** D-073, D-092 and D-107 together say exactly what it is: the
+same given sentences grouped into two different unit counts. The other three do not have that yet:
+
+- **`order`** is *"chronological against claim-first"* (D-062), and D-102 orders by the `main` claim. But
+  D-073 requires the two plans to carry **identical words**, and D-107's units join in order to exactly the
+  sentences given. Whether reordering shots reorders the narration, and whether that is still identical
+  words, is decided nowhere.
+- **`canonicalSubject`** is *"which subject carries the reel"*. Subjects are named by the planning call
+  (D-034, D-035) and ranked by code after it (D-029), so how two calls are told to differ on a subject that
+  does not exist before the first call is decided nowhere.
+- **`angle`** is *"the stated way into the material"*, which D-092 rejected as a default because it is *"the
+  hardest of the four for the plan score to compare"* — nothing countable differs.
+
+**Refusing is the honest answer.** Planning a declared `order` as `shotCount` would override what the caller
+asked for, against D-092's `Confirmed-by` — *"a brief which does declare an axis is not overridden by the
+default"*.
+
+**Rejected.** **Build all four now** — settles three sets of rules inside a plan that has already failed four
+reviews, in exactly the unsettled places reviews find defects. **Plan any declared axis as `shotCount`** —
+silently ignores the request, against D-092. **Remove the three axes from the enum** — changes ratified D-062
+and a verified contract's schema to avoid building something later.
+
+**Confirmed-by.** In the engine repository, a test that a submit to a `reel-plan` build with `planVaryOn`
+`order`, `canonicalSubject` or `angle` is refused `422 'unsupported'` with no `runId`, and that the same
+request with `planVaryOn` absent or `shotCount` is accepted.
+
+---
+
+## D-111 | 2026-09-14 | Gate 0's "~40 s" means a plan's shots total 35 to 45 seconds, as a setting
+
+**Chose.** Gate 0's shape condition (D-063, condition 3) rejects a plan whose shot durations **add up to less
+than 35 seconds or more than 45 seconds**; 35 and 45 themselves pass. The two bounds are **one setting in the
+engine**, defaulting to 35 and 45, **provisional until M-1**. The rest of condition 3 is unchanged: 4–6 shots,
+and every shot's duration within D-019's 5–15 seconds.
+
+**Clarifies D-063**, condition 3, *"outside ~40 s"*.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**A gate cannot check "about".** D-063 makes Gate 0 counting only, with no model call, and a count needs a
+number. Without one, the condition is either absent from the code or invented by whoever writes it.
+
+**Five seconds either side keeps D-014's shape at the centre.** D-014 prices a reel as five 8-second clips,
+40 seconds. At the budgeting rate in `BUDGET.md`, $0.04 a second, 45 seconds is $1.80 of video — with Config
+A's four image calls at $0.15, $2.40, still under the $3.00 per-reel cap.
+
+**Rejected.** **30 to 50 seconds** — fewer plans thrown out, and reels vary more in length before anything
+has measured whether length matters. **36 to 44 seconds** — more plans thrown out, before any pass rate
+exists. **Leave it to the planning prompt** — then no check can fail.
+
+**Provisional, and what would reopen it.** **M-1**. If many plans fail Gate 0 on length alone, the bounds
+move. They are a setting, so moving them is one line.
+
+**Confirmed-by.** A Gate 0 test that plans totalling 34 and 46 seconds are rejected on shape and plans
+totalling 35 and 45 seconds are not, and that changing the setting changes which are rejected.
+
+---
+
+## D-112 | 2026-09-14 | On the `shotCount` axis, the two plans cut the same sentences into 4 and 6 units, as a setting
+
+**Chose.** When the axis is `shotCount`, the planner asks the splitter for **4 units for one plan and 6 for
+the other**, over the same given sentences (D-073, D-107). The pair is **one setting in the engine**,
+defaulting to 4 and 6, **provisional until M-1**, like D-092's default axis.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**It is the widest pair D-014 allows.** The two plans then differ as much as the axis permits, so the plan
+score's choice between them (D-064) says the most. D-092 describes the axis as *"a tighter cut against a
+longer one"*, and D-073 uses these two numbers as its own example.
+
+**A consequence, stated so it is not discovered.** D-073 never splits a sentence, so a narration with
+**fewer sentences than the larger count** cannot be cut into 6 units, and D-061 requires two plans. Such a
+run **finishes as stopped for a rule at the `plan` step, before any model call** — which is what the approved
+contract already says of a narration that cannot be planned. The contract accepts 4 or more sentences, so
+narrations of 4 or 5 sentences are accepted and then stopped. `reel-script` writes the narration and should
+know this.
+
+**Rejected.** **4 and 5** — fewer shots and cheaper on average, and the two plans differ less. **5 and 6** —
+more shots and dearer on average. **Clamp the larger count to the sentences available** — for a short
+narration both plans get the same count, and then they do not differ on the axis they declare (D-062).
+
+**Provisional, and what would reopen it.** **M-1**. If one of the two counts consistently wins or
+consistently fails, the pair moves.
+
+**Confirmed-by.** A test that a `shotCount` run's two plans carry 4 and 6 units over identical sentences, and
+that changing the setting changes the counts. A test that a narration of 5 sentences finishes stopped for a
+rule at the `plan` step with no model call recorded.
+
+---
+
+## D-113 | 2026-09-14 | A run's plan record holds the two plans and at most one repair plan; exactly one is selected only when planning succeeds
+
+**Chose.** A run's record keeps **the two plans** D-061 makes, each with its Gate 0 verdict, and — only when
+both fail Gate 0 — **one repair plan** (D-064), marked `repair`, with its own Gate 0 verdict. Nothing is
+overwritten. **Exactly one plan is selected when planning succeeds; none is selected when the run ends at the
+plan step.** A plan carries a **plan score only when two plans survived Gate 0**, because a plan that fails
+Gate 0 is not ranked (D-063) and a sole survivor is selected outright, as in D-047 step 2 — the ladder D-064
+calls *"unchanged in shape"*.
+
+**Clarifies D-061**, whose `Confirmed-by` reads *"exactly two keyframe manifests and exactly one of them has
+a `selected` marker"*, and **D-065**, whose `Confirmed-by` reads *"two storyboards, one marked selected, both
+carrying a Gate 0 verdict, and the unselected one carrying a plan score"*. Both describe the ordinary run, in
+which two plans are made and at least one survives; neither says what the record holds when D-064's repair
+runs or when planning ends with no survivor.
+
+**Why. The owner chose it on 2026-09-14**, over the repair plan overwriting one of the two.
+
+**Three written rules could not all hold on the rare path.** D-064 makes a third plan when both fail; D-061
+counts exactly two; D-063 says a failed plan is not ranked while D-065 expects the unselected one to carry a
+score. The record has to say something in each case, and it should be what happened.
+
+**Nothing is lost.** D-065 keeps the losing plan because *"it is the only free evidence this mechanism will
+ever produce"*. A repair that overwrote a failed plan would delete exactly the evidence of why the repair was
+needed.
+
+**Rejected.** **The repair plan overwrites one of the two** — the record still counts two, and it loses what
+the failed plan looked like. **Score every plan, including failed ones** — against D-063, and a score on a
+rejected plan reads as a ranking of something that was never eligible.
+
+**Confirmed-by.** A test that a run whose two plans both fail Gate 0 records three plans, one marked
+`repair`, each with a Gate 0 verdict. A test that a run completing at the plan step has exactly one selected
+plan, and a run stopped or refused at the plan step has none. A test that a plan score is recorded only when
+two plans survived Gate 0.
+
+---
+
+## D-114 | 2026-09-14 | The repair plan starts from the plan that came closest to passing Gate 0, chosen by code
+
+**Chose.** When both plans fail Gate 0, the one repair call (D-064) works from **the grouping of sentences of
+the plan that failed fewer of Gate 0's four conditions**. If they failed the same number, **the one with the
+lower estimate**; if still tied, **the 4-unit plan**. Code makes this choice before the call. The call is
+given that grouping and **both plans' Gate 0 verdicts**, as D-047's repair consumes both failure verdicts.
+To make the count possible, **Gate 0 checks all four conditions on every plan and records each one that
+fails**, rather than stopping at the first.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**The repair needs a grouping before it can be called.** On the `shotCount` axis the two plans carry
+different unit counts (D-112), and the splitter runs before any planning call (D-073). Something has to say
+which grouping the one repair call is given.
+
+**Code, because the rest of the plan's choices are code.** D-034 keeps ranking and `varyOn` out of the model
+because *"a model asked to rank does not do that twice running"*, and D-062 requires the plan layer to
+replay. A choice made by counting replays; a choice made by a model at temperature 0 replays only as long as
+the model does.
+
+**Closest to passing, because a repair is a correction, not a new selection.** D-047: *"repair is correction
+and best-of-2 is selection"*. Correcting the plan with fewer problems asks the call to fix less.
+
+**Rejected.** **Let the repair call choose between the two groupings** — more flexible, and it moves a
+choice into the model that D-034's reasoning keeps out of it; harder to test and to repeat. **Always the
+4-unit grouping** — simplest, and it ignores which plan was closer to passing.
+
+**Confirmed-by.** A test that, when both plans fail, the repair call is given the grouping of the plan with
+fewer failed conditions, then the lower estimate, then the 4-unit plan, each case built to exercise its tie
+rule, and that the call receives both Gate 0 verdicts. A test that a plan failing several conditions has
+every one of them recorded in its verdict.
+
+---
