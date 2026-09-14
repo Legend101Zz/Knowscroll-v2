@@ -1972,3 +1972,33 @@ read against the decisions written just before it. Recorded as a working rule in
 
 **Next.** Four owner questions — who depends on the contract, who holds the day and seed caps, who makes
 the sources end card, and how the engine knows which claim leads — then a fix pass and a third review.
+
+## 2026-09-14 — session 06 resumed, four owner answers become D-099..D-105 and the contract's third draft
+
+**Changed.** **D-099** (only `@cutroom/reel-contract` may be depended on; supersedes D-098's clause),
+**D-100** (orchestrator holds $40/$10; engine holds the per-reel cap from `BUDGET.md` via `steering-ref` and
+the caller's ceiling; supersedes D-082 and part of D-097), **D-101** (the engine sends the video with no
+sources card; supersedes clauses of D-008, D-054, D-059), **D-102** (claim roles), **D-103** (the
+epistemic–cinematic boundary is now between repositories; retires D-085), **D-104** ("every schema" means
+every top-level message), **D-105** (`reel-contract` follows D-089). **Q19** raised. `reel-contract.md` Gates
+1–4 rewritten: 28 checks, 5 slices.
+
+**Observed.**
+
+- **The new re-reading rule caught two defects before commit, not after review.** The end card was named in
+  three decisions, not one — D-054's single pass and frame count and D-059's manifest test would have kept
+  asserting a card the engine no longer makes. And D-102's first draft turned claim references into objects,
+  against D-096's own `Confirmed-by` that they are id strings.
+- **`steering/BUDGET.md` answered a finding by already being in the right place.** D-014 says caps live there;
+  the engine can read it through `steering-ref` instead of keeping a copy. The first draft had moved the cap into
+  engine configuration and called it D-014.
+- **A lower ceiling meets a ratified $3.00 gate.** D-063 rejects storyboards above $3.00 and D-065 never
+  promotes the loser, so a ceiling can refuse a run whose losing plan would have fit. Stated in the gate, not
+  changed.
+- **The estimate became honest by citing what already existed.** D-062 runs both storyboard calls at
+  temperature 0 and requires replay, so a plan-only request and the real run plan identically; retries are
+  what can differ, and a budget `stopped` now reports them with figures.
+- **The contract's checks now say what they prove.** They prove the contract's shape and behaviour against a
+  stand-in; the same suite, pointed at the real API, is part of `reel-engine`'s journey.
+
+**Next.** The contract's third review.

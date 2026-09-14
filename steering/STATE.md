@@ -11,25 +11,25 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** a54ede3  (2 uncommitted files)
+- **Commit:** b710e66  (5 uncommitted files)
 - **Migrations applied:** none — no schema yet
-- **Decisions:** 98 (D-096, D-097, D-098, …)
-- **Last session:** 2026-09-14 — session 06 resumed, the contract's second review: two of today's decisions contradict each other
+- **Decisions:** 105 (D-103, D-104, D-105, …)
+- **Last session:** 2026-09-14 — session 06 resumed, four owner answers become D-099..D-105 and the contract's third draft
 
 ## Ready — work that is not waiting on anyone
 
+- **reel-contract** — planned, slice 1 of 5
 - **reel-render** — planned, slice 1 of ?
 - **reel-script** — planned, slice 1 of 9
 
 ## Blocked on the owner
 
-- **reel-contract** — blocked-on-human
 - **reel-engine** — blocked-on-human
 - **system-runtime-abi** — Q14 — confirm two more fields on `SystemReport` are wanted. A child session declined to
 - **truth-node-engine** — Q13 — confirm this is wanted, and whether it goes next or waits behind Phase 0.2's
 - **validation-gate** — blocked-on-human
 
-**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after, Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives, Q18 — the engine lives in another repository, so how does it read the decisions and how does its proof get back here?
+**Open questions** (`steering/QUESTIONS.md`): Q4 — Reach: how do friends get to the app?, Q5 — Rest card cadence, Q6 — Friends before Phase 3, Q7 — Night tick, Q8 — Seed titles, Q9 — The H3 endpoint you chose may be an unpriced alias, Q10 — Anthropic-wire context limit, if we use it, Q11 — four findings about the proof mechanism, all in the same family, Q12 — `system-truth`'s secret check guards a hardcoded list of four key names, Q13 — should `pnpm truth` compare the running Node against `engines.node`?, Q14 — should `/__system` also report `arch` and the Node ABI version?, Q15 — `pnpm state` cannot read a feature's slices or its pending decisions, so "Blocked on the owner" is structurally dead, Q16 — which client does the validation gate build, web or Android? Answer before its slices start, not after, Q17 — `reel-engine` failed adversarial review on bars (a) and (c). Two ports now exist for one job, and only you can say which survives, Q18 — the engine lives in another repository, so how does it read the decisions and how does its proof get back here?, Q19 — how does a viewer see a reel's sources, now that the engine does not put them in the video?
 
 None of these block work — each has a recommended default that is already in effect.
 
@@ -37,7 +37,7 @@ None of these block work — each has a recommended default that is already in e
 
 | feature | status | slices | last proof |
 |---|---|---|---|
-| reel-contract | blocked-on-human | 0/5 | — | |
+| reel-contract | planned | 0/5 | — | |
 | reel-engine | blocked-on-human | 0/9 | — | |
 | reel-render | planned | 0/0 | — | |
 | reel-script | planned | 0/9 | — | |

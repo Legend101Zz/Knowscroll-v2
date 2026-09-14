@@ -4370,3 +4370,213 @@ is the orchestrator's concern and is not decided here.
 KnowScroll repository. The engine's API binds to a loopback address, asserted by a test.
 
 ---
+
+## D-099 | 2026-09-14 | `@cutroom/reel-contract` is the one engine package anything else may depend on
+
+**Chose.** Exactly one engine package may be a dependency from outside it: **`@cutroom/reel-contract`**.
+KnowScroll's callers depend on it and on no other `@cutroom/*` package. Inside the engine repository,
+**`@cutroom/contracts` may import it too**, so the caller-facing types — `PlanVaryOn`, `Criterion` — are
+declared once, in the contract, and the engine's internal manifest reuses them.
+
+**Supersedes:** **D-098**, on its `Confirmed-by` clause *"No `@cutroom/*` package is a dependency of any
+package in the KnowScroll repository"* — now *"no `@cutroom/*` package other than
+`@cutroom/reel-contract`"*. **D-094** stands as written; this is what it meant.
+
+**Why. The owner chose it on 2026-09-14**, over keeping a copied schema file in KnowScroll.
+
+**Two decisions written the same day disagreed.** D-094 has the Quartermaster *"depend on this
+package"*; D-098 forbade any `@cutroom/*` dependency. D-098 was written without re-reading D-094 — the
+second review of `reel-contract` found it.
+
+**One definition of the messages, on both sides.** D-098 requires the contract *"validated by schema at
+both ends"*. The same package at both ends is one schema; a copy is two that must be kept in step.
+
+**`contracts` has to import the contract, or the types have no legal home.** D-094's `Confirmed-by` bans
+declaring a caller-facing type in `@cutroom/contracts`; D-062 needs the engine's manifest to reject an
+axis outside the enum, and D-092 puts its default in `contracts`. The only arrangement that satisfies all
+three is `contracts` importing the enum from the contract. **This requires amending the engine
+repository's `contracts-are-a-leaf` rule** to allow that one import.
+
+**Still true:** KnowScroll never loads engine code (D-098). The contract package is types and schemas.
+
+**Rejected.** **KnowScroll keeps a copy of a schema file** — no package link, two copies to keep equal.
+**Declare the enum in both places** — two definitions of a closed enum is how a value gets added to one.
+
+**Not decided here:** how the KnowScroll repository obtains the package across repositories. That is the
+orchestrator's first decision.
+
+**Confirmed-by.** No package in the KnowScroll repository depends on any `@cutroom/*` package except
+`@cutroom/reel-contract`. In the engine repository, `PlanVaryOn` and `Criterion` are declared only in
+`@cutroom/reel-contract`, and `contracts-are-a-leaf` permits `@cutroom/contracts` to import it and nothing
+else internal, proven by a `pnpm drift:prove` case that imports by package name.
+
+---
+
+## D-100 | 2026-09-14 | The orchestrator holds the day and seed budget; the engine holds the per-reel cap and the caller's ceiling
+
+**Chose.** **KnowScroll's orchestrator** enforces the **$40 seed total and the $10 per day**, across
+research and generation together, keeps both ledgers, and writes KnowScroll's `QUESTIONS.md` when either
+would be exceeded. It gives **each run a spending ceiling**. **The engine** enforces only two things on
+generation spend: the **$3.00 per-reel cap**, read from **`steering/BUDGET.md` through its pinned
+`steering-ref`**, and **the caller's ceiling**. It writes a question to its own `QUESTIONS.md` **only when
+its per-reel cap fires**; a refusal because the caller's ceiling is lower is **returned, not written**.
+Every budget refusal **and every budget stop** carries the figures: which limit (`reel` or `ceiling`),
+the estimate, and the limit.
+
+**Supersedes:** **D-082**, on where the two-ledger admission lives — it moves to the orchestrator; the
+engine's admission is generation-only, against the per-reel cap and the caller's ceiling. **D-097** in
+part — the engine's question is written only for its own cap.
+
+**Why. The owner chose it on 2026-09-14**, over the engine tracking its own spend against $40 and $10.
+
+**Only the orchestrator can see all the spend.** D-076: *"D-014's $40 seed total and $10/day still bind
+everything together at the top"*, research included. Research is `reel-script`'s and stays in KnowScroll
+(D-096). An engine checking $40 or $10 against video spend alone would pass reels the real total forbids.
+
+**The per-reel cap stays where D-014 put it.** D-014: *"Caps live in `steering/BUDGET.md`"*. The engine
+reads that file through its pin instead of keeping a copy in configuration — the first version of the
+contract moved the cap into engine configuration and called that D-014, which it was not.
+
+**A ceiling refusal is the orchestrator's news, not the engine's.** The ceiling is the orchestrator's
+allowance for that run; a question about it belongs where the allowance was set.
+
+**Rejected.** **The engine tracks $40 and $10 on video spend** — research would not count, against D-076.
+**Both sides track everything** — two ledgers of one budget, which disagree the first time either misses a
+receipt.
+
+**Confirmed-by.** In the engine repository, the per-reel cap is read from `steering-ref/steering/BUDGET.md`,
+asserted by a test that changes the file in a fixture and sees the cap change. A test that a refusal for
+the per-reel cap appends one entry to the engine's `QUESTIONS.md`, and a refusal for the caller's ceiling
+appends none. A test that a budget refusal and a budget stop both carry the limit, the estimate and the
+figure. No engine code reads or writes a day or seed total.
+
+---
+
+## D-101 | 2026-09-14 | The engine sends the video and nothing about its sources
+
+**Chose.** The engine's finished reel is **the video with its narration and captions**. It carries **no
+sources end card**, and nothing about where the reel's claims came from. **Showing a reel's sources to the
+viewer is KnowScroll's job**; how it does so is not decided here.
+
+**Supersedes:** **D-008**, on *"Captions **and the sources end card** are burned by ffmpeg"* — captions
+remain, the end card leaves the engine. **D-054**, on *"the sources end card"* being part of the single
+assembly pass, and on its test that the frame count equals *"the sum of the manifest's shot spans plus the
+end card"* — now the shot spans alone. **D-059**, on the render manifest carrying *"the sources end card —
+its text, its source list and its duration"*, and on *"a test that every reel in the library has an end card
+in its manifest"*.
+
+**Why. The owner chose it on 2026-09-14**, in his words: *"the engine just sends the video"* — over
+KnowScroll rendering a card for the engine to place, and over the engine drawing the card from source names.
+
+**D-096 left the end card with nothing to draw from.** An end card lists sources; D-096 keeps sources out
+of the engine under I-14. The second review of `reel-contract` found the card would silently disappear.
+Rather than send the sources in again or ship a pre-drawn card through the engine, the engine's
+responsibility ends at the video.
+
+**Three decisions named the card, and all three are superseded together**, so no test is left asserting a
+card the engine no longer makes.
+
+**A consequence that matters to the product.** KnowScroll's reels are researched from cited sources; a
+viewer must still be able to see them. That now belongs to KnowScroll — the player, the feed, or a card
+added after the engine — and is **Q19**.
+
+**Rejected.** **KnowScroll renders the card and the engine places it** — keeps the card burned in, and puts
+a KnowScroll-made asset into the engine's single pass. **The engine draws it from source names** — sources
+enter the engine, against D-096 and I-14.
+
+**Confirmed-by.** No field named `endCard`, and no end-card element, exists in the engine's render manifest
+or its contract, asserted over live source. D-054's frame-count test is the sum of shot spans alone.
+
+---
+
+## D-102 | 2026-09-14 | Each claim label says whether it is the main claim or a supporting one
+
+**Chose.** The request **lists each claim once**, as its opaque id with a **role: `main` or `supporting`**.
+Sentences keep referring to claims **by the id string alone**, as D-096 requires. No claim content
+crosses. A request asking for `planVaryOn: 'order'` that marks **no** claim as `main` is refused as invalid.
+
+**Why. The owner chose it on 2026-09-14**, over dropping `order` as an axis.
+
+**D-062's `order` axis needs it.** D-062 defines `order` as *"chronological against claim-first"*. Under
+D-096 the engine sees opaque ids only, and an id says nothing about which claim leads. A role is the
+smallest addition that lets the engine order by claim without reading one.
+
+**Rejected.** **Drop `order` from D-062's enum** — changes a ratified closed enum to avoid one field.
+**Send the claim text** — against D-096 and I-14.
+
+**Confirmed-by.** In `@cutroom/reel-contract`, the request's claim list entries are `{ id, role }` with `role`
+restricted to `main | supporting`, while every reference from a sentence remains an id string (D-096's
+`Confirmed-by` unchanged). A test that a sentence referencing an id missing from the claim list is refused
+as invalid, and that `planVaryOn: 'order'` with no `main` claim is refused as invalid.
+
+---
+
+## D-103 | 2026-09-14 | The epistemic–cinematic boundary is now between KnowScroll and the engine, and D-085's in-engine guard is retired
+
+**Chose.** The boundary D-034 drew between the layer that writes criteria and the layer that plans shots
+**now runs between the two repositories**: KnowScroll writes the criteria (D-096), the engine plans against
+them. The in-engine mechanism that guarded it — **D-085's narrowed script view** — is retired, because the
+fields it hid never reach the engine. **D-034's rule is unchanged**: the planning side receives criteria as
+given, may add cinematic criteria, and may never weaken or remove one; it is enforced by D-096's test that
+a plan with narrower criteria is rejected before any paid call.
+
+**Supersedes:** **D-034**, on *"This is a module boundary, not a product boundary"* — it is now both.
+**D-085**, entirely.
+
+**Why.** Recorded as a consequence of D-096, whose own text said D-085 had *"nothing to narrow"* but
+superseded only D-067 — leaving D-085's `Confirmed-by` binding and unmeetable, and D-034's framing
+contradicted. The second review of `reel-contract` found both.
+
+**Rejected.** **Keep D-085 as a type with no fields to remove** — a guard against nothing, which reads as
+coverage.
+
+**Confirmed-by.** No type named `ScriptView` exists in the engine repository. D-096's criteria-narrowing test
+exists and fails when a plan drops a supplied criterion.
+
+---
+
+
+## D-104 | 2026-09-14 | "Every schema" in D-095 means every message the contract exchanges
+
+**Chose.** D-095's *"Every schema in `@cutroom/reel-contract` has a required `contractVersion`"* applies
+to **each top-level message** the contract exchanges — every request, response, result, record and page.
+Objects nested inside a message are part of that message and **inherit its version**; they do not carry
+their own. An event inside a page carries the page's version, and a mismatch is invalid.
+
+**Clarifies D-095**; its conclusion is unchanged.
+
+**Why.** The first rewrite of `reel-contract` met D-095 by redefining "schema" inside a gate; the second
+review said, rightly, that a reading of a ratified decision belongs in the record, not in an argument.
+The version exists so a caller and the engine can tell which contract a message follows, and that is a
+property of a message. A version on every nested object would let one message claim two versions.
+
+**Rejected.** **A version on every nested object** — no new information, and a message could disagree
+with itself.
+
+**Confirmed-by.** Every top-level message schema in `@cutroom/reel-contract` requires `contractVersion`,
+asserted by a test that enumerates them; no nested object schema declares one; a page whose event
+carries a different version from the page is refused as invalid.
+
+---
+
+## D-105 | 2026-09-14 | `reel-contract` follows D-089: its journey runs in the engine repository and the feature moves there once approved
+
+**Chose.** `reel-contract` is an engine feature in the sense D-089 describes. Its journey runs in the
+engine repository; once its gates are approved, the feature file moves there with `reel-engine` and
+`reel-render`, and this repository stops tracking it.
+
+**Extends D-089**, which names `reel-engine` and `reel-render` because they were the only engine
+features when it was written.
+
+**Why.** D-089's reasoning — *a feature this repository cannot prove is worse than a feature it does not
+list* — applies unchanged: the contract's package, its stand-in service and its journey all live in the
+engine repository. Leaving the location "decided later" left `D-093`'s `Confirmed-by` and D-089's reasoning
+pointing different ways, which the second review found.
+
+**Rejected.** **Keep the file here after approval** — this repository would list a feature whose proof
+it cannot run.
+
+**Confirmed-by.** After the move, `steering/features/` contains no `reel-contract.md` and `pnpm state` does
+not list it. D-093's `Confirmed-by` held at the time the file was created and reviewed here.
+
+---

@@ -637,3 +637,27 @@ there rather than moved, and this repository keeps its originals. A hash check o
 keeps the two copies from diverging quietly.
 
 Q18 is closed.
+
+
+---
+
+### Q19 — how does a viewer see a reel's sources, now that the engine does not put them in the video?
+
+Raised 2026-09-14 by **D-101**. The engine used to burn a sources end card into every reel (D-008,
+D-054, D-059). Under D-096 sources stay in KnowScroll, and the owner chose that *"the engine just sends
+the video"*. KnowScroll's reels are researched from cited sources, so a viewer must still be able to see
+them — but nothing now says how.
+
+**The options, none decided:**
+
+- **The player shows them** — a sources panel or card beside or after the video, drawn by the app. No
+  video work at all; sources stay live and correctable after publishing.
+- **KnowScroll appends a card to the video** after the engine returns it — one extra encode on the
+  KnowScroll side; the card is baked in and travels with the file.
+- **The feed shows them** on the reel's card before or after playback.
+
+> **My default:** the player shows them. It needs no second encode, and a source correction reaches every
+> copy at once instead of requiring a re-render. It belongs to the player feature, not the engine.
+
+**Answer:**
+
