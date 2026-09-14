@@ -1801,3 +1801,31 @@ Everything pushed.
 **Why.** Four rounds is enough to see the shape. Prose review is now finding the defects code finds faster.
 
 **Next.** The owner's call on method and on the contract feature. Not more prose fixes by default.
+
+## 2026-09-14 — session 06 resumed, the engine gets an outward contract
+
+**Intent.** The owner accepted the plan: write the caller-facing contract first, run a short experiment in the
+engine repository to settle how its checker really behaves, then fix `reel-engine` once more.
+
+**Changed.** **D-093** (the contract is its own feature, spanning both halves), **D-094** (its own package,
+`@cutroom/reel-contract`, callers depend on nothing else), **D-095** (Phase 1 fields only, plus
+`contractVersion`). New `steering/features/reel-contract.md` — Gates 1–4, 18 checks, 5 slices.
+
+**Observed.**
+
+- **The two placement and scope choices were asked, not assumed** — both went to the owner as options
+  before anything was written, and he took the recommended one each time.
+- **The engine takes a finished script, not a topic.** D-066 puts research in `reel-script` and D-067 says the
+  whole script, truth fields included, crosses into the engine. The Quartermaster's design doc (`15-*`,
+  `proposed`) agrees about who writes the script and disagrees on one line — that nothing epistemic enters the
+  engine. D-067 binds; the contract follows it.
+- **An estimate cannot be instant and honest at once.** The Cutroom sketch says estimates never queue; D-083
+  says the estimate comes from the winning plan and rejects estimating from the brief by name. So the
+  contract has no separate estimate call — a run with `until: 'plan'` costs $0 and returns the real figure.
+  This differs from what I told the owner earlier, and is flagged to him.
+- **Writing the contract moved two things out of `reel-engine`.** `Script` and `PlanVaryOn` are caller-facing —
+  the caller hands over the script, and D-062 says *the brief* declares the axis — so they belong in the
+  contract package. And `reel-engine`'s check 28 (which repo's `QUESTIONS.md`) is answered: the engine returns
+  a refusal and the caller records it. All three are written into the new file's Pending section.
+
+**Next.** Review the contract; run the experiment; then the `reel-engine` fix pass.

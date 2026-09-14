@@ -4143,3 +4143,105 @@ produces two storyboards whose unit counts differ and whose prose is identical (
 a brief which *does* declare an axis is not overridden by the default.
 
 ---
+
+## D-093 | 2026-09-14 | The engine's outward contract is its own feature, and it spans both halves
+
+**Chose.** How a caller uses the reel engine — what it sends, how it calls, what comes back and how —
+is a feature of its own, **`reel-contract`**, with its own gates and its own journey. It describes
+**one engine**: a finished script goes in, a reel comes out. **`reel-engine` and `reel-render` both
+build against it**; neither defines it.
+
+**Why. The owner asked for it on 2026-09-14**, in his words: the engine that calls us *"needs to know
+how to call us, and how we input, output"*. That caller is already designed as the **Quartermaster**
+(`core-engine/15-VIDEO-SDK-INTEGRATION.md`, `proposed`): the one module that decides what should exist
+and the only one that talks to the video engine.
+
+**Two sides built separately meet here.** Without a written contract, the Quartermaster and the engine
+each build against a guess of the other, and the first time they meet is the first time either finds
+out.
+
+**The split between the halves is ours, not the caller's.** D-080 cut the engine at the approved
+stills because of how *we* prove work, not because a caller wants two engines. A contract owned by
+`reel-engine` would expose that seam; one owned by neither hides it.
+
+**A separate feature also keeps it out of a plan four reviews deep.** `reel-engine`'s gates have taken
+33, 20, 17 and 23 findings. A small plan that is mostly types reviews faster, and both halves can
+depend on it once it is approved.
+
+**Rejected.** **A section inside `reel-engine`** — puts the caller-facing surface under the feature
+that owns only half of it, and restarts that feature's review. **Defer it until both halves run** —
+the Quartermaster would be designed against the engine's internals, which is the coupling this
+exists to prevent. **The full Cutroom SDK from `06-SDK-CLI-KNOWSCROLL.md`** — Phase 2, a sketch, and
+it contradicts ratified decisions in several places (beats, streamed segments).
+
+**Confirmed-by.** `steering/features/reel-contract.md` exists with its own gates and a journey named
+`reel-contract`. Neither `reel-engine.md` nor `reel-render.md` declares a type that a caller passes in
+or receives back; both reference `reel-contract` for those.
+
+---
+
+## D-094 | 2026-09-14 | The contract ships as its own package, and the caller depends on nothing else
+
+**Chose.** The contract is a package of its own in the engine repository — **`@cutroom/reel-contract`**
+— holding only the caller-facing types, their schemas and the contract version. It imports nothing
+internal. A caller such as the Quartermaster depends on this package **and on no other engine
+package**. The engine's internal shapes — plans, the model port, keyframe manifests — stay in
+`@cutroom/contracts`, invisible to callers.
+
+**Why. The owner chose it on 2026-09-14**, over putting the types inside `@cutroom/contracts` or naming
+the package `@cutroom/sdk`.
+
+**The caller should see exactly the surface and nothing behind it.** If the contract lived in
+`@cutroom/contracts`, a caller importing it would also receive every internal type, and nothing would
+tell it which ones it may rely on. A package that contains only the public surface makes "public"
+mean "is in this package".
+
+**It versions alone.** The Quartermaster and the engine will change at different speeds. A package
+whose only job is the contract can be versioned on that contract, not on every internal refactor.
+
+**It sidesteps a problem the fourth review of `reel-engine` found.** The engine repository's
+`no-reaching-into-internals` forces every import of a package through its one index file, which hides
+which file a type came from. A separate package needs no such trick — its whole index *is* public.
+
+**Rejected.** **Inside `@cutroom/contracts`** — one fewer package, and callers inherit every internal
+type with no line between public and private. **Named `@cutroom/sdk`** — the Cutroom sketch reserves
+that name for Cutroom's whole public facade; using it for the reel engine's surface claims it before
+Cutroom is designed.
+
+**Confirmed-by.** In the engine repository, `@cutroom/reel-contract` has no dependency on any other
+`@cutroom/*` package, asserted by a boundary rule proven with `pnpm drift:prove`. No type a caller
+passes or receives is declared in `@cutroom/contracts`.
+
+---
+
+## D-095 | 2026-09-14 | The contract carries Phase 1's fields only, and a version number so Phase 2 can add more
+
+**Chose.** Version 1 of the contract carries what Phase 1 can actually exercise and nothing else: the
+finished script, run options including the budget ceiling and a caller-chosen request id, a handle
+returned immediately, numbered events, a final result, cancel, and a free estimate. **Every input,
+event and result carries `contractVersion`.** The Quartermaster's Phase 2 fields — urgency lanes,
+tiers, deadline classes, privacy epochs, prewarming — are **not** in version 1.
+
+**Why. The owner chose it on 2026-09-14.**
+
+**A field nothing can exercise is a field nothing proves.** Phase 1 generates offline in batches
+(D-015); there is no one waiting, so a deadline class or a fast lane has no behaviour to test. Adding
+them now would ship untested promises in the one place a caller treats as binding.
+
+**The fields that would be added come from a document still marked `proposed`.** `15-*`'s brief shape
+predates D-066, D-067 and D-080, and one of its central lines — that nothing epistemic enters the
+engine — is contradicted by ratified D-067. Copying its field list would import that drift.
+
+**The version number is what makes waiting cheap.** A caller that sends version 1 keeps working when
+version 2 adds fields. An engine that receives a version it does not support refuses it as a result,
+not a crash.
+
+**Rejected.** **Include the Phase 2 fields now** — future-proof on paper, untestable in practice, and
+sourced from a proposal that contradicts a ratified decision. **No version field** — the first
+addition would break every caller silently.
+
+**Confirmed-by.** Every schema in `@cutroom/reel-contract` has a required `contractVersion`. A test
+that an input with an unsupported version produces a refusal result, not a thrown error. No field
+named `lane`, `tier`, `deadlineClass`, `epoch` or `warm` exists in version 1's schemas.
+
+---
