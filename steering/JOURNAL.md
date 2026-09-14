@@ -1772,3 +1772,32 @@ requirements, and when contracts and implementation can start.
 written from memory of a list rather than from the list.
 
 **Next.** Push, then the fourth review.
+
+## 2026-09-14 — session 06 resumed, fourth review: bar (c) clean at last, bar (a) three times, and not converging
+
+**Intent.** Push, and run the fourth review on the five fixed blockers.
+
+**Changed.** `reel-engine.md` — the ten owner-deferred findings listed; the fourth verdict recorded.
+Everything pushed.
+
+**Observed.**
+
+- **Bar (c) is clean for the first time in four reviews**, and the rule table in Gate 2 matched the engine
+  repository's config character for character. Reading the real file before writing held.
+- **Bar (a) fired three times, all verified.** *"One approved picture per shot"* contradicts D-027 — two
+  shots have no keyframe at all, and the phrase sits in Gate 1, check 1 and the Outcome. Check 47 quoted
+  D-027's plan of 4 and missed that **D-048** makes it 5 for a declared state change. And D-073's type rule
+  cannot fire on legal code: the engine repository's `no-reaching-into-internals` forces every import of
+  contracts through `index.ts`, so the splitter's import path never contains `cinematic`. Moving the types
+  into `cinematic.ts` fixed the file and not the path.
+- **Findings by round: 33, 20, 17, 23.** The defects keep changing altitude — misquotes, then undeliverable
+  claims, now **how the tools behave on real imports**. The worst finding in this round turns on how
+  dependency-cruiser resolves a re-export, which no reviewer can run and a two-file experiment would settle.
+- **The owner raised, in the same turn, that the engine needs an outward contract** — what the
+  Quartermaster (`core-engine/15-*`) sends, how it calls, what comes back and how. The gates under review
+  contain none. A proposal to make it its own small feature spanning both halves was put to him, with one
+  conflict flagged: `15-*` keeps truth data outside the engine, and ratified **D-067** puts it inside.
+
+**Why.** Four rounds is enough to see the shape. Prose review is now finding the defects code finds faster.
+
+**Next.** The owner's call on method and on the contract feature. Not more prose fixes by default.

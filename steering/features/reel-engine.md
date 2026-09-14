@@ -7,7 +7,7 @@ authority: plan
 
 Status: blocked-on-human
 Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-092 (scope: D-060, D-080, D-088, D-089)
-Gates: product REVISED 2026-09-14, awaiting 4th review · architecture REVISED 2026-09-14, awaiting 4th review · program-design REVISED 2026-09-14, awaiting 4th review · slices REVISED 2026-09-14, awaiting 4th review
+Gates: product CHANGES REQUIRED 2026-09-14 (4th review) · architecture CHANGES REQUIRED 2026-09-14 (4th review) · program-design CHANGES REQUIRED 2026-09-14 (4th review) · slices CHANGES REQUIRED 2026-09-14 (4th review)
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
 > `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
@@ -832,6 +832,66 @@ default pending M-1 closes it.
 **Unverifiable from the pack, and load-bearing:** whether `depcruise` is actually uninstalled. The
 pack carries no `package.json`. Gate 2 asserts *"none of them has ever run"* as fact and rests its
 argument on it.
+
+## Gate review 4 — 2026-09-14, fourth pass, with the engine repository's real config in the pack
+
+**Verdict: CHANGES REQUIRED on all four. Bar (a) fires three times; (b) and (c) are clean.** The owner's
+deferral list was honoured — nothing on it was re-reported as a finding. The three bar-(a) instances
+were verified against source before being recorded.
+
+**Bar (c) is clean for the first time in four reviews.** Q17 answered, Q18 closed, O-21 answered by
+D-092. **Bar (b) clean.**
+
+**What held.** Every rule name and path pattern in Gate 2's table matched the engine repository's
+config character for character; `pnpm drift` does run dependency-cruiser; `--prove` has fifteen cases.
+D-092's enum matches D-062 exactly. Gate 1's failure paragraph matches D-047 and D-050. The 50-check
+mapping still totals 50. No technical language in Gate 1.
+
+**Bar (a), verified.**
+
+1. **"One approved picture per shot" contradicts D-027.** Config A is one canonical subject best-of-2,
+   **two derived keyframes, and the remaining two shots `text-to-video` with no keyframe**. The phrase
+   is in Gate 1, check 1, and Outcome bullet 1. It is also arithmetically impossible: 4–6 shots with
+   best-of-2 on the canonical needs 5–7 image calls against a plan limit of 4 and a ceiling of 6.
+2. **Check 47 contradicts D-048 point 1** — *"A reel declaring one discrete state change plans **5**."*
+   Check 47 said no Phase 1 reel plans more than 4, quoting D-027 and missing that D-048 amended it.
+3. **D-073's type rule cannot fire on legal code.** `no-reaching-into-internals` forces every import of
+   `@cutroom/contracts` through `src/index.ts`; that index must re-export the cinematic types for
+   `plan/`; so the splitter's import path is always `index.ts`, never a path containing `cinematic`,
+   and `split-no-cinematic` stays silent. Moving the types to `cinematic.ts` fixed the file layout and
+   did nothing for the import path. The claim that D-073 is met *"literally"* is false.
+
+**Structural findings, not bars.**
+
+- **`drift --audit` goes permanently red from Slice 4.** Two rules name `packages/pipeline/src/cinematic/`,
+  which no gate creates, and `--audit` marks a rule dead once its package has source and its folder is
+  missing. Slice 7 requires only `drift` and `drift:prove` green, so it would go unseen.
+- **The rule table overclaims.** `pipeline-no-providers` matches `^packages/providers` only — a stage
+  importing the `ai` SDK, `@fal-ai/client` or calling global `fetch` passes all fifteen rules.
+  `pipeline-no-domain` misses `drizzle-orm` and `better-sqlite3`.
+- **Some pipeline work has no port.** Gate 1's technical and text sensors and Gate 1S's local embeddings
+  must read pixels, which `pipeline-no-io` forbids inside the pipeline. No port, adapter or file names
+  them.
+- **The runtime diagram shows the worker calling the splitter**, which `split-imported-only-by-plan` and
+  D-073 forbid.
+- **The witness is sighted by another route.** `structured` accepts images, a free prompt and any schema
+  including `WitnessObservation`, so a Gate 1 step that shows the manifest to a vision call compiles.
+  TypeScript also rejects extra fields only on fresh literals, and `ImageRef.path` is a string. Check 48
+  is proved for `observe`, not for the witness step.
+- **`observe` receipts carry no role**, check 10 no longer covers witness calls, and check 11's "never
+  witness" half can no longer fail.
+- **D-092's three `Confirmed-by` clauses have no check.** Check 28 still calls a closed point open.
+  `ScriptView` omits `claimRefs` while the planner is the splitter's only caller.
+
+**Two deferred items the reviewer argues are not deferrable.** D-062's *"an absent axis fails schema
+validation"* becomes a silent contradiction the moment D-092's default is filled in at parse time. And
+D-084's *"no module constructs a model client"* has no check that can fail anywhere, since the rule it
+leans on does not catch an npm client.
+
+**The trend.** Findings by round: 33, 20, 17, 23. **Not converging.** The defects have moved from
+misquoted decisions to claims the design cannot deliver, and now to **how the tools actually behave** —
+the worst finding here depends on how dependency-cruiser resolves a re-export, which the reviewer
+could not run and a two-file experiment in the engine repository would settle in minutes.
 
 ## Session notes
 
