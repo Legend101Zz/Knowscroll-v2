@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** caf11bc  (1 uncommitted files)
+- **Commit:** 8bac8a8  (2 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 106 (D-104, D-105, D-106, …)
-- **Last session:** 2026-09-14 — session 06 resumed, the contract's code is finished in the engine repository
+- **Last session:** 2026-09-14 — session 06 end, the handoff rewritten for the reel-engine fix pass
 
 ## Ready — work that is not waiting on anyone
 

@@ -2202,3 +2202,28 @@ today's decisions.
   left untouched. Put to the owner.
 
 **Next.** The owner decides how an engine feature is marked verified. Then `reel-engine`'s plan fix pass.
+
+## 2026-09-14 — session 06 end, the handoff rewritten for the reel-engine fix pass
+
+**Intent.** The owner asked for a handoff for `reel-engine`'s plan, covering what is next and everything else, and
+asked when implementation starts.
+
+**Changed.** `docs/founding/reel-creation-engine/handoff.md`, rewritten. Nothing else.
+
+**Observed.**
+
+- **The old handoff was wrong in places that would mislead a fresh session**: it said `drift.mjs` always fails on
+  this machine (fixed this session), put the epistemic layer inside the engine (D-096 moved it), and named the
+  SDK and `hermes` as the next subject (found not urgent on 2026-09-12). Rewritten from the files — the feature
+  files, D-092…D-106 in full, the contract's hand-off list, the journal — not from memory.
+- **Writing it surfaced one unrecorded tension.** D-073 has the engine's splitter cut prose and never split a
+  sentence; the approved contract sends sentences already split. The contract's third review named it and no
+  decision followed. Listed in the handoff as the owner's to settle.
+- **`reel-engine`'s fix list is now long**: review 4's findings, and the consequences of fourteen decisions written
+  after it — the epistemic slice leaving, the engine becoming a service, admission becoming generation-only,
+  `contracts-are-a-leaf` still unamended. The handoff puts a choice of method to the owner first — patch and
+  review again, rewrite by removing, or cut a plan-only feature first — with a recommendation for the last.
+- **When implementation starts, answered in the handoff's first section**: the contract is done; `reel-engine`'s
+  first code waits on its gates being approved, which under a smaller rewrite is one or two sessions away.
+
+**Next.** The owner's choice of method in §3.1 of the handoff, then the `reel-engine` rewrite.
