@@ -4100,3 +4100,46 @@ with nothing watching it.
 repository, and reports a failure naming the file whenever either side changes alone.
 
 ---
+
+## D-092 | 2026-09-14 | The default `planVaryOn` axis is `shotCount`, provisionally, until M-1 measures it
+
+**Chose.** When a brief does not declare which axis its two storyboards differ on, the axis is
+**`shotCount`** — a tighter cut against a longer one, inside D-014's 4–6. The value is one constant
+in `packages/contracts/src/cinematic.ts` and can be changed in config. **This answers O-21.**
+
+**Why. The owner chose it on 2026-09-14**, after the four values were put to him plainly.
+
+**It is the only axis that depends on nothing else still open.** `order` needs a working notion of
+"claim-first", `canonicalSubject` feeds D-029's ranking and therefore the cost estimate Gate 0 rejects
+on, and `angle` is the least countable of the four. **`shotCount` is supplied directly by the
+splitter** (D-073): the same prose cut to a target count of 4 and of 6 is exactly two storyboards
+carrying the same words — the case D-062 was written for, and the one D-064's plan score can rank
+most fairly, since the text under comparison is identical.
+
+**Why it had to be written down at all.** D-062 left the default *"open, and recorded rather than
+answered"*. The third adversarial review found that `reel-engine`'s Slice 6 needs a value, and that
+a gate granting itself one is a gate touching an open question — bar (c). Only the owner could close
+it.
+
+**Why here and not in the design documents.** O-21 is listed in `VideoGenerationFlow.md` and
+`contentions.md`. **D-091** copies both to the engine repository and hash-checks the copies against
+these originals, so editing them here would fail that check until someone copied the change across.
+The answer lives in the authority instead.
+
+**Rejected.** **`order`** — rests on an unmeasured sense of what "claim-first" means for a given
+script. **`canonicalSubject`** — moves the reel's pre-generation cost, so a default here would change
+what Gate 0 refuses for briefs that never asked for it. **`angle`** — the hardest of the four for
+the plan score to compare, since the two storyboards would differ in their way into the material
+rather than in something countable. **No default, require every brief to declare one** — pushes the
+choice onto every brief for a question the owner can answer once.
+
+**Provisional, and what would reopen it.** **M-1** — the gate pass rate. If storyboards differing on
+`shotCount` turn out to score too close to tell apart, or one axis consistently yields better
+survivors, the default moves. It is a constant, not a schema, so moving it is one line.
+
+**Confirmed-by.** `DEFAULT_PLAN_VARY_ON` is declared once, in `packages/contracts/src/cinematic.ts`,
+with the value `'shotCount'`, asserted over live source. A test that a brief with no declared axis
+produces two storyboards whose unit counts differ and whose prose is identical (D-073). A test that
+a brief which *does* declare an axis is not overridden by the default.
+
+---

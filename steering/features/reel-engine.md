@@ -6,8 +6,8 @@ authority: plan
 # reel-engine — a brief becomes a plan and approved still pictures, for $0
 
 Status: blocked-on-human
-Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-090 (scope: D-060, D-080, D-088, D-089)
-Gates: product CHANGES REQUIRED 2026-09-12 (3rd review) · architecture CHANGES REQUIRED 2026-09-12 (3rd review) · program-design CHANGES REQUIRED 2026-09-12 (3rd review) · slices CHANGES REQUIRED 2026-09-12 (3rd review)
+Decisions: D-001, D-002, D-005, D-006, D-007, D-014, D-015, D-023…D-035, D-041…D-050, D-060…D-073, D-077, D-078, D-080…D-092 (scope: D-060, D-080, D-088, D-089)
+Gates: product REVISED 2026-09-14, awaiting 4th review · architecture REVISED 2026-09-14, awaiting 4th review · program-design REVISED 2026-09-14, awaiting 4th review · slices REVISED 2026-09-14, awaiting 4th review
 
 > The design is finished — `docs/founding/reel-creation-engine/` specifies L0→L6 and
 > `steering/DECISIONS.md` binds it. **Nothing of it exists as code.**
@@ -100,28 +100,44 @@ assembly — belongs to `reel-render`** (D-080) and is not built here.
 is written. That is what makes every gate runnable in a test with no server and no database, which is
 the only way the failure ladders get exercised at all.
 
-**The boundary rules this argument rests on do not exist, and the obvious place to add them is the
-wrong one.** Three facts, each checked rather than assumed:
+**The boundary rules this argument rests on live in the engine repository, and they already run.**
+Checked by reading and running them on 2026-09-14, not recalled:
 
-- `scripts/drift.mjs` has five fast edges and **`packages/pipeline → @knowscroll/domain` is not one
-  of them** — the very edge that makes *"no stage touches the database"* true rather than intended.
-  Nor is `packages/pipeline → @knowscroll/providers`.
-- **Those edges could not work in `drift.mjs` anyway.** It walks `ROOT/<from>` and its `walk` opens
-  `if (!existsSync(dir)) return acc;` — run against a missing directory it returns `[]` with no
-  error. **D-088 and D-089 move this code to another repository**, so an edge added here would walk
-  nothing and pass silently forever. That is the same shape as D-034's rule, which D-085 retired for
-  exactly this reason.
-- **`.dependency-cruiser.cjs` already holds seven rules — including `contracts-are-a-leaf` and
-  `no-circular` — and `depcruise` is not installed, so none of them has ever run.** It matches
-  **resolved paths**, not import strings, which means it *can* express both missing edges and can
-  also express an intra-package rule that `drift.mjs` structurally cannot.
+- The engine repository's `pnpm drift` **is** dependency-cruiser. `scripts/drift.mjs` there loads
+  `.dependency-cruiser.cjs`, the tool is an installed dependency, and the config holds **fifteen**
+  rules — among them **`pipeline-no-domain`**, **`pipeline-no-providers`**, `pipeline-no-io`,
+  `contracts-are-a-leaf`, `no-reaching-into-internals`, `no-circular`, and the four below that this
+  feature's decisions need.
+- **`pnpm drift:prove`** builds a deliberate violation of every rule in a temporary folder and **fails
+  if any rule stays silent**; `--audit` fails once a package has source and a folder a rule names is
+  still missing, which is what a rename looks like. Run today it reports *"no source files yet"* —
+  correct, since no engine code exists. Q18's closed answer recorded this rewrite; an earlier version
+  of this paragraph ignored it and proposed a second checker.
+- **This repository's** `drift.mjs` matches import **strings** and walks `ROOT/<from>`, returning
+  `[]` silently for a missing folder, and its `depcruise` is not installed. Both are facts about
+  *this* repository only. The engine's boundaries are not checked here and are not meant to be
+  (D-088, D-089).
 
-**So the boundary checks belong to the engine repository, in `dependency-cruiser`, with the tool
-actually installed** — and Slice 7 adds them there rather than here. D-073's edge (*"the split module
-imports no cinematic type, and no module other than the planner imports it"*) becomes expressible for
-the first time by the same move, since both modules live under one package and only a path matcher
-can separate them. A claim of enforcement that nothing enforces is a wish, in the decision file's own
-words — and this feature has now made that mistake twice.
+**The rules this feature depends on, by name, as they exist in the engine repository's config:**
+
+| Rule | Decision | What it forbids |
+|---|---|---|
+| `pipeline-no-domain` | Gate 2's purity argument | any stage reaching the database |
+| `pipeline-no-providers` | D-084 | any stage reaching a provider or model client |
+| `plan-no-epistemic` | D-085 | `plan/` or `cinematic/` importing `epistemic/` — the backstop to the type |
+| `split-no-cinematic` | **D-073** | `split/` importing any path containing `cinematic` |
+| `split-imported-only-by-plan` | **D-073** | anything but `plan/` or `split/` importing the splitter |
+| `split-entered-through-its-index` | **D-073** | reaching past `split/index.ts` |
+
+**D-073's `Confirmed-by` asks for *"a `pnpm drift` edge"*, and that is literally what these are** —
+no mechanism was swapped and no superseding decision is needed. The third review read an earlier
+version of this gate that *described* a swap; the description was wrong, not the decision.
+
+**One condition makes `split-no-cinematic` bite, and Gate 3 meets it.** The rule matches by **path**,
+so it can only forbid a cinematic *type* if cinematic types live in a file whose path contains
+`cinematic`. Gate 3 therefore puts the plan and keyframe shapes in
+`packages/contracts/src/cinematic.ts`, apart from the script handover — otherwise a rule blocking one
+would block the other, and the splitter legitimately needs the script.
 
 **What the script hands over, and how the planning code is kept off the truth fields.**
 `reel-script` (D-066) produces the script — prose, claim references, sources, truth state — plus the
@@ -157,9 +173,14 @@ I-19) is built here because every call passes it; **its video rules — the nega
 
 **One port for model calls, and D-006 named it nine days before this gate was written** (**D-084**,
 superseding D-077 on this point). The port is **`LanguageModelPort`**. `StructuredCall` is the
-**shape of one call on it** — prompt, schema and **role** in, the parsed value out — not a port of
-its own. The port carries what D-006 and D-005 put there: the **model id in every receipt**, and a
-**`model_receipt` row per call**. Stages take the port as an argument: **no stage builds a model
+**shape of one call on it** — prompt, schema, **role** and, where the call is about a picture, the
+**images** in; the parsed value out — not a port of its own. **D-006 is *"All text and vision
+through one `LanguageModelPort`"***, and routes the Visual Witness, the Encounter Reconciler and the
+keyframe judge to `MiniMax-M3`, *"the only vision model"*. A port with no image input could serve
+none of the calls that look at a picture — the third review caught exactly that. **The witness gets
+its own call on the same port, `observe`, which takes an image and nothing a caller can write text
+into** — see Gate 3. The port carries what D-006 and D-005 put there: the **model id in every
+receipt**, and a **`model_receipt` row per call**. Stages take the port as an argument: **no stage builds a model
 client and no stage names a provider.**
 
 **The wire is not open and never was.** D-005 (2026-09-03, unsuperseded) is *"Vercel AI SDK v7 is the
@@ -244,12 +265,18 @@ sequenceDiagram
 
 **File locations and why.**
 
-- `packages/contracts/src/reel.ts` — the script handover, the style contract, `PlanFork`,
-  `WitnessObservation`, `Verdict`. In contracts because the API produces a job payload, the worker
-  persists the records and the pipeline returns them; contracts is the only package all three import.
-- `packages/contracts/src/model.ts` — **`LanguageModelPort`** (D-006) with `StructuredCall` as one
-  call shape on it (**D-084**), plus the `ModelReceipt` record D-005 requires. Names no provider and
-  imports no client.
+- `packages/contracts/src/script.ts` — the script handover (D-067) and `NarrationUnit`. What the
+  splitter needs, and **nothing cinematic**.
+- `packages/contracts/src/cinematic.ts` — `KeyframeManifest`, `PlanFork`, `PlanVaryOn`, and the style
+  contract (D-069). **Its own file, and named so, because `split-no-cinematic` matches by path**: a
+  cinematic type sharing a file with the script handover could not be forbidden to the splitter
+  without forbidding the script too (D-073).
+- `packages/contracts/src/reel.ts` — `WitnessObservation` (D-041) and `Verdict`. In contracts because
+  the API produces a job payload, the worker persists the records and the pipeline returns them;
+  contracts is the only package all three import.
+- `packages/contracts/src/model.ts` — **`LanguageModelPort`** (D-006) with two call shapes on it:
+  `structured`, which may carry images (**D-084**), and **`observe`, the blind witness** (D-042,
+  I-8) — plus the `ModelReceipt` record D-005 requires. Names no provider and imports no client.
 - `packages/contracts/src/script-view.ts` — **the narrowed script view** (**D-085**): the same script
   type minus the epistemic fields. Its own file so that the full type can be kept out of the planning
   module's imports entirely.
@@ -277,15 +304,24 @@ sequenceDiagram
 **Signatures.**
 
 ```ts
-// packages/contracts/src/model.ts — ONE port (D-006), D-084.
-export type ModelRole = 'planner' | 'witness' | 'reconciler';   // no splitter: D-073 is code
+// packages/contracts/src/model.ts — ONE port, text AND vision (D-006), D-084.
+// The witness is deliberately NOT a ModelRole: it has its own call with no text input.
+export type ModelRole = 'planner' | 'reconciler' | 'keyframeJudge';  // no splitter: D-073 is code
+export interface ImageRef { path: string }   // under the configured artifact root, D-086
 export interface LanguageModelPort {
-  structured<T>(p: { prompt: string; schema: z.ZodType<T>; role: ModelRole }):
-    Promise<{ value: T; receipt: ModelReceipt }>;   // model id + usage, D-006 + D-005
+  structured<T>(p: {
+    prompt: string; schema: z.ZodType<T>; role: ModelRole; images?: readonly ImageRef[];
+  }): Promise<{ value: T; receipt: ModelReceipt }>;   // model id + usage, D-006 + D-005
+
+  // The blind witness (D-042, I-8). No prompt, no schema, no free text of any kind: the
+  // question list and the WitnessObservation schema are fixed inside the adapter, so a
+  // manifest has nowhere to be written into. That is what "enforced at the port" means.
+  observe(p: { image: ImageRef }): Promise<{ value: WitnessObservation; receipt: ModelReceipt }>;
 }
 
-// packages/contracts/src/reel.ts
+// packages/contracts/src/cinematic.ts — the path contains 'cinematic' on purpose (split-no-cinematic)
 export type PlanVaryOn = 'shotCount' | 'order' | 'canonicalSubject' | 'angle';  // closed, D-062
+export const DEFAULT_PLAN_VARY_ON: PlanVaryOn = 'shotCount';   // O-21, the owner's choice, D-092
 export interface PlanFork { axis: PlanVaryOn; a: KeyframeManifest; b: KeyframeManifest }  // D-078
 
 // packages/contracts/src/script-view.ts — D-085
@@ -326,8 +362,9 @@ all.
 7. `a file in the plan module that reads an epistemic field fails to compile` — D-085.
 8. `no StructuredCall type is exported as a standalone port` — D-084; it exists only inside
    `LanguageModelPort`.
-9. `no file under packages/pipeline/src imports a provider, a model client or the domain` — D-084,
-   and the boundary rules Gate 2 names.
+9. `no file under packages/pipeline/src imports a provider, a model client or the domain` — D-084;
+   enforced by `pipeline-no-providers` and `pipeline-no-domain` in the engine repository, and proved
+   by `pnpm drift:prove` making each of them fire.
 10. `every structured call writes a model_receipt carrying a model id and a role` — D-006, D-005.
 11. `the plan score's call uses the reconciler role and never witness` — D-064.
 12. `exactly two plans exist and exactly one is selected` — D-061.
@@ -384,9 +421,11 @@ all.
 46. `a plan whose mustNotShow is smaller than the union is rejected before any paid call` — D-068.
 47. `no Phase 1 reel plans more than 4 image calls` — D-027; a plan of 5 or 6 means subject-keying or
     the config has drifted. Check 25's ceiling of 6 is the *receipt* limit, not the *plan* limit.
-48. `the witness call's inputs contain no manifest field, enforced at the port` — D-042, I-8. The
-    port takes the observation's inputs as typed fields rather than a free-text prompt the manifest
-    could be serialised into.
+48. `the witness call's inputs contain no manifest field, enforced at the port` — D-042, I-8. Proved
+    by the type, not a grep: `observe` accepts exactly `{ image }`, so passing it a manifest, a prompt
+    or a criterion **fails to compile**, and a test asserts that such a call is a type error. An
+    earlier version of this check described typed fields while the only call on the port took
+    `prompt: string` — a free-text field a manifest could be pasted into.
 49. `Gate 1S's suspicion check excludes FLF2V pairs` — D-049, and T-2 warns about its behaviour.
 50. `no embedding score alone produces a fail` — D-049, I-16.
 
@@ -416,9 +455,10 @@ not exist until Slice 6**, and Slice 6 depended on `rank.ts` whose proof sat in 
 corrected below. The check numbers refer to Gate 3's list.
 
 - [ ] **Slice 1 — the shapes, and the refusals they enforce.** Every type in `packages/contracts`:
-      the script handover (D-067), `ScriptView` (D-085), the style contract (D-069), `PlanFork` with
-      **D-062's ratified axis enum** (D-061, D-062, D-078), `LanguageModelPort` with `StructuredCall`
-      on it and `ModelReceipt` (D-006, D-005, D-084), `Pot` (D-082). Plus the migrations,
+      the script handover (D-067), `ScriptView` (D-085), and in `cinematic.ts` the style contract
+      (D-069) and `PlanFork` with **D-062's ratified axis enum** (D-061, D-062, D-078);
+      `LanguageModelPort` with its `structured` and `observe` calls and `ModelReceipt` (D-006, D-005,
+      D-042, D-084); `Pot` (D-082). Plus the migrations,
       `reel.plan` and `reel.keyframes` registered, and the `degradation` table, which is a table
       because I-4 requires it queryable.
       **Proves: 8, 32, 42, 43** — two greps and **two schema refusals**, which is what stops this
@@ -453,11 +493,13 @@ corrected below. The check numbers refer to Gate 3's list.
       **Proves: 3, 4, 11, 12, 13, 14, 15, 16, 19, 26, 27, 34, 35, 36, 37, 38, 41, 44, 47.**
 
 - [ ] **Slice 7 — prompts and the refusal.** The image compiler applying the style contract (D-069)
-      and the boundary validator that refuses rather than flags (D-071, I-19).
+      and the provider-call validator that refuses rather than flags (D-071, I-19). **Module
+      boundaries are not this slice's work** — they are already rules in the engine repository, and
+      this slice only has to keep `pnpm drift` and `pnpm drift:prove` green with real source.
       **Proves: 9, 23, 24.**
 
-- [ ] **Slice 8 — pictures and their gates.** L2, Gate 1's four steps with the port carrying the
-      observation's inputs as typed fields (D-042, I-8), Gate 1S including its FLF2V exclusion
+- [ ] **Slice 8 — pictures and their gates.** L2, Gate 1's four steps with the witness called through
+      `observe`, which takes only an image (D-042, I-8), Gate 1S including its FLF2V exclusion
       (D-049), best-of-2 and the score, the zero-survivor ladder and D-050's repair call.
       **Proves: 2, 20, 21, 22, 25, 48, 49, 50.**
 
@@ -500,8 +542,10 @@ commit. No open question blocks these gates.
 M-7 also left with it**: M-2 is fal concurrency and M-7 is what H3 returns, both video questions,
 and the second review caught this paragraph still claiming them. What this feature genuinely makes
 reachable is **M-1** (gate pass rate) and **O-4** (which image model), since both need the stand-in
-path running and one provider setting changed. **O-21** — which axis is the default — is open and
-Slice 6 needs a value; D-062's enum is closed, so the default is a config choice inside it.
+path running and one provider setting changed. **O-21 — which axis is the default — is answered:
+`shotCount`, by the owner, 2026-09-14 (D-092).** Provisional until M-1 measures pass rates, and
+recorded in `DECISIONS.md` rather than in the design documents, because D-091 hash-checks those
+against their copies in the engine repository and an edit there would break that check.
 
 
 ## Gate review — 2026-09-12, adversarial reviewer, evidence pack only

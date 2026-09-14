@@ -1694,3 +1694,50 @@ summary disagreeing with the question file it summarises.
 
 **Next.** The owner's two answers. Then the fixes, a fourth review, and — if it passes — slice 1 in the
 engine repository.
+
+## 2026-09-14 — session 06 resumed, the four blockers fixed by reading the engine repository instead of remembering it
+
+**Intent.** The owner chose to fix only the four findings that block approval, and answered O-21 with
+`shotCount`.
+
+**Changed.** `reel-engine.md`: Gate 2's boundary section and port paragraph, Gate 3's file locations
+and signatures, checks 9 and 48, Slices 1, 7 and 8, the O-21 paragraph, the `Decisions:` and `Gates:`
+lines. **D-092** in `DECISIONS.md`. Nothing in the engine repository was changed — it was read and
+its checker run, only.
+
+**Observed.**
+
+- **Finding 4 dissolved on contact with the real file.** The third review said D-073's `pnpm drift`
+  edge had been swapped for a different mechanism without a superseding decision. Reading the engine
+  repository showed its `package.json` maps `drift` to `scripts/drift.mjs`, which **is**
+  dependency-cruiser — installed, fifteen rules, including `split-no-cinematic`,
+  `split-imported-only-by-plan` and `split-entered-through-its-index`. **D-073 asked for a `pnpm
+  drift` edge and three exist.** The gate had *described* a swap that never happened. No decision was
+  written for it; the description was corrected.
+- **But the rule only bites if the file layout lets it,** and that part of the finding was real.
+  `split-no-cinematic` matches `to: { path: 'cinematic' }` — by path. Gate 3 had put the plan and
+  keyframe shapes in `reel.ts` beside the script handover, so no path rule could forbid one to the
+  splitter without forbidding the other. They now live in `packages/contracts/src/cinematic.ts`.
+- **Finding 3 was the same fact seen from the other side.** Gate 2 argued at length that the boundary
+  checks must move to the engine repository and be installed there. They already had been, with a
+  `--prove` mode, and `node scripts/drift.mjs` there reports *"no source files yet"* — correct. The
+  section now names the six rules this feature leans on, from the config as it exists, and says
+  plainly that this repository's `depcruise` being uninstalled is a fact about this repository only.
+- **Findings 1 and 2 were one defect.** D-006 is *"All text and vision through one
+  `LanguageModelPort`"*; the port took only `prompt: string`. Adding `images` to `structured` fixes
+  the keyframe judge and reconciler. **The witness got its own call, `observe({ image })`**, with no
+  text input at all — so D-042's *"the witness call's inputs contain no manifest field, enforced at
+  the port"* is now a compile error rather than a promise, and check 48 is proved by a type test.
+  `'witness'` left the `ModelRole` list for the same reason: a role you can pass a prompt to is not
+  blind.
+- **O-21 was recorded in `DECISIONS.md` and deliberately not in the design documents.** D-091 copies
+  `VideoGenerationFlow.md` and `contentions.md` to the engine repository and hash-checks the copies;
+  editing the originals here would have tripped that check for a one-word answer.
+
+**Why.** Three reviews said the same thing in different words: this document was being written from
+memory. **This pass read the engine repository's actual config and ran its actual checker before
+writing a sentence about either**, and one of the four "fixes" turned out to be a correction of a
+false premise rather than a change to the design. That is the method, not the luck.
+
+**Next.** A fourth review. The other thirteen third-review findings are deliberately unfixed, by the
+owner's choice, and the next reviewer should be told so, or it will report them as regressions.
