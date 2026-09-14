@@ -5,9 +5,9 @@ authority: plan
 
 # reel-contract — how anything outside the engine asks it for a reel, and what it gets back
 
-Status: planned
+Status: blocked-on-human
 Decisions: D-002, D-014, D-015, D-020, D-056, D-062, D-066, D-067, D-069, D-076, D-080, D-081, D-082, D-083, D-086, D-088, D-089, D-092, D-093, D-094, D-095
-Gates: product pending · architecture pending · program-design pending · slices pending
+Gates: product CHANGES REQUIRED 2026-09-14 · architecture CHANGES REQUIRED 2026-09-14 · program-design CHANGES REQUIRED 2026-09-14 · slices CHANGES REQUIRED 2026-09-14
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -248,7 +248,13 @@ none
 
 ## Pending human decisions
 
-**None blocking these gates.** D-093, D-094 and D-095 settled what the owner was asked.
+**Blocking: I-14 against D-088.** I-14 keeps claims, sources and truth states out of the harness;
+D-067 sent the full script into `reel-engine` on the grounds that `reel-engine` was not the harness;
+D-088 and D-089 then moved `reel-engine` into the `@cutroom/*` repository the owner says becomes
+Cutroom. Either the truth data stays in KnowScroll and only derived criteria plus opaque claim ids
+cross — which supersedes D-067's placement of the epistemic layer — or I-14 is narrowed so that the
+reel engine does not count as the harness. **The owner's call; the contract's input cannot be
+written until it is made.** See *Gate review 1*.
 
 **Consequences for `reel-engine`'s next fix pass, recorded so they are not rediscovered.**
 
@@ -260,6 +266,57 @@ none
   contract answers it: the engine returns a refusal, and **recording it is the caller's job**.
 - **`reel-engine`'s runtime diagram** starts with `POST /reels`. It should start with a `ReelRequest`
   through this interface, with the API as one caller among several.
+
+## Gate review 1 — 2026-09-14, adversarial reviewer, evidence pack only
+
+**Verdict: CHANGES REQUIRED on all four gates. Bar (a) fires; (b) and (c) do not.** The feature is
+`blocked-on-human` on one question only the owner can answer (below). Every bar-(a) instance was
+verified against `DECISIONS.md` before being recorded.
+
+**The finding that changes the feature's shape, and corrects something told to the owner.** Gate 2
+claimed that ratified D-067 overrules the Quartermaster design's line *"nothing epistemic enters the
+harness"*, and the owner was told that line was out of date. **Both claims were wrong.** That line
+restates **I-14**, a ratified invariant — *"Claims, sources, truth states and exposure stay in
+KnowScroll, reaching the harness only as opaque metadata"*. And **D-067 does not overrule it; D-067
+relies on it:** *"I-14 is about the harness, and the harness is parked … A full script reaching
+`reel-engine` does not cross I-14's line."*
+
+**But D-067's reason no longer holds, and nobody noticed.** When D-067 was written, `reel-engine` lived
+in KnowScroll, so a script reaching it stayed inside KnowScroll. **D-088 and D-089 then moved the
+engine into its own repository, whose packages are `@cutroom/*`, and the owner has said it becomes part
+of Cutroom.** A full script with claims, sources and truth states entering that repository is exactly
+what I-14 forbids. **Two ratified positions now point in opposite directions**, and a contract cannot
+be written until one gives way. See *Pending human decisions*.
+
+**Bar (a), verified.**
+
+1. **D-014** — *"Exceeding any cap stops the job and writes a question to `QUESTIONS.md`."* Gate 2 moved
+   that duty to the caller and cited D-089, which is about where features are tracked, not what happens
+   at runtime. A duty cannot move without a superseding decision.
+2. **D-074** — *"Every claim carries its own `truthState`"* and the reel's is computed by code.
+   `Script.truthState` as one caller-supplied field is the option D-074 rejects.
+3. **D-068** — per-reel `mustNotShow` additions are *"supplied by `reel-script` alongside the script"*.
+   `ReelRequest` has no field for them, and callers may import nothing else.
+4. **D-094** — the package holds *"only"* types, schemas and the version; Gate 3 adds a conformance kit.
+5. **D-095** — *"Every schema … has a required `contractVersion`"*; nested schemas such as `Script`,
+   `StyleContractRef` and `StillRef` do not.
+
+**The run model cannot be delivered as written.** A refusal before any job row has no
+`correlation_id` to serve as `runId`. `events(since)` promises stable, replayable numbering, but D-002's
+job row is updated in place and no event log exists anywhere. There is no way to re-attach to a run
+after a restart except resending the whole request. And "in-process only" cannot coexist with "callers
+import the contract and nothing else" — a package of interfaces cannot hand anyone a working engine.
+
+**Also:** `ClaimRef`, `SourceRef`, `TruthState` and `Degradation` are used and never defined; `video?`
+optional on a completed video run permits the half-made reel Gate 1 forbids; a budget refusal drops the
+estimate figure; `requestId` idempotency cites D-081, which says nothing about request ids, and has no
+column to live in; $3.00 is hardcoded while D-014 keeps caps in `BUDGET.md`; `admit()` takes no caller
+ceiling; a mid-chain cap breach happens after spending, which "refused before spending" cannot
+describe; checks 2, 5, 6 and 7 need `run()`, which arrives a slice later; check 16 against a stand-in
+tests itself; and four checks cannot run through a kit that sees only the contract surface.
+
+**Confirmed independently by the experiment the same day:** `@cutroom/contracts` importing
+`@cutroom/reel-contract` trips `contracts-are-a-leaf`, and no rule enforces D-094's direction.
 
 ## Session notes
 

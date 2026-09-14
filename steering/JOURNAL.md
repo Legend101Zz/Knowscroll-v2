@@ -1885,3 +1885,33 @@ which no reviewer raised, because no reviewer could run anything.
 import by package name — that repository's own work, not done from here. `reel-contract` needs its
 Gate 2 import direction fixed and a rule for D-094. Then the `reel-engine` fix pass, now with evidence
 in place of argument.
+
+## 2026-09-14 — session 06 resumed, the contract's review finds two ratified positions pointing opposite ways
+
+**Changed.** `reel-contract.md` — verdict recorded, status `blocked-on-human`.
+
+**Observed.**
+
+- **I told the owner something false and the review caught it.** I said the Quartermaster design's line
+  *"nothing epistemic enters the harness"* was out of date and that D-067 overruled it. That line restates
+  **I-14**, a ratified invariant, and **D-067 relies on it** — *"a full script reaching `reel-engine` does not
+  cross I-14's line"*, because `reel-engine` was not the harness. I had read D-067's *Chose* block and not its
+  *Why*.
+- **The review found something larger underneath: D-067's reason stopped being true on 2026-09-12.**
+  D-088 and D-089 moved `reel-engine` into the `@cutroom/*` repository, which the owner says becomes Cutroom.
+  So the full script — claims, sources, truth states — would now enter the harness, which I-14 forbids.
+  Neither D-088 nor D-089 mentions I-14. **Moving where code lives changed what an invariant protects, and
+  no decision noticed.**
+- **Five more contradictions, all verified:** D-014's cap breach writes to `QUESTIONS.md` (moved to the
+  caller with no decision); D-074 gives every claim its own truth state (the contract gave the script one);
+  D-068's per-reel must-not-show additions have no field; D-094's *"only"* excludes the conformance kit I
+  added; D-095's *"every schema"* excludes the nested schemas I left unversioned.
+- **The run model was not deliverable** — no id for a refusal before any row, no event log behind
+  replayable numbering, no re-attach after restart.
+
+**Why.** The mistake about D-067 is the same one as D-077 and the enum: reading a decision's conclusion
+without its reasoning, and so missing what the conclusion depended on.
+
+**Next.** One owner decision — whether truth data may enter the Cutroom repository — decides the
+contract's input shape and whether `reel-engine` keeps its epistemic layer. Nothing on either feature can
+be fixed well until it is made.
