@@ -2025,3 +2025,29 @@ every top-level message), **D-105** (`reel-contract` follows D-089). **Q19** rai
 by saying too much. The last class is fixed by removing text, not adding it.
 
 **Next.** Put the scope cut to the owner before another pass.
+
+## 2026-09-14 — session 06 resumed, the contract cut to what a caller sees
+
+**Intent.** The owner confirmed the contract is only for whatever calls the engine — the API, how to call it,
+what to call when, what comes back. Cut everything else; correct D-104.
+
+**Changed.** **D-106** (every message and every event carries `contractVersion`; supersedes D-104 and narrows
+D-095's `Confirmed-by`). `reel-contract.md` Gates 1–4 rewritten: caller-facing only, 27 checks split into
+shape checks and behaviour checks, HTTP status codes for every route, `budgetCents` required.
+
+**Observed.**
+
+- **The cut needed no decision.** D-093 already defined the contract as what a caller sends, how it calls and
+  what comes back. The gates had drifted from their own definition over three rewrites.
+- **Removing text removed findings.** Gate 0's $3.00, which file a stop writes a question to, reading
+  `BUDGET.md` through `steering-ref`, storage for events and request ids, drift rules to delete — all gone from
+  the contract and listed as work handed to `reel-engine` and `reel-render`. Each had been a citation that could
+  contradict something.
+- **Checks now say what they prove.** Shape checks run anywhere; behaviour checks drive a controllable stand-in
+  and prove the contract is complete and consistent, not that the real engine keeps it. The earlier promise that
+  one suite would run unchanged against the real engine is withdrawn, not reworded.
+- **One previously unwritten rule became explicit:** a plan-only request is never refused for budget; it spends
+  nothing on generation and reports the estimate.
+- **An owner quotation was turned into a paraphrase** rather than silently correcting a typo inside quote marks.
+
+**Next.** The contract's fourth review.

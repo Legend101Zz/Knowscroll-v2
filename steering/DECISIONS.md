@@ -4580,3 +4580,35 @@ it cannot run.
 not list it. D-093's `Confirmed-by` held at the time the file was created and reviewed here.
 
 ---
+
+## D-106 | 2026-09-14 | Every message and every event carries `contractVersion`; other nested objects do not
+
+**Chose.** In `@cutroom/reel-contract`, `contractVersion` is required on **every top-level message** —
+request, response, status, page, result, record, error — **and on every event**, as D-095 says:
+*"Every input, event and result carries `contractVersion`."* Objects nested inside a message that are not
+events — sentences, claim references, criteria, style, image and video references — carry none. **An event
+whose version differs from the page that carries it is refused as invalid.**
+
+**Supersedes:** **D-104**, entirely. **D-095**, on its `Confirmed-by` wording *"Every schema … has a required
+`contractVersion`"* — narrowed to every message and every event. D-095's *Chose* stands as written.
+
+**Why.** D-104 contradicted D-095 and itself. It said nested objects *"do not carry their own"* version and,
+one sentence later, that *"an event inside a page carries the page's version"*; the contract followed the
+first half and gave events no version, against D-095's *Chose*. And with strict schemas, an event with no
+version field cannot "carry a different version", so D-104's own mismatch test could never fail. The third
+review of `reel-contract` found both. D-104 was written after reading D-095's `Confirmed-by` and not its
+*Chose*.
+
+**Events are the exception because they travel on their own.** A caller may store or forward an event
+without its page; a version on the event is what lets it be read later. A sentence or a criterion never
+leaves its request.
+
+**Rejected.** **Keep D-104 and drop versions from events** — contradicts D-095's *Chose*. **A version on every
+nested object** — a message could disagree with itself for no gain.
+
+**Confirmed-by.** A test that enumerates the contract's top-level message schemas and its event schema and
+asserts each requires `contractVersion`, and that no other nested schema declares one. A test that a page
+containing an event with a different `contractVersion` is refused as invalid — a failure that exists only
+because events carry the field.
+
+---
