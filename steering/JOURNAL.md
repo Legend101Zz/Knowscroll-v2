@@ -2002,3 +2002,26 @@ every top-level message), **D-105** (`reel-contract` follows D-089). **Q19** rai
   stand-in; the same suite, pointed at the real API, is part of `reel-engine`'s journey.
 
 **Next.** The contract's third review.
+
+## 2026-09-14 — session 06 resumed, the contract's third review: fixes confirmed, residue from restating engine internals
+
+**Changed.** `reel-contract.md` — third verdict recorded.
+
+**Observed.**
+
+- **Around twenty earlier findings were confirmed genuinely fixed**, including everything the owner's four
+  answers addressed. The re-reading rule shows: the end card was traced two steps and nothing remains.
+- **D-104 contradicts D-095 and itself** — verified. D-095 says every event carries `contractVersion`; D-104
+  says nested objects carry none and, one sentence later, that events carry the page's. Written today, not
+  read back against D-095's *Chose* block, only its `Confirmed-by`.
+- **Almost every remaining bar-(a) hit comes from the contract restating engine internals** — Gate 0's $3.00
+  threshold, which questions file a stop writes to, which drift rule to delete, who splits sentences — and
+  thereby citing decisions a caller does not need. The contract has been growing toward a second copy of
+  `reel-engine`.
+- **Check 28 promised more than a stand-in can deliver**: the same suite cannot run unchanged against a real
+  engine that stops at stills and offers no way to force retries or restarts.
+
+**Why.** Three rounds on this document moved from wrong premises, to missing consequences, to edges created
+by saying too much. The last class is fixed by removing text, not adding it.
+
+**Next.** Put the scope cut to the owner before another pass.

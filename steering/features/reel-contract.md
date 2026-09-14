@@ -7,7 +7,7 @@ authority: plan
 
 Status: planned
 Decisions: I-1, I-4, I-14, D-002, D-014, D-015, D-020, D-034, D-054, D-056, D-059, D-062, D-063, D-065, D-067, D-069, D-073, D-081, D-082, D-083, D-085, D-086, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-103, D-104, D-105
-Gates: product REVISED 2026-09-14, awaiting 3rd review · architecture REVISED 2026-09-14, awaiting 3rd review · program-design REVISED 2026-09-14, awaiting 3rd review · slices REVISED 2026-09-14, awaiting 3rd review
+Gates: product CHANGES REQUIRED 2026-09-14 (3rd review) · architecture CHANGES REQUIRED 2026-09-14 (3rd review) · program-design CHANGES REQUIRED 2026-09-14 (3rd review) · slices CHANGES REQUIRED 2026-09-14 (3rd review)
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -478,6 +478,44 @@ was satisfied by redefining "schema" inside a gate rather than by a recorded cla
 **The pattern, stated once.** Every new decision today solved the question in front of it and was not
 re-read against the decisions written just before it. D-077 against D-006 this morning; D-094 against
 D-098 this afternoon.
+
+## Gate review 3 — 2026-09-14, third pass
+
+**Verdict: CHANGES REQUIRED on all four. Bar (a) fires; (b) and (c) do not.** This pass mostly
+**confirmed fixes**: D-067/I-14, D-074, D-068, the conformance kit's placement, undefined types, the
+optional video, refusals without a run, the event log, re-attaching, D-094 against D-098, the end card
+(traced two steps — none remains outside superseded text), the day and seed caps, D-015's rows, the
+`order` axis, `PlanVaryOn`'s home, `accept_with_label`, strict schemas and the body hash are all
+recorded as genuinely fixed.
+
+**Bar (a), what remains — verified where marked.**
+
+1. **D-104 contradicts D-095 and itself** (verified). D-095: *"Every input, event and result carries
+   `contractVersion`"*. D-104 says nested objects *"do not carry their own"* and, one sentence later,
+   that *"an event inside a page carries the page's version"*. The gate followed the first half and gave
+   events no version. Under strict schemas, check 1's mismatch clause cannot fail on its own.
+2. **The per-reel cap is still written in two places.** The contract says the cap is read from
+   `BUDGET.md`, then restates D-063's literal $3.00 for Gate 0. With both at $3.00, a winner can never
+   exceed the cap, so `refused` for `limit: 'reel'` is unreachable; the real cap event — both storyboards
+   over $3.00 — maps to no result. D-100's cap-refusal question test has no typed path.
+3. **A cap *stop* writes no question.** D-097 says the engine *"refuses or stops … it does both"*; the
+   contract attaches the question only to refusals, and `BudgetFigures` carries one limit where D-097's test
+   asks for estimate, ceiling and the cap that fired.
+4. **D-103 revives D-034's drift test.** Retiring D-085 *"entirely"* removes what replaced D-034's
+   `Confirmed-by`, which D-103 did not supersede — while the contract tells `reel-engine` to delete the rule.
+5. **D-073's abbreviation-and-quotes test moves to KnowScroll with no decision.**
+
+**Structural.** Check 28 — the suite runs unchanged against the real API — cannot hold: checks 14, 24, 25
+and 27 need controls no route offers, and `reel-engine` stops at stills. Check 9's "contracts *may*
+import" half is a non-violation `--prove` cannot show. Checks 5–7 say "refused", a service answer, in a
+slice with no service; check 15 needs a route built a slice later. The ceiling is optional though D-100
+says every run gets one. Gate 1's *"the same request plans the same way"* conflicts with estimates and runs
+being different requests, and ignores reconfiguration. Artifact file lifetime is unstated, which Q19's
+append-a-card option would need.
+
+**The reviewer's diagnosis of what is left.** Most remaining bar-(a) hits come from the contract
+**re-describing engine internals** — Gate 0's threshold, which questions file, which drift rule — and
+citing the decisions that govern them. A caller needs none of that.
 
 ## Session notes
 
