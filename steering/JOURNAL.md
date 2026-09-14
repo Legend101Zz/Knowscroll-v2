@@ -1666,3 +1666,31 @@ across 91 decisions, 50 checks and two features.
 items** that actually block approval and let the engine repository's real code surface the rest.
 **O-21 needs one line** from the owner — a provisional default axis pending M-1 — which is the whole
 of bar (c).
+
+## 2026-09-14 — session 06 resumed, read-only: where things stand, and STATE miscounts two questions
+
+**Intent.** The owner asked where the project is and what comes next. Nothing was built or decided.
+
+**Changed.** This entry only.
+
+**Observed.**
+
+- **The working tree was clean and one commit unpushed** (`e2420d9`, the third review's record).
+  `STATE.md` claimed *"3 uncommitted files"* — it was generated before that commit landed, the known
+  one-behind lag, harmless.
+- **`STATE.md` lists Q17 and Q18 as open, and both are closed.** `scripts/state.mjs:26` treats a
+  question as answered only when a line matches `^\s*\*\*Answer:\*\*\s*\S` — the literal bold
+  `**Answer:**` followed by text. Q17's answer is written `**Answer: option 1, chosen by …**` and
+  Q18's closure as `**Answer, in part — …**` and `**Q18 is closed.**`. Neither contains the literal
+  token, so the script reads them as unanswered. The answers are real; the markup does not match what
+  the tool parses. **Not fixed** — reported to the owner instead. It is either a one-line markup change
+  in `QUESTIONS.md` or a looser regex, and the second touches shared machinery.
+- **What blocks `reel-engine` is two owner answers, nothing else:** whether to fix all seventeen
+  third-review findings or only the four bar-(a) blockers, and O-21's default `planVaryOn` axis
+  (recommended `shotCount`).
+
+**Why.** A session that only reads still owes a record of what it saw, and this one saw the steering
+summary disagreeing with the question file it summarises.
+
+**Next.** The owner's two answers. Then the fixes, a fourth review, and — if it passes — slice 1 in the
+engine repository.

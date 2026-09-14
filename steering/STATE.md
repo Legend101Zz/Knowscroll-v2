@@ -1,7 +1,7 @@
 ---
 status: current
 authority: reference
-generated: 2026-09-13
+generated: 2026-09-14
 ---
 
 # STATE — read this first
@@ -11,10 +11,10 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** 996cc80  (3 uncommitted files)
+- **Commit:** e2420d9  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 91 (D-089, D-090, D-091, …)
-- **Last session:** 2026-09-12 — session 06, third review: the quoting held, the design did not
+- **Last session:** 2026-09-14 — session 06 resumed, read-only: where things stand, and STATE miscounts two questions
 
 ## Ready — work that is not waiting on anyone
 
