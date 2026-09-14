@@ -2168,3 +2168,20 @@ probe. The contract is copied to its `docs/features/reel-contract.md`, with its 
 
 **Next.** In the engine repository: the `S-` entry, the pin bump, its journal, `check.mjs` green, commit. Then
 `reel-engine`'s fix pass — step 4, put to the owner.
+
+## 2026-09-14 — session 06 resumed, the first engine code lands in the engine repository
+
+**Changed.** Nothing in this repository except this entry. In the engine repository, commit `b61f50f`:
+`reel-contract` Slice 1 — the `@cutroom/reel-contract` package, its schemas, its shape tests and its leaf rule.
+
+**Observed.**
+
+- **The work now happens there, as D-089 and D-105 intended.** This repository records that it happened; the
+  engine repository's `docs/features/reel-contract.md` ticks the slice and its `JOURNAL.md` holds the detail.
+- **Tests before code, proven by breaking the code.** The shape tests failed with no package, then four deliberate
+  breaks were each caught by the intended test; the leaf rule was seen silent before it existed.
+- **Every schema is strict**, which is what makes D-096 — the engine is never handed evidence — enforceable at the
+  boundary instead of a promise the caller keeps.
+
+**Next.** In the engine repository: `reel-contract` Slices 2–5. Here: `reel-engine`'s plan, still unrevised against
+today's decisions.
