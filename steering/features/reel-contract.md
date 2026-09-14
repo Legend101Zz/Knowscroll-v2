@@ -8,7 +8,7 @@ authority: plan
 Status: planned
 Decisions: D-015, D-020, D-042, D-056, D-062, D-063, D-064, D-069, D-073, D-083, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-105, D-106, I-4, I-14
 Named only in Pending, as notes or as work handed to the engine features: D-034, D-054, D-059, D-082, D-085, D-103, D-104
-Gates: product REVISED 2026-09-14, awaiting 5th review · architecture REVISED 2026-09-14, awaiting 5th review · program-design REVISED 2026-09-14, awaiting 5th review · slices REVISED 2026-09-14, awaiting 5th review
+Gates: product CHANGES REQUIRED 2026-09-14 (5th review) · architecture CHANGES REQUIRED 2026-09-14 (5th review) · program-design CHANGES REQUIRED 2026-09-14 (5th review) · slices CHANGES REQUIRED 2026-09-14 (5th review)
 
 > **Created 2026-09-14 by D-093**, at the owner's request: the engine that calls us *"needs to know how
 > to call us, and how we input, output"*. That caller is designed as the **Quartermaster**
@@ -544,6 +544,37 @@ fixed in the revision above:
   journey; Slice 1 named as the one that writes the new boundary rule.
 - **D-106's mismatch test cannot fail** while the version is a single literal — recorded in Pending and not
   used as a check.
+
+## Gate review 5 — 2026-09-14, fifth pass
+
+**Verdict: CHANGES REQUIRED; bar (a) fires three times; (b) and (c) do not.** Most review-4 fixes held —
+budget answers for the all-over-cap case, D-097's figures, the D-086 citation, `failed` in the types, the
+picture join, slice assignments. **All three bar-(a) findings are sentences added in the review-4 revision.**
+
+1. **"Narration that still cannot be fitted … is refused as invalid"** is a submit answer, and deciding fit needs
+   the planner. D-083: *"Planning cannot move into the API"*; D-073: only the planner imports the splitter;
+   D-063 and D-064 already decide this case at Gate 0 — a shape failure, then one repair call, then the reel
+   fails.
+2. **The default axis is written into the contract's schema.** Check 8 rejects fewer than 6 sentences when
+   `planVaryOn` is *absent*, which requires the contract to know the engine's default. D-092: the default *"can
+   be changed in config"* and is *"declared once, in `packages/contracts/src/cinematic.ts`"* — and
+   `reel-contract` cannot import it.
+3. **D-106's mismatch test was dropped on a wrong premise.** It fails if an event's version is ever loosened
+   from the literal while pages keep it — a realistic change when version 2 is prepared. A ratified
+   `Confirmed-by` cannot be dropped by a note.
+
+**Also introduced last round:** the estimate defined as the cost of reaching `until` with planning uncounted
+makes every plan-only estimate zero, against Gate 1 and check 22; Gate 1 says a run *"never goes past the
+limit"* while Gate 2's budget stop reports spend after passing it (D-097: *"would be or has been"*); D-047 and
+D-064's *"the reel fails"* has no stated mapping, and an engine builder would send `failed`; the record's
+*"always present"* ids go beyond D-015 (seed-library assets) and D-042 (no rule that a candidate failing an
+early step is observed); an empty `requestId` is accepted on submit and refused on lookup; `nextSince`, `since`
+beyond the last event, `costCents` versus `spentCents`, and the 400's `error` value are undefined; the diagram
+omits `failed`.
+
+**The pattern, recorded.** Five reviews of this document. Each revision fixed what it was told and added new
+prose that no one re-read against the decisions it touched. The re-reading rule was applied to decisions and
+not to the sentences written in the gates.
 
 ## Session notes
 

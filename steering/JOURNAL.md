@@ -2075,3 +2075,24 @@ the header's citations now derived from the body by script rather than typed.
   drifted.
 
 **Next.** A fifth review.
+
+## 2026-09-14 — session 06 resumed, the contract's fifth review: every bar-(a) finding was a sentence added last round
+
+**Changed.** `reel-contract.md` — fifth verdict recorded.
+
+**Observed.**
+
+- **All three bar-(a) findings were introduced by the review-4 revision**: refusing unfittable narration at
+  submit (planning cannot move into the API, D-083); writing the engine's default axis into the contract's schema
+  (D-092 keeps it a changeable engine constant); dropping D-106's required test on a premise the reviewer
+  disproved.
+- **Most review-4 fixes held.** The contract is not getting worse; it is getting new edges each time text is
+  added to close an old one.
+- **The re-reading rule has a blind spot.** It is applied before writing a decision, not before writing a sentence
+  in a gate that makes a promise. Three of this round's defects are promises.
+
+**Why.** Five rounds on the contract and four on `reel-engine` show a loop: an adversarial reviewer biased to
+refuse, reading a document that must stay consistent with 106 decisions, will find something in every revision
+that adds text. That is a question of method, and the owner should choose it.
+
+**Next.** Put the method choice to the owner before another pass.
