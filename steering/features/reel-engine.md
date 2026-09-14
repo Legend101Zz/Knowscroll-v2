@@ -536,7 +536,7 @@ none
 
 ## Pending human decisions
 
-**None blocking the gates.** Every decision this feature needs is made — D-077 through D-088 closed
+**None blocking the gates.** Every decision this feature needs is made — D-077 through D-092 closed
 the last of them, and **Q17 is answered**.
 
 **Q18 is closed.** D-089 settled that this repository stops tracking these features, and **D-090**
@@ -553,6 +553,39 @@ path running and one provider setting changed. **O-21 — which axis is the defa
 recorded in `DECISIONS.md` rather than in the design documents, because D-091 hash-checks those
 against their copies in the engine repository and an edit there would break that check.
 
+
+**Deferred to implementation by the owner, 2026-09-14 — known, recorded, deliberately not fixed in
+these gates.** After the third review the owner chose to fix only the findings that block approval
+and let the first slices with real code surface the rest, on the grounds that three rounds of prose
+review had each introduced new defects while fixing old ones. These are **not regressions** and a
+reviewer should not report them as such:
+
+1. **Nine ratified `Confirmed-by` clauses without a numbered check** — D-078 (storyboard rows carry
+   the axis `PlanFork` returned); D-062 (a pair with an absent or unknown axis fails validation);
+   D-027 (a canonical failing best-of-2 still completes on a 5th call); D-049 (Gate 1S present in the
+   receipts of every reel with a derived keyframe, none without); D-084 (no module **outside
+   `packages/providers`** constructs a model client — check 9 covers only `packages/pipeline/src`);
+   D-086 (the default folder is in `.gitignore`; no artifact path escapes the root); D-087 (the
+   journey passes with no fixtures present); D-069 (the contract id in every reel record and prompt
+   receipt); D-068 (the policy version recorded in the reel's record).
+2. **I-15 is not cited** — Gate 1's verdict carrying its observation on *accept*, and the witness at
+   temperature 0.
+3. **Check 49 is narrower than D-049** — it says the suspicion check excludes FLF2V pairs; D-049 says
+   the declared pair passes and is excluded from the drift comparison.
+4. **`GATE_ORDER` across the seam** — this feature's list is `['0','1','1S']`; how I-7's single
+   ordering holds once `reel-render` adds Gates 2–8 is unstated.
+5. **Check 25 says "never exceed" 6 image calls; D-061 says "unchanged from" 6.**
+6. **Checks 26 and 27 sit in Slice 6**, whose description names no admission step, estimate or
+   enqueue.
+7. **Check 13 sits in Slice 6**, before any image receipt exists to check.
+8. **Slice 1 is still mostly a layer**, softened by two schema refusals but not a vertical cut.
+9. **The two features' `Decisions:` fields still overlap** — D-014, D-015, D-023, D-050, D-071 and
+   D-072 appear in both — while `reel-render.md` claims they are disjoint.
+10. **Gate 1 says "It cost nothing" one paragraph before the qualification** that makes it precise.
+
+**Also recorded for the first slice with source, from an audit of the engine repository on
+2026-09-14:** no package has its own `test` script, and nothing asserts that removing one package
+leaves the others' tests passing. The boundary rules make that true in principle; no test proves it.
 
 ## Gate review — 2026-09-12, adversarial reviewer, evidence pack only
 

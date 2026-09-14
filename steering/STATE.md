@@ -11,7 +11,7 @@ so it reports what is true rather than what was intended. If a line here surpris
 repo is the thing that changed.
 
 - **Phase:** Phase 0 → validation gate
-- **Commit:** aad538f  (2 uncommitted files)
+- **Commit:** 9bff5e4  (1 uncommitted files)
 - **Migrations applied:** none — no schema yet
 - **Decisions:** 92 (D-090, D-091, D-092, …)
 - **Last session:** 2026-09-14 — session 06 resumed, a fifth blocker I had miscounted, and the engine repository audited
