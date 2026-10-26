@@ -8,3 +8,7 @@
 ### 2026-10-18
 - Hoist the playwright check so the old behaviour stays reachable behind the same flag.
 - Harden the feed ranker so the ordering holds across runs.
+
+### 2026-10-26
+- Rewrite the scroll budget so the reported count matches the count actually performed.
+- Document the citation card so the error survives the round trip instead of being flattened.
