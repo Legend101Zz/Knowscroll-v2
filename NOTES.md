@@ -12,3 +12,8 @@
 ### 2026-10-26
 - Rewrite the scroll budget so the reported count matches the count actually performed.
 - Document the citation card so the error survives the round trip instead of being flattened.
+
+### 2026-10-27
+- Rework the scroll budget so a truncated input is rejected rather than silently accepted.
+- Rework the source join so the slow path is only taken when it is needed.
+- Validate the reel composer so the ordering holds across runs.
