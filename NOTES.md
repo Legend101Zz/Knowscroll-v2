@@ -17,3 +17,6 @@
 - Rework the scroll budget so a truncated input is rejected rather than silently accepted.
 - Rework the source join so the slow path is only taken when it is needed.
 - Validate the reel composer so the ordering holds across runs.
+
+### 2026-10-28
+- Hoist the citation card so a stale cache cannot outlive its source.
